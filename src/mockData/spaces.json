@@ -1,0 +1,393 @@
+[
+  {
+    "id": "spc_cw_01",
+    "propertyId": "prop_01",
+    "propertyName": "UrbanHub Bengaluru",
+    "category": "Co-Working",
+    "subType": "Hot Desk",
+    "name": "Flexi Zone — Open Hot Desk",
+    "city": "Bengaluru",
+    "address": "100 Feet Rd, Indiranagar, Bengaluru 560038",
+    "description": "Sunlit open-plan workspace designed for solo creators, remote engineers, and freelancers seeking quiet focus.",
+    "capacity": 40,
+    "operatingHours": "24/7 Access (Staffed 08:00 AM – 08:00 PM)",
+    "images": [
+      "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1527192491265-7e15c55b1ed2?auto=format&fit=crop&w=900&q=80"
+    ],
+    "pricing": {
+      "hourly": 150,
+      "daily": 650,
+      "weekly": 3200,
+      "monthly": 8500,
+      "currency": "INR"
+    },
+    "amenities": ["Wi-Fi", "Power Backup", "Coffee & Tea", "Printing", "Ergonomic Chair"],
+    "includedItems": ["1 Gbps Fiber Wi-Fi", "Unlimited filter coffee & tea", "Power & USB-C outlets", "Common lounge access"],
+    "optionalAddOns": [
+      { "name": "Dedicated Locker", "price": 500, "unit": "month" },
+      { "name": "24-inch External Monitor", "price": 250, "unit": "day" },
+      { "name": "Color Printing Pack (50 pages)", "price": 300, "unit": "pack" }
+    ],
+    "rules": [
+      "Keep phone calls in designated phone booths",
+      "Clean desk policy at the end of each day",
+      "No outside food at shared desks (pantry available)"
+    ],
+    "coworkingDetails": {
+      "deskCount": 40,
+      "availableDesks": 18,
+      "accessHours": "24/7",
+      "lockerAvailable": true
+    },
+    "status": "Active",
+    "rating": 4.7
+  },
+  {
+    "id": "spc_cw_02",
+    "propertyId": "prop_01",
+    "propertyName": "UrbanHub Bengaluru",
+    "category": "Co-Working",
+    "subType": "Dedicated Desk",
+    "name": "Studio Bay — Dedicated Desk",
+    "city": "Bengaluru",
+    "address": "100 Feet Rd, Indiranagar, Bengaluru 560038",
+    "description": "Your own permanent desk in a calm, curated bay with lockable storage and meeting room credits.",
+    "capacity": 20,
+    "operatingHours": "24/7 Keycard Access",
+    "images": [
+      "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=900&q=80"
+    ],
+    "pricing": {
+      "weekly": 4000,
+      "monthly": 12000,
+      "currency": "INR"
+    },
+    "amenities": ["Wi-Fi", "Locker", "24/7 Access", "Meeting Credits", "Monitor Stand"],
+    "includedItems": ["Permanent desk & lockable pedestal", "1 Gbps Fiber Wi-Fi", "4 hrs/mo Meeting Room credits", "Mail & courier handling"],
+    "optionalAddOns": [
+      { "name": "Reserved Basement Parking", "price": 1800, "unit": "month" },
+      { "name": "Extra Meeting Room Credits (5 hrs)", "price": 2000, "unit": "pack" }
+    ],
+    "rules": [
+      "Minimum 1-month commitment for monthly plan",
+      "Guest visitors must sign in at reception",
+      "Quiet hours after 08:00 PM"
+    ],
+    "coworkingDetails": {
+      "deskCount": 20,
+      "availableDesks": 6,
+      "accessHours": "24/7",
+      "lockerAvailable": true
+    },
+    "status": "Active",
+    "rating": 4.8
+  },
+  {
+    "id": "spc_cw_03",
+    "propertyId": "prop_01",
+    "propertyName": "UrbanHub Bengaluru",
+    "category": "Co-Working",
+    "subType": "Private Cabin",
+    "name": "Executive 6-Seater Private Cabin",
+    "city": "Bengaluru",
+    "address": "100 Feet Rd, Indiranagar, Bengaluru 560038",
+    "description": "Sound-insulated glass-front private office suite tailored for startups and project teams.",
+    "capacity": 6,
+    "operatingHours": "24/7 Biometric Access",
+    "images": [
+      "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1556761175-4b46a572b786?auto=format&fit=crop&w=900&q=80"
+    ],
+    "pricing": {
+      "daily": 4500,
+      "weekly": 18000,
+      "monthly": 58000,
+      "currency": "INR"
+    },
+    "amenities": ["Wi-Fi", "Whiteboard", "24/7 Access", "Reception Support", "Parking"],
+    "includedItems": ["6 ergonomic workstations", "Dedicated VLAN Wi-Fi", "Glass whiteboard & markers", "10 hrs/mo Conference Room credits"],
+    "optionalAddOns": [
+      { "name": "4K Smart TV on Wall", "price": 1500, "unit": "month" },
+      { "name": "Dedicated IP & Firewall", "price": 2500, "unit": "month" }
+    ],
+    "rules": [
+      "No structural modifications to walls",
+      "Maximum occupancy 6 persons",
+      "30-day notice for monthly cancellation"
+    ],
+    "coworkingDetails": {
+      "deskCount": 6,
+      "availableDesks": 6,
+      "accessHours": "24/7",
+      "soundproofed": true
+    },
+    "status": "Active",
+    "rating": 4.9
+  },
+  {
+    "id": "spc_cw_04",
+    "propertyId": "prop_02",
+    "propertyName": "WorkNest Mumbai",
+    "category": "Co-Working",
+    "subType": "Meeting/Conference Room",
+    "name": "Summit Boardroom (12-Seater)",
+    "city": "Mumbai",
+    "address": "Bandra Kurla Complex, Mumbai 400051",
+    "description": "Executive boardroom with 4K video conferencing, acoustic paneling, and hospitality service.",
+    "capacity": 12,
+    "operatingHours": "08:00 AM – 09:00 PM (Mon–Sat)",
+    "images": [
+      "https://images.unsplash.com/photo-1517502884422-41eaead166d4?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1431540015161-0bf868a2d407?auto=format&fit=crop&w=900&q=80"
+    ],
+    "pricing": {
+      "hourly": 1800,
+      "daily": 12000,
+      "currency": "INR"
+    },
+    "amenities": ["Wi-Fi", "Projector", "AV", "Whiteboard", "Coffee & Tea"],
+    "includedItems": ["75-inch 4K Display & Logitech Rally Bar", "High-speed Wi-Fi", "Whiteboard & flipchart", "Tea, coffee & infused water"],
+    "optionalAddOns": [
+      { "name": "Working Lunch Platter (per person)", "price": 450, "unit": "person" },
+      { "name": "Dedicated IT Support", "price": 1000, "unit": "session" }
+    ],
+    "rules": [
+      "15-minute buffer between bookings",
+      "Vacate promptly at end of slot",
+      "Cancellation free up to 24 hours prior"
+    ],
+    "coworkingDetails": {
+      "avEquipment": ["75-inch Display", "Logitech Rally Bar"],
+      "accessHours": "08:00 - 21:00"
+    },
+    "status": "Active",
+    "rating": 4.6
+  },
+  {
+    "id": "spc_cw_05",
+    "propertyId": "prop_02",
+    "propertyName": "WorkNest Mumbai",
+    "category": "Co-Working",
+    "subType": "Virtual Office",
+    "name": "BKC Business Address & Mail Plan",
+    "city": "Mumbai",
+    "address": "Bandra Kurla Complex, Mumbai 400051",
+    "description": "Establish a prestigious BKC commercial address with GST registration support and mail forwarding.",
+    "capacity": 1,
+    "operatingHours": "09:00 AM – 06:00 PM (Mail Desk)",
+    "images": [
+      "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80"
+    ],
+    "pricing": {
+      "monthly": 3500,
+      "currency": "INR"
+    },
+    "amenities": ["Wi-Fi", "Mail Handling", "GST Support", "Reception"],
+    "includedItems": ["Prime BKC business address", "NOC & Rent Agreement for GST", "Mail & parcel receiving", "2 hrs/mo Meeting Room access"],
+    "optionalAddOns": [
+      { "name": "Weekly Courier Forwarding", "price": 600, "unit": "month" },
+      { "name": "Dedicated Landline Number", "price": 900, "unit": "month" }
+    ],
+    "rules": [
+      "KYC & company incorporation docs required",
+      "Minimum 3-month billing cycle"
+    ],
+    "coworkingDetails": {
+      "mailForwarding": true,
+      "gstCompliant": true
+    },
+    "status": "Active",
+    "rating": 4.5
+  },
+  {
+    "id": "spc_fh_01",
+    "propertyId": "prop_03",
+    "propertyName": "Royal Orchid Venues",
+    "category": "Function Hall",
+    "subType": "Wedding Hall",
+    "name": "Grand Maharaja Banquet & Mandap",
+    "city": "Hyderabad",
+    "address": "Jubilee Hills Road No. 36, Hyderabad 500033",
+    "description": "Opulent pillarless banquet hall with crystal chandeliers, royal mandap stage, and dedicated bridal suites.",
+    "capacity": 600,
+    "operatingHours": "07:00 AM – 11:30 PM",
+    "images": [
+      "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=80"
+    ],
+    "pricing": {
+      "daily": 185000,
+      "packages": [
+        { "name": "Half-Day Muhurtham", "price": 115000 },
+        { "name": "Full-Day Royal Wedding", "price": 185000 }
+      ],
+      "currency": "INR"
+    },
+    "amenities": ["Parking", "Catering", "AV", "Central AC", "Bridal Suite"],
+    "includedItems": ["12,000 sq.ft. AC Banquet Hall", "2 Luxury Bridal Suites", "Valet Parking for 150 cars", "Basic Stage & Ambient Lighting", "100% Generator Backup"],
+    "optionalAddOns": [
+      { "name": "Royal Floral Mandap Decor", "price": 45000, "unit": "event" },
+      { "name": "Veg/Non-Veg Buffet (per plate)", "price": 950, "unit": "guest" },
+      { "name": "Live Shehnai & DJ Setup", "price": 22000, "unit": "event" }
+    ],
+    "rules": [
+      "Loud music must stop by 10:30 PM",
+      "No firecrackers inside the premises",
+      "50% advance required to lock the date"
+    ],
+    "functionHallDetails": {
+      "areaSqFt": 12000,
+      "seatingCapacity": 600,
+      "floatingCapacity": 850,
+      "cateringPolicy": "In-house & Empaneled",
+      "decorPolicy": "In-house or Approved Vendor",
+      "alcoholPermitted": false
+    },
+    "status": "Active",
+    "rating": 4.9
+  },
+  {
+    "id": "spc_fh_02",
+    "propertyId": "prop_03",
+    "propertyName": "Royal Orchid Venues",
+    "category": "Function Hall",
+    "subType": "Reception Hall",
+    "name": "Crystal Lawn & Reception Pavilion",
+    "city": "Hyderabad",
+    "address": "Jubilee Hills Road No. 36, Hyderabad 500033",
+    "description": "Lush manicured evening lawn paired with a covered glass pavilion for unforgettable receptions and sangeets.",
+    "capacity": 350,
+    "operatingHours": "04:00 PM – 11:30 PM",
+    "images": [
+      "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1505236858219-8359eb29e329?auto=format&fit=crop&w=900&q=80"
+    ],
+    "pricing": {
+      "daily": 115000,
+      "packages": [
+        { "name": "Evening Reception (6 hrs)", "price": 115000 }
+      ],
+      "currency": "INR"
+    },
+    "amenities": ["Parking", "Catering", "AV", "Outdoor Lawn", "Green Rooms"],
+    "includedItems": ["8,500 sq.ft. Lawn + Covered Dining", "2 Green Rooms", "Valet Parking", "Standard Lawn Lighting"],
+    "optionalAddOns": [
+      { "name": "Fairy Light Canopy & Stage", "price": 28000, "unit": "event" },
+      { "name": "DJ & Dance Floor", "price": 18000, "unit": "event" },
+      { "name": "Gourmet Dinner Buffet (per plate)", "price": 1100, "unit": "guest" }
+    ],
+    "rules": [
+      "In-house catering mandatory",
+      "Alcohol permitted with valid excise permit",
+      "Decor setup starts 4 hours before event"
+    ],
+    "functionHallDetails": {
+      "areaSqFt": 8500,
+      "seatingCapacity": 350,
+      "floatingCapacity": 500,
+      "cateringPolicy": "In-house Only",
+      "decorPolicy": "Flexible",
+      "alcoholPermitted": true
+    },
+    "status": "Active",
+    "rating": 4.7
+  },
+  {
+    "id": "spc_fh_03",
+    "propertyId": "prop_01",
+    "propertyName": "UrbanHub Bengaluru",
+    "category": "Function Hall",
+    "subType": "Birthday/Party Venue",
+    "name": "Skyline Rooftop Lounge",
+    "city": "Bengaluru",
+    "address": "100 Feet Rd, Indiranagar, Bengaluru 560038",
+    "description": "Vibrant open-air rooftop lounge overlooking Indiranagar, ideal for milestone birthdays, mixers, and cocktail nights.",
+    "capacity": 120,
+    "operatingHours": "11:00 AM – 11:30 PM",
+    "images": [
+      "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=900&q=80"
+    ],
+    "pricing": {
+      "hourly": 8500,
+      "daily": 48000,
+      "packages": [
+        { "name": "4-Hour Party Slot", "price": 32000 },
+        { "name": "Full Evening Bash", "price": 48000 }
+      ],
+      "currency": "INR"
+    },
+    "amenities": ["Wi-Fi", "AV", "Parking", "Catering", "Rooftop Bar"],
+    "includedItems": ["3,200 sq.ft. Rooftop Deck", "In-house Sound System & Mics", "Bar Counter & Lounge Seating", "Elevator Access"],
+    "optionalAddOns": [
+      { "name": "Balloon & Neon Theme Decor", "price": 12000, "unit": "event" },
+      { "name": "Live Bartender & Mocktail Bar", "price": 9000, "unit": "event" },
+      { "name": "Finger Food & Starters (per guest)", "price": 650, "unit": "guest" }
+    ],
+    "rules": [
+      "Maximum 120 guests",
+      "No glass bottles near parapet",
+      "Music volume capped after 10:30 PM"
+    ],
+    "functionHallDetails": {
+      "areaSqFt": 3200,
+      "seatingCapacity": 90,
+      "floatingCapacity": 120,
+      "cateringPolicy": "Flexible",
+      "decorPolicy": "In-house or External",
+      "alcoholPermitted": true
+    },
+    "status": "Active",
+    "rating": 4.6
+  },
+  {
+    "id": "spc_fh_04",
+    "propertyId": "prop_02",
+    "propertyName": "WorkNest Mumbai",
+    "category": "Function Hall",
+    "subType": "Corporate Event/Conference Hall",
+    "name": "Horizon Auditorium (250-Seater)",
+    "city": "Mumbai",
+    "address": "Bandra Kurla Complex, Mumbai 400051",
+    "description": "Tiered corporate auditorium with dual laser projectors, breakout foyer, and broadcast-grade AV.",
+    "capacity": 250,
+    "operatingHours": "08:00 AM – 09:00 PM",
+    "images": [
+      "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=900&q=80"
+    ],
+    "pricing": {
+      "daily": 95000,
+      "packages": [
+        { "name": "Half-Day Townhall (4 hrs)", "price": 55000 },
+        { "name": "Full-Day Conference", "price": 95000 }
+      ],
+      "currency": "INR"
+    },
+    "amenities": ["Wi-Fi", "Projector", "AV", "Parking", "Catering"],
+    "includedItems": ["250-seat Tiered Auditorium", "Dual HD Projectors & Stage Podium", "4 Wireless Mics & Sound Technician", "Registration & Breakout Foyer"],
+    "optionalAddOns": [
+      { "name": "Full-Day Tea/Coffee & Lunch (per person)", "price": 750, "unit": "guest" },
+      { "name": "Livestream & Recording Crew", "price": 18000, "unit": "event" }
+    ],
+    "rules": [
+      "Branding banners allowed in foyer only",
+      "No food or beverages inside tiered seating",
+      "Tech rehearsal slot included (1 hr prior)"
+    ],
+    "functionHallDetails": {
+      "areaSqFt": 5500,
+      "seatingCapacity": 250,
+      "floatingCapacity": 300,
+      "cateringPolicy": "In-house Corporate Menu",
+      "decorPolicy": "Branding Allowed",
+      "alcoholPermitted": false
+    },
+    "status": "Active",
+    "rating": 4.8
+  }
+]

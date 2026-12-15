@@ -1,0 +1,49 @@
+[
+  {
+    "id": "pay_5001",
+    "bookingId": "bkg_1001",
+    "amount": 1300,
+    "currency": "INR",
+    "method": "UPI",
+    "status": "Paid",
+    "paidAt": "2026-12-08T10:18:00Z"
+  },
+  {
+    "id": "pay_5002",
+    "bookingId": "bkg_1003",
+    "amount": 5400,
+    "currency": "INR",
+    "method": "Card",
+    "status": "Awaiting payment",
+    "paidAt": null
+  },
+  {
+    "id": "pay_5003",
+    "bookingId": "bkg_1006",
+    "amount": 125000,
+    "currency": "INR",
+    "method": "Bank Transfer",
+    "status": "Paid",
+    "paidAt": "2026-11-16T11:30:00Z"
+  },
+  {
+    "id": "pay_5004",
+    "bookingId": "bkg_1007",
+    "amount": 115000,
+    "currency": "INR",
+    "method": "Card",
+    "status": "Refund pending",
+    "paidAt": "2026-12-01T14:50:00Z",
+    "refundRequestedAt": "2026-12-06T09:00:00Z"
+  },
+  {
+    "id": "pay_5005",
+    "bookingId": "bkg_1008",
+    "amount": 12000,
+    "currency": "INR",
+    "method": "UPI",
+    "status": "Refunded",
+    "paidAt": "2026-10-28T09:15:00Z",
+    "refundedAt": "2026-10-30T16:40:00Z"
+  }
+]

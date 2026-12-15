@@ -1,0 +1,179 @@
+[
+  {
+    "id": "bkg_1001",
+    "customerId": "usr_cust_01",
+    "customerName": "Aarav Sharma",
+    "spaceId": "spc_cw_01",
+    "spaceName": "Flexi Zone — Open Hot Desk",
+    "propertyId": "prop_01",
+    "category": "Co-Working",
+    "subType": "Hot Desk",
+    "status": "Confirmed",
+    "startDate": "2026-12-10",
+    "endDate": "2026-12-10",
+    "timeSlot": "09:00 - 18:00",
+    "coworkingFields": {
+      "deskCount": 2,
+      "planType": "Daily"
+    },
+    "totalAmount": 1300,
+    "currency": "INR",
+    "createdAt": "2026-12-08T10:15:00Z"
+  },
+  {
+    "id": "bkg_1002",
+    "customerId": "usr_cust_01",
+    "customerName": "Aarav Sharma",
+    "spaceId": "spc_fh_01",
+    "spaceName": "Grand Maharaja Banquet & Mandap",
+    "propertyId": "prop_03",
+    "category": "Function Hall",
+    "subType": "Wedding Hall",
+    "status": "Pending",
+    "startDate": "2027-01-22",
+    "endDate": "2027-01-22",
+    "timeSlot": "07:00 - 23:00",
+    "functionHallFields": {
+      "eventType": "Wedding Ceremony",
+      "guestCount": 520,
+      "cateringIncluded": true,
+      "decorPackage": "Royal Floral"
+    },
+    "totalAmount": 245000,
+    "currency": "INR",
+    "createdAt": "2026-12-09T08:30:00Z"
+  },
+  {
+    "id": "bkg_1003",
+    "customerId": "usr_cust_01",
+    "customerName": "Aarav Sharma",
+    "spaceId": "spc_cw_04",
+    "spaceName": "Summit Boardroom (12-Seater)",
+    "propertyId": "prop_02",
+    "category": "Co-Working",
+    "subType": "Meeting/Conference Room",
+    "status": "Awaiting payment",
+    "startDate": "2026-12-12",
+    "endDate": "2026-12-12",
+    "timeSlot": "14:00 - 17:00",
+    "coworkingFields": {
+      "deskCount": 1,
+      "planType": "Hourly"
+    },
+    "totalAmount": 5400,
+    "currency": "INR",
+    "createdAt": "2026-12-09T09:00:00Z"
+  },
+  {
+    "id": "bkg_1004",
+    "customerId": "usr_cust_01",
+    "customerName": "Aarav Sharma",
+    "spaceId": "spc_fh_03",
+    "spaceName": "Skyline Rooftop Lounge",
+    "propertyId": "prop_01",
+    "category": "Function Hall",
+    "subType": "Birthday/Party Venue",
+    "status": "Rejected",
+    "startDate": "2026-12-20",
+    "endDate": "2026-12-20",
+    "timeSlot": "19:00 - 23:30",
+    "functionHallFields": {
+      "eventType": "30th Birthday Bash",
+      "guestCount": 140,
+      "cateringIncluded": false,
+      "decorPackage": "Neon Party"
+    },
+    "rejectionReason": "Guest count exceeds venue maximum capacity of 120.",
+    "totalAmount": 48000,
+    "currency": "INR",
+    "createdAt": "2026-12-07T16:20:00Z"
+  },
+  {
+    "id": "bkg_1005",
+    "customerId": "usr_cust_01",
+    "customerName": "Aarav Sharma",
+    "spaceId": "spc_cw_03",
+    "spaceName": "Executive 6-Seater Private Cabin",
+    "propertyId": "prop_01",
+    "category": "Co-Working",
+    "subType": "Private Cabin",
+    "status": "Cancelled",
+    "startDate": "2026-12-15",
+    "endDate": "2026-12-15",
+    "timeSlot": "09:00 - 19:00",
+    "coworkingFields": {
+      "deskCount": 6,
+      "planType": "Daily"
+    },
+    "totalAmount": 4500,
+    "currency": "INR",
+    "createdAt": "2026-12-05T11:00:00Z"
+  },
+  {
+    "id": "bkg_1006",
+    "customerId": "usr_cust_01",
+    "customerName": "Aarav Sharma",
+    "spaceId": "spc_fh_04",
+    "spaceName": "Horizon Auditorium (250-Seater)",
+    "propertyId": "prop_02",
+    "category": "Function Hall",
+    "subType": "Corporate Event/Conference Hall",
+    "status": "Completed",
+    "startDate": "2026-11-28",
+    "endDate": "2026-11-28",
+    "timeSlot": "09:00 - 18:00",
+    "functionHallFields": {
+      "eventType": "Annual Tech Summit",
+      "guestCount": 210,
+      "cateringIncluded": true,
+      "decorPackage": "Corporate Branding"
+    },
+    "totalAmount": 125000,
+    "currency": "INR",
+    "createdAt": "2026-11-15T12:00:00Z"
+  },
+  {
+    "id": "bkg_1007",
+    "customerId": "usr_cust_01",
+    "customerName": "Aarav Sharma",
+    "spaceId": "spc_fh_02",
+    "spaceName": "Crystal Lawn & Reception Pavilion",
+    "propertyId": "prop_03",
+    "category": "Function Hall",
+    "subType": "Reception Hall",
+    "status": "Refund pending",
+    "startDate": "2026-12-28",
+    "endDate": "2026-12-28",
+    "timeSlot": "18:00 - 23:00",
+    "functionHallFields": {
+      "eventType": "Engagement Reception",
+      "guestCount": 280,
+      "cateringIncluded": true,
+      "decorPackage": "Classic Gold"
+    },
+    "totalAmount": 115000,
+    "currency": "INR",
+    "createdAt": "2026-12-01T14:45:00Z"
+  },
+  {
+    "id": "bkg_1008",
+    "customerId": "usr_cust_01",
+    "customerName": "Aarav Sharma",
+    "spaceId": "spc_cw_02",
+    "spaceName": "Studio Bay — Dedicated Desk",
+    "propertyId": "prop_01",
+    "category": "Co-Working",
+    "subType": "Dedicated Desk",
+    "status": "Refunded",
+    "startDate": "2026-11-01",
+    "endDate": "2026-11-30",
+    "timeSlot": "24/7",
+    "coworkingFields": {
+      "deskCount": 1,
+      "planType": "Monthly"
+    },
+    "totalAmount": 12000,
+    "currency": "INR",
+    "createdAt": "2026-10-28T09:10:00Z"
+  }
+]

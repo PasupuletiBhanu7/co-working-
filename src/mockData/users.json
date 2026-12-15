@@ -1,0 +1,39 @@
+[
+  {
+    "id": "usr_cust_01",
+    "name": "Aarav Sharma",
+    "email": "aarav.sharma@example.com",
+    "phone": "+91 98765 43210",
+    "role": "Customer",
+    "company": "PixelCraft Studios",
+    "avatar": "AS"
+  },
+  {
+    "id": "usr_padm_01",
+    "name": "Priya Nair",
+    "email": "priya.nair@urbanhub.in",
+    "phone": "+91 98201 11223",
+    "role": "Property Admin",
+    "propertyId": "prop_01",
+    "propertyName": "UrbanHub Bengaluru",
+    "avatar": "PN"
+  },
+  {
+    "id": "usr_pstf_01",
+    "name": "Rohan Verma",
+    "email": "rohan.verma@urbanhub.in",
+    "phone": "+91 98111 44556",
+    "role": "Property Staff",
+    "propertyId": "prop_01",
+    "propertyName": "UrbanHub Bengaluru",
+    "avatar": "RV"
+  },
+  {
+    "id": "usr_plat_01",
+    "name": "Meera Krishnan",
+    "email": "meera.k@spaceflow.io",
+    "phone": "+91 99000 77889",
+    "role": "Platform Admin",
+    "avatar": "MK"
+  }
+]
