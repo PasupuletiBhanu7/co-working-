@@ -4,11 +4,13 @@ import { useAuth } from '../context/AuthContext';
 import { useShortlist } from '../context/ShortlistContext';
 import { ROLES } from '../utils/constants';
 import AuthModal from './AuthModal';
+import PartnerOnboardingModal from './PartnerOnboardingModal';
 
 export default function Navbar() {
   const { user, role, switchRole, logoutUser } = useAuth();
   const { savedSpaces, toggleSave, drawerOpen, setDrawerOpen } = useShortlist();
   const [authOpen, setAuthOpen] = useState(false);
+  const [partnerOpen, setPartnerOpen] = useState(false);
   const location = useLocation();
 
   const navLinkStyle = (path) => {
@@ -93,6 +95,22 @@ export default function Navbar() {
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexShrink: 0, whiteSpace: 'nowrap' }}>
+        <button
+          type="button"
+          onClick={() => setPartnerOpen(true)}
+          style={{
+            padding: '0.38rem 0.75rem',
+            borderRadius: '999px',
+            border: '1px solid #bfdbfe',
+            backgroundColor: '#eff6ff',
+            color: '#1d4ed8',
+            fontSize: '0.8rem',
+            fontWeight: 700,
+            cursor: 'pointer',
+          }}
+        >
+          + List Your Space
+        </button>
         <button
           type="button"
           onClick={() => setDrawerOpen(true)}
@@ -206,6 +224,7 @@ export default function Navbar() {
       </div>
 
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
+      <PartnerOnboardingModal open={partnerOpen} onClose={() => setPartnerOpen(false)} />
 
       {/* Saved Shortlist Slide-Over Drawer */}
       {drawerOpen && (

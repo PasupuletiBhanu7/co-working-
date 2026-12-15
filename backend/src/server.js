@@ -12,6 +12,7 @@ import adminRoutes from './routes/adminRoutes.js';
 import reviewRoutes from './routes/reviewRoutes.js';
 import siteVisitRoutes from './routes/siteVisitRoutes.js';
 import supportRoutes from './routes/supportRoutes.js';
+import partnerRoutes from './routes/partnerRoutes.js';
 
 export function createApp() {
   const app = express();
@@ -54,6 +55,7 @@ export function createApp() {
   app.use('/api/admin', adminRoutes);
   app.use('/api/site-visits', siteVisitRoutes);
   app.use('/api/support', supportRoutes);
+  app.use('/api/partners', partnerRoutes);
   app.use('/api/reviews', reviewRoutes);
 
   // 404 handler for unknown routes

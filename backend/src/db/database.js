@@ -83,6 +83,31 @@ export function initSchema() {
   ensureBookingColumns();
   ensureSiteVisitsTable();
   ensureSupportTables();
+  ensurePartnerApplicationsTable();
+}
+
+export function ensurePartnerApplicationsTable() {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS partner_applications (
+      id TEXT PRIMARY KEY,
+      owner_name TEXT NOT NULL,
+      owner_email TEXT NOT NULL,
+      owner_phone TEXT NOT NULL,
+      business_name TEXT NOT NULL,
+      gstin TEXT,
+      city TEXT NOT NULL,
+      space_category TEXT NOT NULL,
+      space_title TEXT NOT NULL,
+      capacity INTEGER NOT NULL,
+      base_price INTEGER NOT NULL,
+      pricing_unit TEXT NOT NULL DEFAULT 'daily',
+      amenities TEXT,
+      description TEXT,
+      status TEXT NOT NULL DEFAULT 'Pending',
+      review_notes TEXT,
+      created_at TEXT NOT NULL
+    );
+  `);
 }
 
 export function ensureSupportTables() {
