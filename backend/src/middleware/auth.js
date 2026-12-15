@@ -3,7 +3,10 @@ import { db } from '../db/database.js';
 import { toPublicUser } from '../db/mappers.js';
 import { normalizeRole } from '../utils/constants.js';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'spaceflow-super-secret-jwt-key-2026';
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+  throw new Error('JWT_SECRET environment variable is required.');
+}
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
 
 export function signToken(user) {

@@ -20,6 +20,8 @@ npm start
 
 Server starts on **`http://localhost:5000/api`** by default (configurable via `.env`).
 
+Copy `.env.example` to `.env` and set a unique, strong `JWT_SECRET` before starting the server. Do not commit `.env`.
+
 ### Useful Scripts
 - `npm start` — Start API server (`node src/server.js`)
 - `npm run dev` — Start with file watch mode (`node --watch src/server.js`)
