@@ -43,7 +43,7 @@ export default function PlatformAdminView() {
             <div style={{ fontSize: '0.8rem', color: '#64748b' }}>Total Spaces &amp; Halls</div>
             <strong style={{ fontSize: '1.5rem' }}>{stats.totalSpaces}</strong>
             <div style={{ fontSize: '0.78rem', color: '#475569' }}>
-              {stats.coworkingSpaces} Co-Working · {stats.functionHalls} Function Halls
+              {stats.coworkingSpaces} Co-Working · {stats.functionHalls} Banquet Halls
               {/* Partner Venue Approvals */}
       <section style={{ backgroundColor: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '1.15rem' }}>
         <h3 style={{ marginTop: 0, fontSize: '1.05rem' }}>
@@ -493,7 +493,7 @@ export default function PlatformAdminView() {
             style={{ padding: '0.45rem 0.75rem', borderRadius: '6px', border: '1px solid #cbd5e1' }}
           >
             <option value="instant">Instant Confirmation (Co-Working)</option>
-            <option value="manual">Manual Property Approval (Function Halls)</option>
+            <option value="manual">Manual Property Approval (Banquet Halls)</option>
           </select>
           {/* Partner Venue Approvals */}
       <section style={{ backgroundColor: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '1.15rem' }}>

@@ -31,6 +31,7 @@ export default function App() {
                   <Route path="/admin" element={<AdminDashboardPage />} />
                 </Routes>
               </main>
+              <SupportChatWidget />
             </div>
           </AuthProvider>
         </ShortlistProvider>

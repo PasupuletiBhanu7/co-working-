@@ -343,7 +343,7 @@ export default function HomePage() {
             <div style={{ padding: '1.65rem', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
               <div>
                 <h2 className="font-festive" style={{ margin: '0 0 0.5rem', color: '#831843', fontSize: '1.6rem', fontWeight: 700 }}>
-                  Function Halls &amp; Venues
+                  Banquet Halls &amp; Venues
                 </h2>
                 <p style={{ color: '#78350f', lineHeight: 1.55, margin: '0 0 1rem', fontSize: '0.94rem' }}>
                   Celebrate weddings, receptions, milestone birthdays, and corporate galas in unforgettable style.
@@ -357,7 +357,7 @@ export default function HomePage() {
                 </div>
               </div>
               <span style={{ display: 'inline-block', padding: '0.7rem 1.25rem', borderRadius: '10px', background: 'linear-gradient(90deg, #db2777 0%, #ea580c 100%)', color: '#ffffff', fontWeight: 700, fontSize: '0.9rem', textAlign: 'center' }}>
-                Explore Function Halls →
+                Explore Banquet Halls →
               </span>
             </div>
           </div>
