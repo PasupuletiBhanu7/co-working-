@@ -20,9 +20,13 @@ export default function PlatformAdminView() {
       partnerService.getApplications().catch(() => []),
     ]).then(([st, bkg, usr, apps]) => {
       setStats(st);
-      setBookings(bkg);
-      setUsers(usr);
+      setBookings(Array.isArray(bkg) ? bkg : []);
+      setUsers(Array.isArray(usr) ? usr : []);
       setApplications(Array.isArray(apps) ? apps : []);
+    }).catch(() => {
+      setBookings([]);
+      setUsers([]);
+      setApplications([]);
     });
   }, []);
 

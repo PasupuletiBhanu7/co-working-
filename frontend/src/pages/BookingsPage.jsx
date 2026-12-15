@@ -72,14 +72,17 @@ export default function BookingsPage() {
   });
 
   useEffect(() => {
-    Promise.all([spaceService.getSpaces(), bookingService.getBookings()]).then(([spcData, bkgData]) => {
-      setSpaces(spcData);
-      setBookings(bkgData);
-      if (!selectedSpaceId && spcData.length > 0) {
-        setSelectedSpaceId(spcData[0].id);
-      }
-      setLoading(false);
-    });
+    Promise.all([spaceService.getSpaces(), bookingService.getBookings()])
+      .then(([spcData, bkgData]) => {
+        setSpaces(Array.isArray(spcData) ? spcData : []);
+        setBookings(Array.isArray(bkgData) ? bkgData : []);
+        if (!selectedSpaceId && spcData.length > 0) setSelectedSpaceId(spcData[0].id);
+      })
+      .catch(() => {
+        setSpaces([]);
+        setBookings([]);
+      })
+      .finally(() => setLoading(false));
   }, []);
 
   // Countdown timer for temporary slot hold
