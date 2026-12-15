@@ -11,25 +11,40 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     let mounted = true;
-    authService
-      .switchDemoRole(role)
-      .then((u) => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('spaceflow_token') : null;
+    if (!token) {
+      setLoading(false);
+      return () => { mounted = false; };
+    }
+
+    authService.getCurrentUser()
+      .then((currentUser) => {
         if (mounted) {
-          setUser(u);
-          setLoading(false);
+          setUser(currentUser?.user || currentUser);
+          if (currentUser?.role) setRole(currentUser.role);
         }
       })
       .catch(() => {
+        if (mounted) {
+          localStorage.removeItem('spaceflow_token');
+          setUser(null);
+        }
+      })
+      .finally(() => {
         if (mounted) setLoading(false);
       });
-    return () => {
-      mounted = false;
-    };
-  }, [role]);
+    return () => { mounted = false; };
+  }, []);
 
   const switchRole = (newRole) => {
-    setLoading(true);
     setRole(newRole);
+    authService.switchDemoRole(newRole)
+      .then((u) => {
+        setUser(u?.user || u);
+      })
+      .catch(() => {
+        setUser(null);
+      });
   };
 
   const loginUser = async (email, password) => {

@@ -23,11 +23,15 @@ export default function HomePage() {
   const [featuredSpaces, setFeaturedSpaces] = useState([]);
 
   useEffect(() => {
-    spaceService.getSpaces().then((data) => {
+    spaceService.getSpaces().then((result) => {
+      const data = Array.isArray(result) ? result : [];
       setAllSpaces(data);
       const cw = data.filter((s) => s.category === SPACE_CATEGORIES.COWORKING).slice(0, 3);
       const fh = data.filter((s) => s.category === SPACE_CATEGORIES.FUNCTION_HALL).slice(0, 3);
       setFeaturedSpaces([...cw, ...fh]);
+    }).catch(() => {
+      setAllSpaces([]);
+      setFeaturedSpaces([]);
     });
   }, []);
 

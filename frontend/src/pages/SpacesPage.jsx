@@ -24,10 +24,10 @@ export default function SpacesPage() {
 
   useEffect(() => {
     setLoading(true);
-    spaceService.getSpaces().then((data) => {
-      setSpaces(data);
-      setLoading(false);
-    });
+    spaceService.getSpaces()
+      .then((data) => setSpaces(Array.isArray(data) ? data : []))
+      .catch(() => setSpaces([]))
+      .finally(() => setLoading(false));
   }, []);
 
   const theme = getThemeForCategory(filters.category);

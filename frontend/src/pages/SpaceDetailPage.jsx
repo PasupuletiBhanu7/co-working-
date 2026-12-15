@@ -57,8 +57,8 @@ export default function SpaceDetailPage() {
       })
       .catch((err) => {
         setError(err.message || 'Space not found');
-        setLoading(false);
-      });
+      })
+      .finally(() => setLoading(false));
   }, [id]);
 
   if (loading) {
