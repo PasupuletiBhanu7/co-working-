@@ -235,10 +235,11 @@ export default function SpaceCard({ space, isCompared = false, onToggleCompare }
         </div>
       </div>
 
-      <div style={{ padding: '0 1.1rem 1.1rem' }}>
+      <div style={{ padding: '0 1.1rem 1.1rem', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
         <Link
           to={`/spaces/${space.id}`}
           style={{
+            flex: 1,
             display: 'block',
             textAlign: 'center',
             padding: '0.65rem 1rem',
@@ -252,6 +253,25 @@ export default function SpaceCard({ space, isCompared = false, onToggleCompare }
         >
           View Details &amp; Pricing
         </Link>
+        {onToggleCompare && (
+          <button
+            type="button"
+            onClick={() => onToggleCompare(space)}
+            style={{
+              padding: '0.65rem 0.75rem',
+              borderRadius: '8px',
+              border: `1px solid ${isCompared ? theme.primary : '#CBD5E1'}`,
+              backgroundColor: isCompared ? '#EEF2FF' : '#FFFFFF',
+              color: isCompared ? theme.primary : '#334155',
+              fontWeight: 700,
+              fontSize: '0.8rem',
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {isCompared ? '✓ Comparing' : '+ Compare'}
+          </button>
+        )}
       </div>
     </article>
   );

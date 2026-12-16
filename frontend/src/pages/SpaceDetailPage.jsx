@@ -2620,6 +2620,63 @@ export default function SpaceDetailPage() {
           </form>
         </div>
       )}
+      {/* Sticky Mobile / Detail Booking Bar */}
+      <div
+        className="glass-surface"
+        style={{
+          position: 'fixed',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          zIndex: 90,
+          borderTop: `1px solid ${theme.cardBorder}`,
+          padding: '0.75rem 1rem',
+        }}
+      >
+        <div
+          style={{
+            maxWidth: '1100px',
+            margin: '0 auto',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '0.75rem',
+            flexWrap: 'wrap',
+          }}
+        >
+          <div style={{ fontSize: '0.88rem', color: theme.headingColor }}>
+            <strong>{space.name}</strong> · Date: <strong>{selectedDate || 'Flexible'}</strong> ·{' '}
+            <span style={{ color: theme.primary, fontWeight: 700 }}>
+              ₹{Number(space.pricing?.daily || space.pricing?.hourly || 0).toLocaleString('en-IN')}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              const params = new URLSearchParams({ spaceId: space.id });
+              if (selectedDate) params.set('startDate', selectedDate);
+              const zoneVal =
+                space.category === 'Function Hall'
+                  ? selectedHallZones.join(', ')
+                  : selectedZone;
+              if (zoneVal) params.set('zone', zoneVal);
+              navigate(`/bookings?${params.toString()}`);
+            }}
+            style={{
+              padding: '0.6rem 1.25rem',
+              borderRadius: '10px',
+              border: 'none',
+              background: theme.buttonBg,
+              color: theme.buttonText,
+              fontWeight: 700,
+              fontSize: '0.92rem',
+              cursor: 'pointer',
+            }}
+          >
+            Proceed to Book
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
