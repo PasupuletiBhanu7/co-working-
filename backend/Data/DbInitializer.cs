@@ -200,6 +200,7 @@ public static class DbInitializer
               ambience DECIMAL(3,1) NULL,
               amenities DECIMAL(3,1) NULL,
               staff_support DECIMAL(3,1) NULL,
+              title VARCHAR(255) NULL,
               comment TEXT NOT NULL,
               created_at VARCHAR(64) NOT NULL,
               CONSTRAINT fk_rev_space FOREIGN KEY (space_id) REFERENCES spaces(id) ON DELETE CASCADE
@@ -306,6 +307,10 @@ public static class DbInitializer
 
         foreach (var sql in ddl)
             db.Run(sql);
+
+        var hasTitle = db.One("SELECT COUNT(*) AS cnt FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='reviews' AND COLUMN_NAME='title'")?.N("cnt") ?? 0;
+        if (hasTitle == 0)
+            db.Run("ALTER TABLE reviews ADD COLUMN title VARCHAR(255) NULL AFTER staff_support");
     }
 
     static void SeedIfEmpty(ApplicationDbContext db)

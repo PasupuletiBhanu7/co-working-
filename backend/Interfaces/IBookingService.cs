@@ -10,6 +10,7 @@ public interface IBookingService
     Row HoldSlot(Row currentUser, HoldSlotRequest request);
     object ReleaseHold(Row currentUser, string holdId);
     Row GetBookingById(Row currentUser, string id);
+    object CalculateQuote(JsonObject body);
     Row CreateBooking(Row currentUser, JsonObject body);
     Row UpdateBookingStatus(Row currentUser, string id, BookingStatusRequest request);
     List<Row> GetTeamMembers(Row currentUser, string bookingId);

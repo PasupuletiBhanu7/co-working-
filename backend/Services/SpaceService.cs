@@ -83,6 +83,48 @@ public sealed class SpaceService(
     public Row GetSpaceById(string id) =>
         mappers.SpaceDto(Found(spaces.FindById(id), "Space"));
 
+    public object GetSpaceZones(string spaceId, string? date)
+    {
+        var s = Found(spaces.FindById(spaceId), "Space");
+        var occupied = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (!string.IsNullOrWhiteSpace(date))
+        {
+            var active = db.All($"SELECT coworking_fields_json,function_hall_fields_json FROM bookings WHERE space_id=? AND start_date<=? AND end_date>=? AND status IN {ActiveStatuses}", spaceId, date, date);
+            foreach (var b in active)
+            {
+                var fh = Parse(b.V("function_hall_fields_json"));
+                var cw = Parse(b.V("coworking_fields_json"));
+                var layout = S(fh, "layout", S(cw, "layout"));
+                if (layout != "") occupied.Add(layout);
+                foreach (var z in Items(fh?["selectedZones"]))
+                    if (z?.ToString() is { Length: > 0 } zs) occupied.Add(zs);
+            }
+        }
+
+        if (s.S("category") == "Co-Working")
+        {
+            var zones = new[]
+            {
+                new { id = "Window Hot Desks", label = "Window Hot Desks", seats = 24, availableSeats = occupied.Contains("Window Hot Desks") ? 0 : 16, rate = 499, rateUnit = "/seat/day", status = occupied.Contains("Window Hot Desks") ? "Occupied" : "Available", description = "Natural daylight desks with dual-monitor power & ergonomic chairs." },
+                new { id = "Quiet Focus Pods", label = "Quiet Focus Pods", seats = 12, availableSeats = occupied.Contains("Quiet Focus Pods") ? 0 : 7, rate = 699, rateUnit = "/pod/day", status = occupied.Contains("Quiet Focus Pods") ? "Occupied" : "Available", description = "Acoustic-treated solo pods for deep work and calls." },
+                new { id = "Team Collaboration Bay", label = "Team Collaboration Bay", seats = 18, availableSeats = occupied.Contains("Team Collaboration Bay") ? 0 : 12, rate = 599, rateUnit = "/seat/day", status = occupied.Contains("Team Collaboration Bay") ? "Occupied" : "Available", description = "Open cluster tables with whiteboards and fast-share screens." },
+                new { id = "Private Glass Cabin", label = "Private Glass Cabin", seats = 8, availableSeats = 0, rate = 4500, rateUnit = "/cabin/day", status = "Occupied", description = "Soundproofed 8-seater glass cabin with smart lock access." },
+                new { id = "Conference Room", label = "Conference Room", seats = 14, availableSeats = occupied.Contains("Conference Room") ? 0 : 14, rate = 1800, rateUnit = "/hour", status = occupied.Contains("Conference Room") ? "Occupied" : "Available", description = "4K video-conferencing boardroom with wireless casting." }
+            };
+            return new { spaceId, category = s.S("category"), date, occupiedZones = occupied, zones };
+        }
+
+        var fhZones = new[]
+        {
+            new { id = "Main Mandapam / Stage", label = "Main Mandapam / Stage", capacity = "Ceremonial Stage (40×24 ft)", detail = "Elevated floral-ready stage with truss lighting & bridal green room", occupied = occupied.Contains("Main Mandapam / Stage") },
+            new { id = "VIP Front Seating", label = "VIP Front Seating", capacity = "120 Guests", detail = "Plush sofa & cushioned front-row family seating", occupied = occupied.Contains("VIP Front Seating") },
+            new { id = "General Banquet Dining Hall", label = "General Banquet Dining Hall", capacity = "450 Guests", detail = "Air-conditioned round-table & buffet service hall", occupied = occupied.Contains("General Banquet Dining Hall") },
+            new { id = "Lawn / Outdoor Courtyard", label = "Lawn / Outdoor Courtyard", capacity = "300 Guests", detail = "Open-air landscaped lawn for sangeet, pheras, or cocktail reception", occupied = occupied.Contains("Lawn / Outdoor Courtyard") },
+            new { id = "Valet Parking Capacity", label = "Valet Parking Capacity", capacity = "180 Cars + 250 Two-Wheelers", detail = "Dedicated EV-ready valet bay with uniformed attendants", occupied = occupied.Contains("Valet Parking Capacity") }
+        };
+        return new { spaceId, category = s.S("category"), date, occupiedZones = occupied, zones = fhZones };
+    }
+
     static void ValidateCategory(string cat, string sub)
     {
         string[] allowed = cat switch
@@ -224,6 +266,7 @@ public sealed class SpaceService(
             ["customer_id"] = currentUser.S("id"),
             ["customer_name"] = currentUser.S("name"),
             ["rating"] = rating,
+            ["title"] = string.IsNullOrWhiteSpace(request.Title) ? null : request.Title.Trim(),
             ["comment"] = comment,
             ["created_at"] = Now()
         };

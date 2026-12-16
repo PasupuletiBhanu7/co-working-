@@ -86,6 +86,90 @@ public sealed class BookingService(
         return DtoMappers.BookingDto(b);
     }
 
+    (decimal ba, decimal ad, decimal dis, decimal seats) ComputeSpaceQuoteParts(Row s, JsonObject body)
+    {
+        var id = s.S("id");
+        var cw = body["coworkingFields"];
+        var fh = body["functionHallFields"];
+        decimal ba = 0, ad = 0, dis = 0, seats = 1;
+        if (s.S("category") == "Function Hall")
+        {
+            var pkgName = S(fh, "package", S(body, "package"));
+            var singleDay = db.One("SELECT price FROM space_packages WHERE space_id=? AND name=?", id, pkgName)?.N("price") ?? s.N("pricing_daily");
+            var combo = S(fh, "comboType", S(body, "comboType", "1-Day"));
+            var days = combo == "3-Day" ? 3m : combo == "2-Day" ? 2m : 1m;
+            ba = singleDay * days;
+            if (combo == "3-Day") dis = Round(ba * 0.15m);
+            else if (combo == "2-Day") dis = Round(ba * 0.10m);
+
+            var addons = spaces.GetAddons(id);
+            foreach (var item in Items(fh?["addOns"] ?? body["addOns"]))
+                ad += addons.FirstOrDefault(x => x.S("name") == item?.ToString())?.N("price") ?? 0;
+
+            var cateringNode = fh?["cateringDetails"] ?? body["cateringDetails"];
+            var cateringCost = N(cateringNode, "totalCateringCost");
+            if (cateringCost <= 0 && cateringNode != null)
+                cateringCost = PricingCatalog.CalculateCatering(cateringNode).totalCateringCost;
+            ad += cateringCost;
+            seats = N(fh, "guestCount", N(body, "guestCount", 1));
+        }
+        else
+        {
+            var plan = S(cw, "planType", S(body, "planType", "Daily")).ToLowerInvariant();
+            var deskCount = Math.Max(1, N(cw, "deskCount", N(body, "quantity", 1)));
+            var passPreset = S(cw, "passPreset", S(body, "passPreset"));
+            var unit = s.N("pricing_" + plan, s.N("pricing_daily", s.N("pricing_monthly")));
+            if (passPreset == "5-Day Pass") { ba = unit * 5m * deskCount; dis = Round(ba * 0.10m); }
+            else if (passPreset == "Monthly 22d") { ba = unit * 22m * deskCount; dis = Round(ba * 0.20m); }
+            else ba = unit * deskCount;
+            foreach (var item in Items(cw?["addOns"] ?? body["addOns"]))
+                ad += spaces.GetAddons(id).FirstOrDefault(x => x.S("name") == item?.ToString())?.N("price") ?? 0;
+            seats = deskCount;
+        }
+        return (ba, ad, dis, seats);
+    }
+
+    public object CalculateQuote(JsonObject body)
+    {
+        var spaceId = S(body, "spaceId");
+        Need(spaceId != "", 400, "spaceId is required.");
+        var s = Found(spaces.FindById(spaceId), "Space");
+        var (ba, ad, dis, seats) = ComputeSpaceQuoteParts(s, body);
+
+        var promoCode = S(body, "promoCode");
+        decimal promoDiscount = 0;
+        object? promoResult = null;
+        if (promoCode != "")
+        {
+            var res = PricingCatalog.EvaluateCoupon(promoCode, ba, s.S("category"), seats);
+            promoDiscount = res.valid ? res.discount : 0;
+            promoResult = new { res.valid, res.code, res.discount, res.message };
+        }
+
+        var f = CalculateFinancials(s.S("category"), GstRate, N(body, "baseAmount", ba), N(body, "addOnsAmount", ad), N(body, "discountAmount", dis + promoDiscount), N(body, "totalAmount"));
+        var cgst = Round(f.gst / 2m);
+        var sgst = f.gst - cgst;
+        return new
+        {
+            spaceId,
+            category = s.S("category"),
+            baseAmount = f.baseAmount,
+            addOnsAmount = f.addons,
+            discountAmount = f.discount,
+            promoDiscount,
+            promoResult,
+            cgst,
+            sgst,
+            gstAmount = f.gst,
+            totalAmount = f.total,
+            advancePercent = f.percent,
+            advanceAmount = f.advance,
+            remainingAmount = f.total - f.advance,
+            securityDeposit = s.S("category") == "Function Hall" ? 25000 : 0,
+            currency = s.S("currency", "INR")
+        };
+    }
+
     public Row CreateBooking(Row currentUser, JsonObject body)
     {
         RequireRole(currentUser, Roles.Customer, Roles.PropertyAdmin, Roles.PlatformAdmin);
@@ -113,26 +197,15 @@ public sealed class BookingService(
         Need(BookingStatuses.Contains(status), 400, "Invalid booking status.");
         Need(!Is(currentUser, Roles.Customer) || new[] { "Pending", "Awaiting payment" }.Contains(status), 403, "Customers can only create pending or awaiting payment bookings.");
 
-        decimal ba = 0, ad = 0, dis = 0;
-        if (s.S("category") == "Function Hall")
+        var (ba, ad, dis, seats) = ComputeSpaceQuoteParts(s, body);
+        var promoCode = S(body, "promoCode");
+        if (promoCode != "")
         {
-            var singleDay = db.One("SELECT price FROM space_packages WHERE space_id=? AND name=?", id, S(fh, "package"))?.N("price") ?? s.N("pricing_daily");
-            var combo = S(fh, "comboType");
-            var days = combo == "3-Day" ? 3m : combo == "2-Day" ? 2m : 1m;
-            ba = singleDay * days;
-            if (combo == "3-Day") dis = Round(ba * 0.15m);
-            else if (combo == "2-Day") dis = Round(ba * 0.10m);
-            var addons = spaces.GetAddons(id);
-            foreach (var item in Items(fh?["addOns"]))
-                ad += addons.FirstOrDefault(x => x.S("name") == item?.ToString())?.N("price") ?? 0;
-            ad += N(fh?["cateringDetails"], "totalCateringCost");
-        }
-        else
-        {
-            var plan = S(cw, "planType", "Daily").ToLowerInvariant();
-            ba = s.N("pricing_" + plan, s.N("pricing_daily", s.N("pricing_monthly"))) * Math.Max(1, N(cw, "deskCount", 1));
+            var promo = PricingCatalog.EvaluateCoupon(promoCode, ba, s.S("category"), seats);
+            if (promo.valid) dis += promo.discount;
         }
 
+        // Keep original UI quotation contract, including its explicit base/add-on and total fields.
         var total = N(body, "totalAmount");
         var f = CalculateFinancials(s.S("category"), GstRate, N(body, "baseAmount", total > 0 ? 0 : ba), N(body, "addOnsAmount", total > 0 ? 0 : ad), N(body, "discountAmount", total > 0 ? 0 : dis), total);
         var bid = Id("bkg");

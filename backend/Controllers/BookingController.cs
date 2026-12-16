@@ -29,6 +29,10 @@ public sealed class BookingController(IBookingService bookings) : ApiControllerB
     public IActionResult GetById(string id) =>
         Ok(bookings.GetBookingById(RequireUser(), id));
 
+    [HttpPost("quote")]
+    public IActionResult Quote([FromBody] JsonObject body) =>
+        Ok(bookings.CalculateQuote(body));
+
     [HttpPost]
     public IActionResult Create([FromBody] JsonObject body) =>
         StatusCode(201, bookings.CreateBooking(RequireUser(), body));

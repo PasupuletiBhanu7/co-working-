@@ -11,6 +11,7 @@ public interface ISpaceService
     object GetFilterMetadata();
     List<Row> CompareSpaces(string? idsCsv);
     Row GetSpaceById(string id);
+    object GetSpaceZones(string spaceId, string? date);
     Row SaveSpace(Row currentUser, string? spaceId, JsonObject body, bool isEdit, string? forcedCategory = null);
     object GetReviews(string spaceId);
     Row AddReview(Row currentUser, string spaceId, CreateReviewRequest request);

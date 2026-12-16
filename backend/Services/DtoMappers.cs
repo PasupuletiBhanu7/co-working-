@@ -56,7 +56,7 @@ public sealed class DtoMappers(ISpaceRepository spaces)
 
     public static Row ReviewDto(Row r)
     {
-        var d = Pick(r, "id", "spaceId:space_id", "bookingId:booking_id", "customerId:customer_id", "customerName:customer_name", "rating", "comment", "createdAt:created_at");
+        var d = Pick(r, "id", "spaceId:space_id", "bookingId:booking_id", "customerId:customer_id", "customerName:customer_name", "rating", "title", "comment", "createdAt:created_at");
         d["metrics"] = Pick(r, "cleanliness", "ambience", "amenities", "staffSupport:staff_support");
         return d;
     }

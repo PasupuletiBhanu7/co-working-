@@ -38,6 +38,10 @@ public sealed class SpacesController(ISpaceService spaces) : ApiControllerBase
     [HttpGet("{id}")]
     public IActionResult GetById(string id) => Ok(spaces.GetSpaceById(id));
 
+    [HttpGet("{id}/zones")]
+    [HttpGet("{id}/floor-layout")]
+    public IActionResult GetZones(string id, [FromQuery] string? date) => Ok(spaces.GetSpaceZones(id, date));
+
     [HttpPost]
     public IActionResult Create([FromBody] JsonObject body) =>
         StatusCode(201, spaces.SaveSpace(RequireUser(), null, body, false));
