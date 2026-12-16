@@ -1,19 +1,23 @@
 import { apiRequest } from './apiClient';
 
-const DEMO_EMAIL_BY_ROLE = {
-  Customer: 'aarav.sharma@example.com',
-  'Property Admin': 'priya.nair@urbanhub.in',
-  'Property Staff': 'rohan.verma@urbanhub.in',
-  'Platform Admin': 'meera.k@spaceflow.io',
-};
-
 export const authService = {
   async login(email, password) {
     const data = await apiRequest('/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
-    if (data?.token && typeof window !== 'undefined') {
+    if (data?.token) {
+      localStorage.setItem('spaceflow_token', data.token);
+    }
+    return data?.user || data;
+  },
+
+  async switchDemoRole(role) {
+    const data = await apiRequest('/auth/demo-login', {
+      method: 'POST',
+      body: JSON.stringify({ role }),
+    });
+    if (data?.token) {
       localStorage.setItem('spaceflow_token', data.token);
     }
     return data?.user || data;
@@ -24,7 +28,7 @@ export const authService = {
       method: 'POST',
       body: JSON.stringify(payload),
     });
-    if (data?.token && typeof window !== 'undefined') {
+    if (data?.token) {
       localStorage.setItem('spaceflow_token', data.token);
     }
     return data?.user || data;
@@ -34,16 +38,25 @@ export const authService = {
     return apiRequest('/auth/me');
   },
 
-  async switchDemoRole(role) {
-    const email = DEMO_EMAIL_BY_ROLE[role] || DEMO_EMAIL_BY_ROLE.Customer;
-    return this.login(email, 'SpaceFlow@123');
+  async updateMe(updates, method = 'PATCH') {
+    return apiRequest('/auth/me', {
+      method,
+      body: JSON.stringify(updates),
+    });
   },
 
-  async getAllUsers() {
+  async updateUserProfile(updates, method = 'PATCH') {
+    return apiRequest('/users/me', {
+      method,
+      body: JSON.stringify(updates),
+    });
+  },
+
+  async getUsers() {
     return apiRequest('/users');
   },
 
-  async getUserByRole(role) {
-    return this.switchDemoRole(role);
+  async getAdminUsers() {
+    return apiRequest('/admin/users');
   },
 };

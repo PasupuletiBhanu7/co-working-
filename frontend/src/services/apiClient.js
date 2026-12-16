@@ -1,6 +1,11 @@
-const BASE_URL =
+const RAW_BASE =
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_BASE_URL) ||
-  'http://localhost:5000/api';
+  'http://localhost:5000';
+const BASE_URL = RAW_BASE.endsWith('/api') ? RAW_BASE : `${RAW_BASE.replace(/\/+$/, '')}/api`;
+
+export async function checkHealth() {
+  return apiRequest('/health', { timeoutMs: 1500 });
+}
 
 export async function apiRequest(path, options = {}) {
   const { timeoutMs = 1500, headers: customHeaders, signal: externalSignal, ...fetchOptions } = options;

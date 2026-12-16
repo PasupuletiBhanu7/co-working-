@@ -69,10 +69,38 @@ export const spaceService = {
   },
 
   async getAvailabilityCalendar(spaceId, month) {
+    const now = new Date();
+    const targetMonth = month || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
     const params = new URLSearchParams();
     if (month) params.set('month', month);
     const query = params.toString();
-    return apiRequest(`/spaces/${spaceId}/availability-calendar${query ? `?${query}` : ''}`);
+    try {
+      return await apiRequest(`/spaces/${spaceId}/availability-calendar${query ? `?${query}` : ''}`, {
+        timeoutMs: 1500,
+      });
+    } catch {
+      const [y, m] = targetMonth.split('-').map(Number);
+      const daysInMonth = new Date(y, m, 0).getDate();
+      const space = mockSpaces.find((s) => s.id === spaceId);
+      const isFH = space?.category === 'Function Hall';
+      const muhurthamDays = new Set([4, 8, 11, 15, 18, 22, 25, 29]);
+      const dates = {};
+      for (let day = 1; day <= daysInMonth; day += 1) {
+        const dateKey = `${targetMonth}-${String(day).padStart(2, '0')}`;
+        const isMuhurtham = isFH && muhurthamDays.has(day);
+        let status = 'Available';
+        if (day % 9 === 0) status = 'Booked';
+        else if (day % 5 === 0) status = 'Partially Booked';
+        else if (isMuhurtham) status = 'Muhurtham Peak';
+        dates[dateKey] = {
+          status,
+          isMuhurtham,
+          occupiedSlots: status === 'Partially Booked' ? [{ timeSlot: '10:00 AM - 02:00 PM', status: 'Confirmed' }] : [],
+          occupiedZones: [],
+        };
+      }
+      return { spaceId, month: targetMonth, dates };
+    }
   },
 
   async addBlockedDate(spaceId, date, reason = '') {
@@ -116,4 +144,35 @@ export const spaceService = {
       body: JSON.stringify({ status }),
     });
   },
+
+  // Category-specific Coworking endpoints
+  async getCoworkingSpaces() { return apiRequest('/coworking'); },
+  async getCoworkingDesks() { return apiRequest('/coworking/desks'); },
+  async getCoworkingCabins() { return apiRequest('/coworking/cabins'); },
+  async getCoworkingMeetingRooms() { return apiRequest('/coworking/meeting-rooms'); },
+  async getCoworkingById(id) { return apiRequest(`/coworking/${id}`); },
+  async createCoworking(payload) { return apiRequest('/coworking', { method: 'POST', body: JSON.stringify(payload) }); },
+  async updateCoworking(id, payload) { return apiRequest(`/coworking/${id}`, { method: 'PUT', body: JSON.stringify(payload) }); },
+
+  // Category-specific Function Hall endpoints
+  async getFunctionHalls() { return apiRequest('/function-halls'); },
+  async getFunctionHallById(id) { return apiRequest(`/function-halls/${id}`); },
+  async createFunctionHall(payload) { return apiRequest('/function-halls', { method: 'POST', body: JSON.stringify(payload) }); },
+  async updateFunctionHall(id, payload) { return apiRequest(`/function-halls/${id}`, { method: 'PUT', body: JSON.stringify(payload) }); },
+
+  // Blocked dates management
+  async blockDate(spaceId, payload) { return apiRequest(`/spaces/${spaceId}/blocked-dates`, { method: 'POST', body: JSON.stringify(payload) }); },
+  async unblockDate(spaceId, date) { return apiRequest(`/spaces/${spaceId}/blocked-dates/${encodeURIComponent(date)}`, { method: 'DELETE' }); },
+
+  // Reviews
+  async getReviews(params = {}) {
+    const qs = new URLSearchParams(params).toString();
+    return apiRequest(`/reviews${qs ? `?${qs}` : ''}`);
+  },
+  async createReview(payload) { return apiRequest('/reviews', { method: 'POST', body: JSON.stringify(payload) }); },
+
+  // Shortlist
+  async getShortlist() { return apiRequest('/shortlist'); },
+  async addToShortlist(spaceId) { return apiRequest('/shortlist', { method: 'POST', body: JSON.stringify({ spaceId }) }); },
+  async removeFromShortlist(spaceId) { return apiRequest(`/shortlist/${spaceId}`, { method: 'DELETE' }); },
 };
