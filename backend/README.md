@@ -10,4 +10,4 @@ C# ASP.NET Core 8 Web API organized in a layered architecture:
 - `Interfaces/` — Service and repository contracts
 - `Data/` — `ApplicationDbContext` and `DbInitializer` (auto-creates MySQL schema and seeds demo data on startup)
 
-Run `dotnet restore`, `dotnet build`, and `dotnet run` inside `backend/` after configuring `ConnectionStrings__SpaceFlow` and `Auth__JwtSecret` (minimum 32 characters).
+Run `dotnet restore`, `dotnet build`, and `dotnet run` inside `backend/` after configuring `ConnectionStrings:DefaultConnection` (or `ConnectionStrings:SpaceFlow`) and `JwtSettings:SecretKey` (or `Auth:JwtSecret`, minimum 32 characters) in `appsettings.json`.

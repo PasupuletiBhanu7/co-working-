@@ -3,6 +3,7 @@ export default function PriceBreakdown({
   baseAmount = 0,
   selectedAddOns = [],
   discount = 0,
+  promoCode = '',
   advancePercent = 100,
   theme,
 }) {
@@ -40,15 +41,15 @@ export default function PriceBreakdown({
         )}
 
         {discount > 0 && (
-          <div style={{ display: 'flex', justifyContent: 'space-between', color: '#15803d' }}>
-            <span>Discount</span>
-            <span>-₹{discount.toLocaleString()}</span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', color: '#15803d', fontWeight: 600 }}>
+            <span>{promoCode ? `Promo Discount (${promoCode})` : 'Discount'}</span>
+            <span>-₹{discount.toLocaleString('en-IN')}</span>
           </div>
         )}
 
         <div style={{ display: 'flex', justifyContent: 'space-between', color: theme.mutedColor }}>
-          <span>GST (18%)</span>
-          <span>₹{tax.toLocaleString()}</span>
+          <span>CGST (9%) + SGST (9%)</span>
+          <span>₹{tax.toLocaleString('en-IN')}</span>
         </div>
 
         <div
@@ -97,7 +98,7 @@ export default function PriceBreakdown({
           Cancellation &amp; Venue Rules
         </div>
         <p style={{ margin: '0 0 0.4rem' }}>
-          Free cancellation up to 24h before Co-Working slots; 7 days prior for Banquet Halls (50% advance refundable).
+          Free cancellation up to 24h before Co-Working slots; 7 days prior for Function Halls (50% advance refundable).
         </p>
         <ul style={{ margin: 0, paddingLeft: '1.1rem', lineHeight: 1.45 }}>
           {(space?.rules || []).map((r) => (

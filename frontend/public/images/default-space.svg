@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#F1F5F9" />
+  <rect x="60" y="60" width="680" height="330" rx="16" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="2" />
+  <path d="M240 310L340 200L430 280L510 190L600 310H240Z" fill="#94A3B8" />
+  <circle cx="300" cy="150" r="28" fill="#94A3B8" />
+  <text x="400" y="360" text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" font-weight="700" fill="#475569">
+    SpaceFlow Venue Preview
+  </text>
+</svg>

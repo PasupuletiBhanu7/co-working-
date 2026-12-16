@@ -39,16 +39,11 @@ export default function CustomerPortalPage() {
   }, [user]);
 
   useEffect(() => {
-    Promise.all([bookingService.getBookings(), paymentService.getPayments()])
-      .then(([bData, pData]) => {
-        setBookings(Array.isArray(bData) ? bData : []);
-        setPayments(Array.isArray(pData) ? pData : []);
-      })
-      .catch(() => {
-        setBookings([]);
-        setPayments([]);
-      })
-      .finally(() => setLoading(false));
+    Promise.all([bookingService.getBookings(), paymentService.getPayments()]).then(([bData, pData]) => {
+      setBookings(bData);
+      setPayments(pData);
+      setLoading(false);
+    });
   }, []);
 
   const getPaymentForBooking = (bookingId) => payments.find((p) => p.bookingId === bookingId);

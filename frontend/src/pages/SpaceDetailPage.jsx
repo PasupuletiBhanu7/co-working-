@@ -5,6 +5,9 @@ import { useToast } from '../context/ToastContext';
 import { useAuth } from '../context/AuthContext';
 import { getThemeForCategory } from '../utils/theme';
 import CateringMenuBuilder from '../components/CateringMenuBuilder';
+import AvailabilityCalendar from '../components/AvailabilityCalendar';
+import FloorLayoutPicker from '../components/FloorLayoutPicker';
+import { getStoredReviews } from '../utils/reviewsStorage';
 
 export default function SpaceDetailPage() {
   const { id } = useParams();
@@ -26,7 +29,13 @@ export default function SpaceDetailPage() {
     selectedDishes: ['Paneer Tikka', 'Dal Makhani', 'Veg Dum Biryani', 'Gulab Jamun with Ice Cream'],
     totalCateringCost: 0,
   });
-  const [selectedZone, setSelectedZone] = useState('Window Desk Zone');
+  const [selectedZone, setSelectedZone] = useState('Window Hot Desks');
+  const [selectedDate, setSelectedDate] = useState('2026-12-20');
+  const [selectedDateInfo, setSelectedDateInfo] = useState(null);
+  const [selectedHallZones, setSelectedHallZones] = useState([
+    'Main Mandapam / Stage',
+    'VIP Front Seating',
+  ]);
   const [passPreset, setPassPreset] = useState('1-Day Pass');
   const [visitModalOpen, setVisitModalOpen] = useState(false);
   const [visitForm, setVisitForm] = useState({
@@ -51,14 +60,16 @@ export default function SpaceDetailPage() {
     ])
       .then(([data, revData]) => {
         setSpace(data);
-        setReviews(Array.isArray(revData) ? revData : []);
+        const apiReviews = Array.isArray(revData) ? revData : [];
+        const localReviews = getStoredReviews(id);
+        setReviews([...localReviews, ...apiReviews]);
         setActiveImage(0);
         setLoading(false);
       })
       .catch((err) => {
         setError(err.message || 'Space not found');
-      })
-      .finally(() => setLoading(false));
+        setLoading(false);
+      });
   }, [id]);
 
   if (loading) {
@@ -117,7 +128,11 @@ export default function SpaceDetailPage() {
   }
 
   const theme = getThemeForCategory(space.category);
-  const images = space.images || [];
+  const primaryCover = space.image_url || space.imageUrl;
+  const rawImages = Array.isArray(space.images) ? space.images : [];
+  const images = primaryCover && !rawImages.includes(primaryCover)
+    ? [primaryCover, ...rawImages]
+    : rawImages;
 
   return (
     <div style={{ backgroundColor: theme.pageBg, minHeight: 'calc(100vh - 60px)', padding: '1.5rem 1rem 3rem' }}>
@@ -275,7 +290,15 @@ export default function SpaceDetailPage() {
                       cursor: 'pointer',
                     }}
                   >
-                    <img src={img} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                    <img
+                      src={img || '/images/default-space.svg'}
+                      alt=""
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = '/images/default-space.svg';
+                      }}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                    />
                   </button>
                 ))}
                 {/* Site Visit & Food Tasting Modal */}
@@ -2213,9 +2236,47 @@ export default function SpaceDetailPage() {
       )}
     </div>
 
+            <div style={{ display: 'grid', gap: '1.25rem', marginBottom: '1.5rem' }}>
+              <AvailabilityCalendar
+                spaceId={space.id}
+                selectedDate={selectedDate}
+                accentColor={theme.primary}
+                onSelectDate={(dateStr, info) => {
+                  setSelectedDate(dateStr);
+                  setSelectedDateInfo(info);
+                  showToast(`Selected ${dateStr} (${info?.status || 'Available'})`, 'success');
+                }}
+              />
+              <FloorLayoutPicker
+                space={space}
+                selectedZone={selectedZone}
+                onSelectZone={(zoneId) => {
+                  setSelectedZone(zoneId);
+                  showToast(`Selected zone: ${zoneId}`, 'success');
+                }}
+                selectedHallZones={selectedHallZones}
+                onToggleHallZone={(zoneId) => {
+                  setSelectedHallZones((prev) =>
+                    prev.includes(zoneId) ? prev.filter((z) => z !== zoneId) : [...prev, zoneId]
+                  );
+                }}
+                occupiedZones={selectedDateInfo?.occupiedZones || []}
+                accentColor={theme.primary}
+              />
+            </div>
+
             <button
               type="button"
-              onClick={() => navigate(`/bookings?spaceId=${space.id}`)}
+              onClick={() => {
+                const params = new URLSearchParams({ spaceId: space.id });
+                if (selectedDate) params.set('startDate', selectedDate);
+                const zoneVal =
+                  space.category === 'Function Hall'
+                    ? selectedHallZones.join(', ')
+                    : selectedZone;
+                if (zoneVal) params.set('zone', zoneVal);
+                navigate(`/bookings?${params.toString()}`);
+              }}
               style={{
                 width: '100%',
                 padding: '0.85rem 1.25rem',

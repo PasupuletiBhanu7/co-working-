@@ -13,7 +13,7 @@ const QUICK_FAQS = [
   },
   {
     q: 'Advance payment & GST invoice details?',
-    a: 'Co-Working bookings require 100% payment upfront, while Banquet Halls require a 50% advance to lock the date (50% due at venue). A 1-page formal GST Tax Invoice (18% GST) is generated immediately after payment.',
+    a: 'Co-Working bookings require 100% payment upfront, while Function Halls require a 50% advance to lock the date (50% due at venue). A 1-page formal GST Tax Invoice (18% GST) is generated immediately after payment.',
   },
   {
     q: 'How to schedule a Free Site Visit?',
@@ -37,13 +37,15 @@ export default function SupportChatWidget() {
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
 
+  useEffect(() => { setThread(null); setAdminMessages([]); }, [user?.id]);
+
   const loadMyThread = async () => {
     try {
       const data = await supportService.getMyThread(user?.id, user?.email);
       if (data?.thread) {
         setThread(data.thread);
         setAdminMessages(data.messages || []);
-      }
+      } else { setThread(null); setAdminMessages([]); }
     } catch {
       // ignore polling errors when offline
     }
@@ -91,30 +93,23 @@ export default function SupportChatWidget() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label="Open SpaceFlow Concierge chat"
-          title="Chat with SpaceFlow Concierge"
           style={{
-            width: '60px',
-            height: '60px',
-            padding: 0,
+            padding: '0.75rem 1.15rem',
             borderRadius: '999px',
             border: 'none',
             background: 'linear-gradient(135deg, #0f172a 0%, #2563eb 100%)',
             color: '#ffffff',
             fontWeight: 700,
+            fontSize: '0.88rem',
             cursor: 'pointer',
             boxShadow: '0 12px 28px rgba(15, 23, 42, 0.25)',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
+            gap: '0.5rem',
           }}
         >
-          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none">
-            <path d="M5 5.75A2.75 2.75 0 0 1 7.75 3h8.5A2.75 2.75 0 0 1 19 5.75v7.5A2.75 2.75 0 0 1 16.25 16H10l-4.5 4v-4.4A2.75 2.75 0 0 1 5 13.25v-7.5Z" fill="currentColor" />
-            <circle cx="9" cy="9.5" r="1" fill="#2563eb" />
-            <circle cx="12" cy="9.5" r="1" fill="#2563eb" />
-            <circle cx="15" cy="9.5" r="1" fill="#2563eb" />
-          </svg>
+          <span style={{ width: '8px', height: '8px', borderRadius: '999px', backgroundColor: '#22c55e', display: 'inline-block' }} />
+          SpaceFlow Concierge
         </button>
       ) : (
         <div

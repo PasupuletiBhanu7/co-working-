@@ -1,3 +1,5 @@
+> Original API contract retained for reference. The .NET port requires a password, uses MySQL, corrects route mismatches and restricts support access. See `../MIGRATION_NOTES.md` for changes.
+
 # Space & Venue Booking Management System — Backend API Contract
 
 This document defines the REST API contract expected by the React.js frontend (`src/services/`). All UI pages and components already route data through `src/services/`, so swapping mock JSON for live APIs only requires updating the 5 service files.

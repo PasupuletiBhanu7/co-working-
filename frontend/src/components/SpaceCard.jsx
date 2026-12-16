@@ -6,9 +6,6 @@ export default function SpaceCard({ space, isCompared = false, onToggleCompare }
   const theme = getThemeForCategory(space.category);
   const { isSaved, toggleSave } = useShortlist();
   const saved = isSaved(space.id);
-  const spaceLabel = space.category === 'Function Hall'
-    ? space.subType
-    : `${space.category} · ${space.subType}`;
 
   const formatPriceSummary = () => {
     const p = space.pricing || {};
@@ -43,12 +40,36 @@ export default function SpaceCard({ space, isCompared = false, onToggleCompare }
     >
       <div>
         <div style={{ position: 'relative', height: '185px', backgroundColor: '#e2e8f0', overflow: 'hidden' }}>
-          <img
-            src={space.images?.[0]}
-            alt={space.name}
-            className="card-img-zoom"
-            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-          />
+          {(space.image_url || space.imageUrl || space.images?.[0]) ? (
+            <img
+              src={space.image_url || space.imageUrl || space.images?.[0]}
+              alt={space.name}
+              className="card-img-zoom"
+              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+          ) : (
+            <div
+              style={{
+                width: '100%',
+                height: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background:
+                  theme.name === 'function-hall'
+                    ? 'linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%)'
+                    : 'linear-gradient(135deg, #E0F2FE 0%, #DBEAFE 100%)',
+                color: '#475569',
+                fontWeight: 700,
+                fontSize: '0.9rem',
+              }}
+            >
+              {space.category === 'Function Hall' ? 'Grand Venue' : 'Co-Working Space'}
+            </div>
+          )}
           <div
             style={{
               position: 'absolute',
@@ -64,7 +85,7 @@ export default function SpaceCard({ space, isCompared = false, onToggleCompare }
             }}
           >
             <span
-              title={spaceLabel}
+              title={`${space.category} · ${space.subType}`}
               style={{
                 minWidth: 0,
                 overflow: 'hidden',
@@ -79,7 +100,7 @@ export default function SpaceCard({ space, isCompared = false, onToggleCompare }
                 pointerEvents: 'auto',
               }}
             >
-              {spaceLabel}
+              {space.category} · {space.subType}
             </span>
             <div style={{ display: 'flex', gap: '6px', flexShrink: 0, pointerEvents: 'auto' }}>
               <button

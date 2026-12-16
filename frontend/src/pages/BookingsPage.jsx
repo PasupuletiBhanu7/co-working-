@@ -8,6 +8,7 @@ import { SPACE_CATEGORIES } from '../utils/constants';
 import CoworkingBookingForm from '../components/CoworkingBookingForm';
 import FunctionHallBookingForm from '../components/FunctionHallBookingForm';
 import PriceBreakdown from '../components/PriceBreakdown';
+import { saveVerifiedReview } from '../utils/reviewsStorage';
 
 export default function BookingsPage() {
   const [searchParams] = useSearchParams();
@@ -28,18 +29,23 @@ export default function BookingsPage() {
   const [memberInput, setMemberInput] = useState('');
   const [visitorForm, setVisitorForm] = useState({ name: '', phone: '', time: '11:00 AM' });
   const [issuedPass, setIssuedPass] = useState(null);
+  const [reviewModalBooking, setReviewModalBooking] = useState(null);
+  const [reviewForm, setReviewForm] = useState({ rating: 5, title: '', comment: '' });
+
+  const initialStartDate = searchParams.get('startDate');
+  const initialZone = searchParams.get('zone');
 
   // Form states
   const [cwForm, setCwForm] = useState({
     location: 'Bengaluru',
-    startDate: '2026-12-15',
+    startDate: initialStartDate || '2026-12-15',
     startTime: '09:00',
     planType: 'Daily',
     subType: 'Hot Desk',
     quantity: 1,
     occupancy: 1,
     companyName: user?.company || 'PixelCraft Studios',
-    requiredFacilities: '',
+    requiredFacilities: initialZone ? `Preferred Zone: ${initialZone}` : '',
     customerName: user?.name || 'Aarav Sharma',
     customerEmail: user?.email || 'aarav.sharma@example.com',
     customerPhone: user?.phone || '+91 98765 43210',
@@ -47,14 +53,14 @@ export default function BookingsPage() {
 
   const [fhForm, setFhForm] = useState({
     location: 'Hyderabad',
-    startDate: '2027-01-25',
+    startDate: initialStartDate || '2027-01-25',
     timeSlot: '18:00 - 23:30',
     guestCount: 250,
     eventType: 'Wedding',
     layout: 'Banquet Round Tables',
     selectedPackage: null,
     selectedAddOns: [],
-    specialRequirements: '',
+    specialRequirements: initialZone ? `Preferred Zones: ${initialZone}` : '',
     customerName: user?.name || 'Aarav Sharma',
     customerEmail: user?.email || 'aarav.sharma@example.com',
     customerPhone: user?.phone || '+91 98765 43210',
@@ -72,17 +78,14 @@ export default function BookingsPage() {
   });
 
   useEffect(() => {
-    Promise.all([spaceService.getSpaces(), bookingService.getBookings()])
-      .then(([spcData, bkgData]) => {
-        setSpaces(Array.isArray(spcData) ? spcData : []);
-        setBookings(Array.isArray(bkgData) ? bkgData : []);
-        if (!selectedSpaceId && spcData.length > 0) setSelectedSpaceId(spcData[0].id);
-      })
-      .catch(() => {
-        setSpaces([]);
-        setBookings([]);
-      })
-      .finally(() => setLoading(false));
+    Promise.all([spaceService.getSpaces(), bookingService.getBookings()]).then(([spcData, bkgData]) => {
+      setSpaces(spcData);
+      setBookings(bkgData);
+      if (!selectedSpaceId && spcData.length > 0) {
+        setSelectedSpaceId(spcData[0].id);
+      }
+      setLoading(false);
+    });
   }, []);
 
   // Countdown timer for temporary slot hold
@@ -462,6 +465,27 @@ export default function BookingsPage() {
                   >
                     {b.status}
                   </span>
+                  {b.status === 'Completed' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setReviewModalBooking(b);
+                        setReviewForm({ rating: 5, title: '', comment: '' });
+                      }}
+                      style={{
+                        padding: '0.28rem 0.7rem',
+                        borderRadius: '8px',
+                        border: '1px solid #F59E0B',
+                        backgroundColor: '#FFFBEB',
+                        color: '#92400E',
+                        fontSize: '0.78rem',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      ★ Write a Review
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
@@ -565,6 +589,92 @@ export default function BookingsPage() {
               )}
             </div>
           </div>
+        </div>
+      )}
+      {/* Verified Post-Booking Review Modal */}
+      {reviewModalBooking && (
+        <div
+          onClick={() => setReviewModalBooking(null)}
+          style={{ position: 'fixed', inset: 0, zIndex: 235, backgroundColor: 'rgba(15, 23, 42, 0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}
+        >
+          <form
+            className="modal-animate"
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={(e) => {
+              e.preventDefault();
+              saveVerifiedReview({
+                spaceId: reviewModalBooking.spaceId,
+                bookingId: reviewModalBooking.id,
+                customerName: reviewModalBooking.customerName || user?.name || 'Verified Guest',
+                rating: Number(reviewForm.rating),
+                title: reviewForm.title.trim() || 'Great experience',
+                comment: reviewForm.comment.trim(),
+              });
+              setBookingFeedback(`Thank you! Your verified review for ${reviewModalBooking.spaceName || reviewModalBooking.spaceId} has been published.`);
+              setReviewModalBooking(null);
+            }}
+            style={{ backgroundColor: '#fff', borderRadius: '14px', padding: '1.25rem', maxWidth: '460px', width: '100%', display: 'grid', gap: '0.75rem' }}
+          >
+            <h3 style={{ margin: 0 }}>Write a Verified Review</h3>
+            <div style={{ fontSize: '0.84rem', color: '#475569' }}>
+              Booking: <strong>{reviewModalBooking.spaceName || reviewModalBooking.spaceId}</strong> ({reviewModalBooking.id})
+            </div>
+            <div>
+              <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: '0.3rem' }}>
+                Rating (1–5 Stars)
+              </label>
+              <div style={{ display: 'flex', gap: '0.4rem' }}>
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    type="button"
+                    onClick={() => setReviewForm({ ...reviewForm, rating: star })}
+                    style={{
+                      padding: '0.35rem 0.65rem',
+                      borderRadius: '8px',
+                      border: '1px solid #F59E0B',
+                      backgroundColor: reviewForm.rating >= star ? '#FEF3C7' : '#FFFFFF',
+                      color: '#B45309',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    ★ {star}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <input
+              placeholder="Review title (e.g. Spotless hall & great acoustics)"
+              value={reviewForm.title}
+              onChange={(e) => setReviewForm({ ...reviewForm, title: e.target.value })}
+              required
+              style={{ padding: '0.5rem', borderRadius: '8px', border: '1px solid #CBD5E1' }}
+            />
+            <textarea
+              rows={3}
+              placeholder="Share your experience..."
+              value={reviewForm.comment}
+              onChange={(e) => setReviewForm({ ...reviewForm, comment: e.target.value })}
+              required
+              style={{ padding: '0.5rem', borderRadius: '8px', border: '1px solid #CBD5E1' }}
+            />
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
+              <button
+                type="button"
+                onClick={() => setReviewModalBooking(null)}
+                style={{ padding: '0.45rem 0.9rem', borderRadius: '8px', border: '1px solid #CBD5E1', backgroundColor: '#fff' }}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                style={{ padding: '0.45rem 1rem', borderRadius: '8px', border: 'none', backgroundColor: '#0F172A', color: '#fff', fontWeight: 700 }}
+              >
+                Submit Review
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </div>

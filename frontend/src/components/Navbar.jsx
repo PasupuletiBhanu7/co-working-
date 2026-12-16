@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth, demoMode } from '../context/AuthContext';
 import { useShortlist } from '../context/ShortlistContext';
 import { ROLES } from '../utils/constants';
 import AuthModal from './AuthModal';
@@ -158,9 +158,10 @@ export default function Navbar() {
           >
             {user?.avatar || 'U'}
           </span>
-          <span>{user ? user.name : 'Loading...'}</span>
+          <span>{user ? user.name : 'Guest'}</span>
         </div>
 
+        {demoMode && <>
         <select
           aria-label="Switch Role"
           title="Demo Mode: Preview different user roles (replaced by JWT auth in production)"
@@ -186,6 +187,7 @@ export default function Navbar() {
         <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 600 }}>
           (Demo Mode)
         </span>
+        </>}
         {user ? (
           <button
             type="button"
@@ -296,7 +298,15 @@ export default function Navbar() {
             ) : (
               savedSpaces.map((s) => (
                 <div key={s.id} style={{ border: '1px solid #e2e8f0', borderRadius: '12px', padding: '0.75rem', display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-                  <img src={s.images?.[0]} alt={s.name} style={{ width: '60px', height: '60px', borderRadius: '8px', objectFit: 'cover' }} />
+                  <img
+                    src={s.images?.[0] || '/images/default-space.svg'}
+                    alt={s.name}
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = '/images/default-space.svg';
+                    }}
+                    style={{ width: '60px', height: '60px', borderRadius: '8px', objectFit: 'cover' }}
+                  />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontWeight: 700, fontSize: '0.9rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.name}</div>
                     <div style={{ fontSize: '0.78rem', color: '#64748b' }}>{s.city} · {s.category}</div>

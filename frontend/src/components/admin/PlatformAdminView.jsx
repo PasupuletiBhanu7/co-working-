@@ -20,13 +20,9 @@ export default function PlatformAdminView() {
       partnerService.getApplications().catch(() => []),
     ]).then(([st, bkg, usr, apps]) => {
       setStats(st);
-      setBookings(Array.isArray(bkg) ? bkg : []);
-      setUsers(Array.isArray(usr) ? usr : []);
+      setBookings(bkg);
+      setUsers(usr);
       setApplications(Array.isArray(apps) ? apps : []);
-    }).catch(() => {
-      setBookings([]);
-      setUsers([]);
-      setApplications([]);
     });
   }, []);
 
@@ -47,7 +43,7 @@ export default function PlatformAdminView() {
             <div style={{ fontSize: '0.8rem', color: '#64748b' }}>Total Spaces &amp; Halls</div>
             <strong style={{ fontSize: '1.5rem' }}>{stats.totalSpaces}</strong>
             <div style={{ fontSize: '0.78rem', color: '#475569' }}>
-              {stats.coworkingSpaces} Co-Working · {stats.functionHalls} Banquet Halls
+              {stats.coworkingSpaces} Co-Working · {stats.functionHalls} Function Halls
               {/* Partner Venue Approvals */}
       <section style={{ backgroundColor: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '1.15rem' }}>
         <h3 style={{ marginTop: 0, fontSize: '1.05rem' }}>
@@ -72,10 +68,37 @@ export default function PlatformAdminView() {
                   gap: '0.75rem',
                 }}
               >
-                <div>
-                  <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
-                  <div style={{ fontSize: '0.82rem', color: '#475569' }}>
-                    {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+                  {app.image_url ? (
+                    <img
+                      src={app.image_url}
+                      alt={app.space_title}
+                      style={{ width: '56px', height: '42px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #cbd5e1', flexShrink: 0 }}
+                    />
+                  ) : (
+                    <div
+                      style={{
+                        width: '56px',
+                        height: '42px',
+                        borderRadius: '6px',
+                        backgroundColor: '#e2e8f0',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '0.68rem',
+                        color: '#64748b',
+                        fontWeight: 600,
+                        flexShrink: 0,
+                      }}
+                    >
+                      No Img
+                    </div>
+                  )}
+                  <div>
+                    <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
+                    <div style={{ fontSize: '0.82rem', color: '#475569' }}>
+                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                    </div>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
@@ -143,10 +166,37 @@ export default function PlatformAdminView() {
                   gap: '0.75rem',
                 }}
               >
-                <div>
-                  <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
-                  <div style={{ fontSize: '0.82rem', color: '#475569' }}>
-                    {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+                  {app.image_url ? (
+                    <img
+                      src={app.image_url}
+                      alt={app.space_title}
+                      style={{ width: '56px', height: '42px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #cbd5e1', flexShrink: 0 }}
+                    />
+                  ) : (
+                    <div
+                      style={{
+                        width: '56px',
+                        height: '42px',
+                        borderRadius: '6px',
+                        backgroundColor: '#e2e8f0',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '0.68rem',
+                        color: '#64748b',
+                        fontWeight: 600,
+                        flexShrink: 0,
+                      }}
+                    >
+                      No Img
+                    </div>
+                  )}
+                  <div>
+                    <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
+                    <div style={{ fontSize: '0.82rem', color: '#475569' }}>
+                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                    </div>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
@@ -218,10 +268,37 @@ export default function PlatformAdminView() {
                   gap: '0.75rem',
                 }}
               >
-                <div>
-                  <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
-                  <div style={{ fontSize: '0.82rem', color: '#475569' }}>
-                    {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+                  {app.image_url ? (
+                    <img
+                      src={app.image_url}
+                      alt={app.space_title}
+                      style={{ width: '56px', height: '42px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #cbd5e1', flexShrink: 0 }}
+                    />
+                  ) : (
+                    <div
+                      style={{
+                        width: '56px',
+                        height: '42px',
+                        borderRadius: '6px',
+                        backgroundColor: '#e2e8f0',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '0.68rem',
+                        color: '#64748b',
+                        fontWeight: 600,
+                        flexShrink: 0,
+                      }}
+                    >
+                      No Img
+                    </div>
+                  )}
+                  <div>
+                    <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
+                    <div style={{ fontSize: '0.82rem', color: '#475569' }}>
+                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                    </div>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
@@ -292,10 +369,37 @@ export default function PlatformAdminView() {
                   gap: '0.75rem',
                 }}
               >
-                <div>
-                  <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
-                  <div style={{ fontSize: '0.82rem', color: '#475569' }}>
-                    {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+                  {app.image_url ? (
+                    <img
+                      src={app.image_url}
+                      alt={app.space_title}
+                      style={{ width: '56px', height: '42px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #cbd5e1', flexShrink: 0 }}
+                    />
+                  ) : (
+                    <div
+                      style={{
+                        width: '56px',
+                        height: '42px',
+                        borderRadius: '6px',
+                        backgroundColor: '#e2e8f0',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '0.68rem',
+                        color: '#64748b',
+                        fontWeight: 600,
+                        flexShrink: 0,
+                      }}
+                    >
+                      No Img
+                    </div>
+                  )}
+                  <div>
+                    <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
+                    <div style={{ fontSize: '0.82rem', color: '#475569' }}>
+                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                    </div>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
@@ -366,10 +470,37 @@ export default function PlatformAdminView() {
                   gap: '0.75rem',
                 }}
               >
-                <div>
-                  <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
-                  <div style={{ fontSize: '0.82rem', color: '#475569' }}>
-                    {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+                  {app.image_url ? (
+                    <img
+                      src={app.image_url}
+                      alt={app.space_title}
+                      style={{ width: '56px', height: '42px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #cbd5e1', flexShrink: 0 }}
+                    />
+                  ) : (
+                    <div
+                      style={{
+                        width: '56px',
+                        height: '42px',
+                        borderRadius: '6px',
+                        backgroundColor: '#e2e8f0',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '0.68rem',
+                        color: '#64748b',
+                        fontWeight: 600,
+                        flexShrink: 0,
+                      }}
+                    >
+                      No Img
+                    </div>
+                  )}
+                  <div>
+                    <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
+                    <div style={{ fontSize: '0.82rem', color: '#475569' }}>
+                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                    </div>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
@@ -437,10 +568,37 @@ export default function PlatformAdminView() {
                   gap: '0.75rem',
                 }}
               >
-                <div>
-                  <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
-                  <div style={{ fontSize: '0.82rem', color: '#475569' }}>
-                    {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+                  {app.image_url ? (
+                    <img
+                      src={app.image_url}
+                      alt={app.space_title}
+                      style={{ width: '56px', height: '42px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #cbd5e1', flexShrink: 0 }}
+                    />
+                  ) : (
+                    <div
+                      style={{
+                        width: '56px',
+                        height: '42px',
+                        borderRadius: '6px',
+                        backgroundColor: '#e2e8f0',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '0.68rem',
+                        color: '#64748b',
+                        fontWeight: 600,
+                        flexShrink: 0,
+                      }}
+                    >
+                      No Img
+                    </div>
+                  )}
+                  <div>
+                    <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
+                    <div style={{ fontSize: '0.82rem', color: '#475569' }}>
+                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                    </div>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
@@ -497,7 +655,7 @@ export default function PlatformAdminView() {
             style={{ padding: '0.45rem 0.75rem', borderRadius: '6px', border: '1px solid #cbd5e1' }}
           >
             <option value="instant">Instant Confirmation (Co-Working)</option>
-            <option value="manual">Manual Property Approval (Banquet Halls)</option>
+            <option value="manual">Manual Property Approval (Function Halls)</option>
           </select>
           {/* Partner Venue Approvals */}
       <section style={{ backgroundColor: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '1.15rem' }}>
@@ -523,10 +681,37 @@ export default function PlatformAdminView() {
                   gap: '0.75rem',
                 }}
               >
-                <div>
-                  <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
-                  <div style={{ fontSize: '0.82rem', color: '#475569' }}>
-                    {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+                  {app.image_url ? (
+                    <img
+                      src={app.image_url}
+                      alt={app.space_title}
+                      style={{ width: '56px', height: '42px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #cbd5e1', flexShrink: 0 }}
+                    />
+                  ) : (
+                    <div
+                      style={{
+                        width: '56px',
+                        height: '42px',
+                        borderRadius: '6px',
+                        backgroundColor: '#e2e8f0',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '0.68rem',
+                        color: '#64748b',
+                        fontWeight: 600,
+                        flexShrink: 0,
+                      }}
+                    >
+                      No Img
+                    </div>
+                  )}
+                  <div>
+                    <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
+                    <div style={{ fontSize: '0.82rem', color: '#475569' }}>
+                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                    </div>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
@@ -616,10 +801,37 @@ export default function PlatformAdminView() {
                   gap: '0.75rem',
                 }}
               >
-                <div>
-                  <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
-                  <div style={{ fontSize: '0.82rem', color: '#475569' }}>
-                    {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+                  {app.image_url ? (
+                    <img
+                      src={app.image_url}
+                      alt={app.space_title}
+                      style={{ width: '56px', height: '42px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #cbd5e1', flexShrink: 0 }}
+                    />
+                  ) : (
+                    <div
+                      style={{
+                        width: '56px',
+                        height: '42px',
+                        borderRadius: '6px',
+                        backgroundColor: '#e2e8f0',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '0.68rem',
+                        color: '#64748b',
+                        fontWeight: 600,
+                        flexShrink: 0,
+                      }}
+                    >
+                      No Img
+                    </div>
+                  )}
+                  <div>
+                    <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
+                    <div style={{ fontSize: '0.82rem', color: '#475569' }}>
+                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                    </div>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
@@ -688,10 +900,37 @@ export default function PlatformAdminView() {
                   gap: '0.75rem',
                 }}
               >
-                <div>
-                  <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
-                  <div style={{ fontSize: '0.82rem', color: '#475569' }}>
-                    {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+                  {app.image_url ? (
+                    <img
+                      src={app.image_url}
+                      alt={app.space_title}
+                      style={{ width: '56px', height: '42px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #cbd5e1', flexShrink: 0 }}
+                    />
+                  ) : (
+                    <div
+                      style={{
+                        width: '56px',
+                        height: '42px',
+                        borderRadius: '6px',
+                        backgroundColor: '#e2e8f0',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '0.68rem',
+                        color: '#64748b',
+                        fontWeight: 600,
+                        flexShrink: 0,
+                      }}
+                    >
+                      No Img
+                    </div>
+                  )}
+                  <div>
+                    <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
+                    <div style={{ fontSize: '0.82rem', color: '#475569' }}>
+                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                    </div>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
@@ -760,10 +999,37 @@ export default function PlatformAdminView() {
                   gap: '0.75rem',
                 }}
               >
-                <div>
-                  <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
-                  <div style={{ fontSize: '0.82rem', color: '#475569' }}>
-                    {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+                  {app.image_url ? (
+                    <img
+                      src={app.image_url}
+                      alt={app.space_title}
+                      style={{ width: '56px', height: '42px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #cbd5e1', flexShrink: 0 }}
+                    />
+                  ) : (
+                    <div
+                      style={{
+                        width: '56px',
+                        height: '42px',
+                        borderRadius: '6px',
+                        backgroundColor: '#e2e8f0',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '0.68rem',
+                        color: '#64748b',
+                        fontWeight: 600,
+                        flexShrink: 0,
+                      }}
+                    >
+                      No Img
+                    </div>
+                  )}
+                  <div>
+                    <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
+                    <div style={{ fontSize: '0.82rem', color: '#475569' }}>
+                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                    </div>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>

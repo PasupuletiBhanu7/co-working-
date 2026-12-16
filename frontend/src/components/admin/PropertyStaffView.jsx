@@ -7,9 +7,9 @@ export default function PropertyStaffView({ propertyId }) {
   const [feedback, setFeedback] = useState('');
 
   useEffect(() => {
-    bookingService.getBookings(propertyId ? { propertyId } : {})
-      .then((data) => setBookings(Array.isArray(data) ? data.filter((b) => ['Confirmed', 'Completed', 'Awaiting payment'].includes(b.status)) : []))
-      .catch(() => setBookings([]));
+    bookingService.getBookings(propertyId ? { propertyId } : {}).then((data) => {
+      setBookings(data.filter((b) => ['Confirmed', 'Completed', 'Awaiting payment'].includes(b.status)));
+    });
   }, [propertyId]);
 
   const toggleItem = (bookingId, key) => {

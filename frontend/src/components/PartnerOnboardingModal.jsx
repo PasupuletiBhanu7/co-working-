@@ -19,6 +19,7 @@ export default function PartnerOnboardingModal({ open, onClose }) {
     basePrice: 75000,
     pricingUnit: 'daily',
     amenities: 'Parking, Central AC, Wi-Fi, Power Backup',
+    imageUrl: '',
     description: '',
   });
 
@@ -111,6 +112,59 @@ export default function PartnerOnboardingModal({ open, onClose }) {
           onChange={(e) => setForm({ ...form, amenities: e.target.value })}
           style={{ width: '100%', padding: '0.5rem', marginBottom: '0.75rem' }}
         />
+
+        <div style={{ marginBottom: '0.75rem', padding: '0.65rem', borderRadius: '10px', border: '1px solid #e2e8f0', backgroundColor: '#f8fafc' }}>
+          <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#0f172a', marginBottom: '0.4rem' }}>
+            Venue Cover Image (URL or Local Upload)
+          </label>
+          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+            <input
+              type="url"
+              placeholder="https://example.com/venue-cover.jpg or /images/venue.jpg"
+              value={form.imageUrl}
+              onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
+              style={{ flex: 1, minWidth: '200px', padding: '0.48rem', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+            />
+            <label
+              style={{
+                padding: '0.48rem 0.75rem',
+                borderRadius: '6px',
+                border: '1px solid #cbd5e1',
+                backgroundColor: '#fff',
+                fontSize: '0.8rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              Upload Image
+              <input
+                type="file"
+                accept="image/*"
+                style={{ display: 'none' }}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  const reader = new FileReader();
+                  reader.onload = () => {
+                    if (typeof reader.result === 'string') {
+                      setForm((prev) => ({ ...prev, imageUrl: reader.result }));
+                    }
+                  };
+                  reader.readAsDataURL(file);
+                }}
+              />
+            </label>
+          </div>
+          {form.imageUrl && (
+            <div style={{ marginTop: '0.5rem' }}>
+              <img
+                src={form.imageUrl}
+                alt="Venue cover preview"
+                style={{ width: '100%', maxHeight: '120px', objectFit: 'cover', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+              />
+            </div>
+          )}
+        </div>
 
         <textarea
           rows={2}

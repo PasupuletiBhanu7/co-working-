@@ -1,0 +1,17 @@
+**/node_modules/
+**/dist/
+**/bin/
+**/obj/
+**/.env
+**/.env.local
+**/appsettings.Local.json
+.vs/
+
+node_modules/
+frontend/node_modules/
+frontend/dist/
+backend/**/bin/
+backend/**/obj/
+.env
+frontend/.env
+*.log
