@@ -290,7 +290,15 @@ export default function SpaceDetailPage() {
                       cursor: 'pointer',
                     }}
                   >
-                    <img src={img} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                    <img
+                      src={img || '/images/default-space.svg'}
+                      alt=""
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = '/images/default-space.svg';
+                      }}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                    />
                   </button>
                 ))}
                 {/* Site Visit & Food Tasting Modal */}

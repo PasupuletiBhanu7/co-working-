@@ -378,7 +378,15 @@ export default function SpacesPage() {
             <div style={{ display: 'grid', gridTemplateColumns: `repeat(${compareList.length}, minmax(220px, 1fr))`, gap: '1rem', overflowX: 'auto' }}>
               {compareList.map((s) => (
                 <div key={s.id} style={{ border: '1px solid #e2e8f0', borderRadius: '12px', padding: '1rem' }}>
-                  <img src={s.images?.[0]} alt={s.name} style={{ width: '100%', height: '120px', objectFit: 'cover', borderRadius: '8px', marginBottom: '0.6rem' }} />
+                  <img
+                    src={s.images?.[0] || '/images/default-space.svg'}
+                    alt={s.name}
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = '/images/default-space.svg';
+                    }}
+                    style={{ width: '100%', height: '120px', objectFit: 'cover', borderRadius: '8px', marginBottom: '0.6rem' }}
+                  />
                   <h4 style={{ margin: '0 0 0.25rem' }}>{s.name}</h4>
                   <div style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: '0.5rem' }}>{s.category} · {s.city}</div>
                   <div style={{ fontSize: '0.84rem', lineHeight: 1.6 }}>

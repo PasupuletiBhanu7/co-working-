@@ -298,7 +298,15 @@ export default function Navbar() {
             ) : (
               savedSpaces.map((s) => (
                 <div key={s.id} style={{ border: '1px solid #e2e8f0', borderRadius: '12px', padding: '0.75rem', display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-                  <img src={s.images?.[0]} alt={s.name} style={{ width: '60px', height: '60px', borderRadius: '8px', objectFit: 'cover' }} />
+                  <img
+                    src={s.images?.[0] || '/images/default-space.svg'}
+                    alt={s.name}
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = '/images/default-space.svg';
+                    }}
+                    style={{ width: '60px', height: '60px', borderRadius: '8px', objectFit: 'cover' }}
+                  />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontWeight: 700, fontSize: '0.9rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.name}</div>
                     <div style={{ fontSize: '0.78rem', color: '#64748b' }}>{s.city} · {s.category}</div>
