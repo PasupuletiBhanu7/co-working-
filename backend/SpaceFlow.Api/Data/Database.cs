@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace SpaceFlow.Api;
 public sealed class Row : Dictionary<string, object?> {
     public Row() : base(StringComparer.OrdinalIgnoreCase) {} 
-    public object? V(string key) => GetValueOrDefault(key);
+    public object? V(string key) => TryGetValue(key, out var val) ? val : null;
     public string S(string key, string fallback = "") => V(key)?.ToString() is { Length: > 0 } s ? s : fallback;
     public decimal N(string key, decimal fallback=0) => decimal.TryParse(S(key), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : fallback;
 }

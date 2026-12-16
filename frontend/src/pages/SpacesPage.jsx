@@ -209,7 +209,34 @@ export default function SpacesPage() {
         )}
 
         {loading ? (
-          <p style={{ color: theme.mutedColor }}>Loading spaces...</p>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+              gap: '1.25rem',
+            }}
+          >
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <div
+                key={n}
+                style={{
+                  backgroundColor: '#FFFFFF',
+                  borderRadius: '16px',
+                  border: '1px solid #E2E8F0',
+                  overflow: 'hidden',
+                  boxShadow: '0 4px 12px rgba(15, 23, 42, 0.04)',
+                }}
+              >
+                <div style={{ height: '185px', backgroundColor: '#E2E8F0' }} />
+                <div style={{ padding: '1rem', display: 'grid', gap: '0.6rem' }}>
+                  <div style={{ height: '18px', width: '70%', borderRadius: '6px', backgroundColor: '#E2E8F0' }} />
+                  <div style={{ height: '14px', width: '45%', borderRadius: '6px', backgroundColor: '#F1F5F9' }} />
+                  <div style={{ height: '14px', width: '90%', borderRadius: '6px', backgroundColor: '#F1F5F9' }} />
+                  <div style={{ height: '32px', width: '100%', borderRadius: '8px', backgroundColor: '#E2E8F0', marginTop: '0.35rem' }} />
+                </div>
+              </div>
+            ))}
+          </div>
         ) : filteredSpaces.length === 0 ? (
           <div
             style={{

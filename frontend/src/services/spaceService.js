@@ -1,4 +1,22 @@
 import { apiRequest } from './apiClient';
+import mockSpaces from '../mockData/spaces.json';
+
+function filterMockSpaces(filters = {}) {
+  return mockSpaces.filter((space) => {
+    if (filters.category && space.category !== filters.category) return false;
+    if (filters.subType && space.subType !== filters.subType) return false;
+    if (filters.city && space.city?.toLowerCase() !== String(filters.city).trim().toLowerCase()) {
+      return false;
+    }
+    if (filters.propertyId && space.propertyId !== filters.propertyId) return false;
+    if (filters.status && space.status !== filters.status) return false;
+    if (filters.minCapacity !== undefined && filters.minCapacity !== '') {
+      const minCap = Number(filters.minCapacity);
+      if (!Number.isNaN(minCap) && Number(space.capacity || 0) < minCap) return false;
+    }
+    return true;
+  });
+}
 
 export const spaceService = {
   async getSpaces(filters = {}) {
@@ -7,11 +25,23 @@ export const spaceService = {
       if (v !== undefined && v !== null && v !== '') params.set(k, v);
     });
     const qs = params.toString();
-    return apiRequest(`/spaces${qs ? `?${qs}` : ''}`);
+    try {
+      const data = await apiRequest(`/spaces${qs ? `?${qs}` : ''}`, { timeoutMs: 1500 });
+      if (Array.isArray(data)) return data;
+      return filterMockSpaces(filters);
+    } catch {
+      return filterMockSpaces(filters);
+    }
   },
 
   async getSpaceById(id) {
-    return apiRequest(`/spaces/${id}`);
+    try {
+      return await apiRequest(`/spaces/${id}`, { timeoutMs: 1500 });
+    } catch (err) {
+      const fallback = mockSpaces.find((s) => s.id === id);
+      if (fallback) return fallback;
+      throw err;
+    }
   },
 
   async createSpace(newSpace) {
