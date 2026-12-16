@@ -18,7 +18,7 @@ export default function AuthModal({ open, onClose }) {
     setLoading(true);
     try {
       const u = await loginUser(loginForm.email, loginForm.password);
-      showToast(`Welcome back, ${u.name}!`, 'success');
+      showToast(u?.isDemoFallback ? 'Signed in (Demo Mode)' : `Welcome back, ${u.name}!`, 'success');
       onClose();
     } catch (err) {
       showToast(err.message || 'Sign in failed', 'error');
@@ -32,7 +32,7 @@ export default function AuthModal({ open, onClose }) {
     setLoading(true);
     try {
       const u = await registerUser(regForm);
-      showToast(`Account created! Welcome, ${u.name}.`, 'success');
+      showToast(u?.isDemoFallback ? 'Signed in (Demo Mode)' : `Account created! Welcome, ${u.name}.`, 'success');
       onClose();
     } catch (err) {
       showToast(err.message || 'Registration failed', 'error');
