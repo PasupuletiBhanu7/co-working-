@@ -16,10 +16,14 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
     ?? builder.Configuration.GetConnectionString("SpaceFlow")
     ?? throw new InvalidOperationException("Set ConnectionStrings:DefaultConnection or ConnectionStrings:SpaceFlow.");
 
+var corsOrigins = builder.Configuration.GetSection("CorsOrigins").Get<string[]>();
 builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
-    p.WithOrigins(builder.Configuration.GetSection("CorsOrigins").Get<string[]>() ?? ["http://localhost:5173", "http://localhost:4173"])
-     .AllowAnyHeader()
-     .AllowAnyMethod()));
+{
+    if (corsOrigins is { Length: > 0 })
+        p.WithOrigins(corsOrigins).AllowAnyHeader().AllowAnyMethod();
+    else
+        p.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod();
+}));
 
 builder.Services
     .AddControllers(o => o.Filters.Add<DbTransactionFilter>())
@@ -73,6 +77,11 @@ var app = builder.Build();
 DbInitializer.EnsureInitialized(connectionString, app.Logger);
 
 app.UseCors();
+app.Use(async (ctx, next) =>
+{
+    await next();
+    app.Logger.LogInformation("{Method} {Path}{Query} -> {Status}", ctx.Request.Method, ctx.Request.Path, ctx.Request.QueryString, ctx.Response.StatusCode);
+});
 app.UseSwagger();
 app.UseSwaggerUI(o =>
 {

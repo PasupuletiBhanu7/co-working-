@@ -50,10 +50,12 @@ export function AuthProvider({ children }) {
     async function restore() {
       try {
         let u = null;
+        const token = localStorage.getItem('spaceflow_token');
         const storedDemo = localStorage.getItem('spaceflow_demo_user');
-        if (localStorage.getItem('spaceflow_token')) {
+        if (token && token !== 'demo-token') {
           try {
             u = (await authService.getCurrentUser()).user;
+            localStorage.removeItem('spaceflow_demo_user');
           } catch {
             if (storedDemo) {
               try { u = JSON.parse(storedDemo); } catch { u = null; }
@@ -62,8 +64,19 @@ export function AuthProvider({ children }) {
           }
         }
         if (!u && demoMode) {
-          try { u = await authService.switchDemoRole(ROLES.CUSTOMER); }
-          catch { u = buildDemoUser('customer@spaceflow.in', 'Aarav Sharma'); }
+          let targetRole = ROLES.CUSTOMER;
+          if (storedDemo) {
+            try { targetRole = JSON.parse(storedDemo)?.role || ROLES.CUSTOMER; } catch { /* ignore */ }
+          }
+          try {
+            u = await authService.switchDemoRole(targetRole);
+            localStorage.removeItem('spaceflow_demo_user');
+          } catch {
+            if (storedDemo) {
+              try { u = JSON.parse(storedDemo); } catch { u = null; }
+            }
+            if (!u) u = buildDemoUser('customer@spaceflow.in', 'Aarav Sharma');
+          }
         }
         if (mounted) applyUser(u);
       } catch { if (mounted) applyUser(null); }

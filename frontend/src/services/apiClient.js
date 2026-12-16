@@ -6,11 +6,11 @@ const BASE_URL = RAW_BASE.replace(/\/+$/, '').endsWith('/api')
   : `${RAW_BASE.replace(/\/+$/, '')}/api`;
 
 export async function checkHealth() {
-  return apiRequest('/health', { timeoutMs: 1500 });
+  return apiRequest('/health', { timeoutMs: 8000 });
 }
 
 export async function apiRequest(path, options = {}) {
-  const { timeoutMs = 1500, headers: customHeaders, signal: externalSignal, ...fetchOptions } = options;
+  const { timeoutMs = 8000, headers: customHeaders, signal: externalSignal, ...fetchOptions } = options;
   const token = typeof window !== 'undefined' ? localStorage.getItem('spaceflow_token') : null;
   const headers = {
     'Content-Type': 'application/json',

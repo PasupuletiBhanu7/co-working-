@@ -26,7 +26,7 @@ export const spaceService = {
     });
     const qs = params.toString();
     try {
-      const data = await apiRequest(`/spaces${qs ? `?${qs}` : ''}`, { timeoutMs: 1500 });
+      const data = await apiRequest(`/spaces${qs ? `?${qs}` : ''}`, { timeoutMs: 8000 });
       if (Array.isArray(data)) return data;
       return filterMockSpaces(filters);
     } catch {
@@ -36,7 +36,7 @@ export const spaceService = {
 
   async getSpaceById(id) {
     try {
-      return await apiRequest(`/spaces/${id}`, { timeoutMs: 1500 });
+      return await apiRequest(`/spaces/${id}`, { timeoutMs: 8000 });
     } catch (err) {
       const fallback = mockSpaces.find((s) => s.id === id);
       if (fallback) return fallback;
@@ -76,7 +76,7 @@ export const spaceService = {
     const query = params.toString();
     try {
       return await apiRequest(`/spaces/${spaceId}/availability-calendar${query ? `?${query}` : ''}`, {
-        timeoutMs: 1500,
+        timeoutMs: 8000,
       });
     } catch {
       const [y, m] = targetMonth.split('-').map(Number);
