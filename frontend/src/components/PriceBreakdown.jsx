@@ -3,6 +3,7 @@ export default function PriceBreakdown({
   baseAmount = 0,
   selectedAddOns = [],
   discount = 0,
+  promoCode = '',
   advancePercent = 100,
   theme,
 }) {
@@ -40,15 +41,15 @@ export default function PriceBreakdown({
         )}
 
         {discount > 0 && (
-          <div style={{ display: 'flex', justifyContent: 'space-between', color: '#15803d' }}>
-            <span>Discount</span>
-            <span>-₹{discount.toLocaleString()}</span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', color: '#15803d', fontWeight: 600 }}>
+            <span>{promoCode ? `Promo Discount (${promoCode})` : 'Discount'}</span>
+            <span>-₹{discount.toLocaleString('en-IN')}</span>
           </div>
         )}
 
         <div style={{ display: 'flex', justifyContent: 'space-between', color: theme.mutedColor }}>
-          <span>GST (18%)</span>
-          <span>₹{tax.toLocaleString()}</span>
+          <span>CGST (9%) + SGST (9%)</span>
+          <span>₹{tax.toLocaleString('en-IN')}</span>
         </div>
 
         <div

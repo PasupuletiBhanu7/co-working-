@@ -4,6 +4,7 @@ import { bookingService } from '../services/bookingService';
 import { paymentService } from '../services/paymentService';
 import { spaceService } from '../services/spaceService';
 import { getThemeForCategory } from '../utils/theme';
+import { PROMO_COUPONS, evaluatePromoCoupon } from '../utils/promoCoupons';
 
 const PAYMENT_METHODS = ['UPI', 'Card', 'Net Banking', 'Bank Transfer / Advance'];
 
@@ -17,6 +18,9 @@ export default function CheckoutPage() {
   const [processing, setProcessing] = useState(false);
   const [paymentError, setPaymentError] = useState('');
   const [notification, setNotification] = useState('');
+  const [promoInput, setPromoInput] = useState('');
+  const [appliedPromo, setAppliedPromo] = useState(null);
+  const [promoError, setPromoError] = useState('');
 
   useEffect(() => {
     setLoading(true);
@@ -57,7 +61,26 @@ export default function CheckoutPage() {
   const theme = getThemeForCategory(booking.category);
   const isFunctionHall = booking.category === 'Function Hall';
   const advancePercent = isFunctionHall ? 50 : 100;
-  const totalAmount = booking.totalAmount || 0;
+  const rawTotal = booking.totalAmount || 0;
+  const promoDiscount = appliedPromo?.discount || 0;
+  const totalAmount = Math.max(0, rawTotal - promoDiscount);
+
+  const handleApplyPromo = (codeToApply) => {
+    const baseAmount = Math.round(rawTotal / 1.18);
+    const result = evaluatePromoCoupon(codeToApply, {
+      baseAmount,
+      category: booking.spaceCategory || space?.category || '',
+      seats: booking.quantity || booking.occupancy || 1,
+    });
+    if (!result.valid) {
+      setPromoError(result.error);
+      setAppliedPromo(null);
+      return;
+    }
+    setPromoError('');
+    setAppliedPromo({ code: result.code, discount: result.discount, message: result.message });
+    setPromoInput(result.code);
+  };
   const advanceDue = Math.round((totalAmount * advancePercent) / 100);
   const remainingDue = totalAmount - advanceDue;
   const paymentStatus = payment?.status || 'Unpaid';
@@ -373,6 +396,107 @@ export default function CheckoutPage() {
             )}
           </div>
         </div>
+      </div>
+
+      {/* Promo Coupon Engine */}
+      <div
+        className="no-print"
+        style={{
+          marginBottom: '1.25rem',
+          padding: '1rem 1.15rem',
+          borderRadius: '12px',
+          backgroundColor: '#FFFFFF',
+          border: '1px solid #E2E8F0',
+        }}
+      >
+        <div style={{ fontWeight: 700, fontSize: '0.95rem', color: '#0F172A', marginBottom: '0.5rem' }}>
+          Have a Promo Code?
+        </div>
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          <input
+            type="text"
+            placeholder="Enter promo code (e.g. WELCOME10)"
+            value={promoInput}
+            onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+            style={{
+              flex: 1,
+              minWidth: '180px',
+              padding: '0.5rem 0.75rem',
+              borderRadius: '8px',
+              border: '1px solid #CBD5E1',
+              fontSize: '0.88rem',
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => handleApplyPromo(promoInput)}
+            style={{
+              padding: '0.5rem 1rem',
+              borderRadius: '8px',
+              border: 'none',
+              backgroundColor: '#0F172A',
+              color: '#FFFFFF',
+              fontWeight: 700,
+              fontSize: '0.85rem',
+              cursor: 'pointer',
+            }}
+          >
+            Apply
+          </button>
+          {appliedPromo && (
+            <button
+              type="button"
+              onClick={() => {
+                setAppliedPromo(null);
+                setPromoInput('');
+                setPromoError('');
+              }}
+              style={{
+                padding: '0.5rem 0.85rem',
+                borderRadius: '8px',
+                border: '1px solid #FCA5A5',
+                backgroundColor: '#FEF2F2',
+                color: '#991B1B',
+                fontWeight: 600,
+                fontSize: '0.82rem',
+                cursor: 'pointer',
+              }}
+            >
+              Remove
+            </button>
+          )}
+        </div>
+        <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', marginTop: '0.6rem' }}>
+          {PROMO_COUPONS.map((c) => (
+            <button
+              key={c.code}
+              type="button"
+              onClick={() => handleApplyPromo(c.code)}
+              style={{
+                padding: '0.25rem 0.65rem',
+                borderRadius: '999px',
+                border: '1px solid #CBD5E1',
+                backgroundColor: appliedPromo?.code === c.code ? '#DBEAFE' : '#F8FAFC',
+                color: '#1E293B',
+                fontSize: '0.76rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+        {promoError && (
+          <div style={{ marginTop: '0.5rem', color: '#DC2626', fontSize: '0.82rem', fontWeight: 600 }}>
+            {promoError}
+          </div>
+        )}
+        {appliedPromo && (
+          <div style={{ marginTop: '0.5rem', color: '#15803D', fontSize: '0.82rem', fontWeight: 600 }}>
+            {appliedPromo.message} (Discount: -₹{appliedPromo.discount.toLocaleString('en-IN')})
+          </div>
+        )}
       </div>
 
       {/* Dedicated Single-Page Printable GST Tax Invoice & Booking Receipt */}

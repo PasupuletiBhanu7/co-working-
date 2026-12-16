@@ -7,6 +7,7 @@ import { getThemeForCategory } from '../utils/theme';
 import CateringMenuBuilder from '../components/CateringMenuBuilder';
 import AvailabilityCalendar from '../components/AvailabilityCalendar';
 import FloorLayoutPicker from '../components/FloorLayoutPicker';
+import { getStoredReviews } from '../utils/reviewsStorage';
 
 export default function SpaceDetailPage() {
   const { id } = useParams();
@@ -59,7 +60,9 @@ export default function SpaceDetailPage() {
     ])
       .then(([data, revData]) => {
         setSpace(data);
-        setReviews(Array.isArray(revData) ? revData : []);
+        const apiReviews = Array.isArray(revData) ? revData : [];
+        const localReviews = getStoredReviews(id);
+        setReviews([...localReviews, ...apiReviews]);
         setActiveImage(0);
         setLoading(false);
       })
