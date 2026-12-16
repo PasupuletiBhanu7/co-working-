@@ -1,7 +1,9 @@
 const RAW_BASE =
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_BASE_URL) ||
-  'http://localhost:5000';
-const BASE_URL = RAW_BASE.endsWith('/api') ? RAW_BASE : `${RAW_BASE.replace(/\/+$/, '')}/api`;
+  'http://localhost:5000/api';
+const BASE_URL = RAW_BASE.replace(/\/+$/, '').endsWith('/api')
+  ? RAW_BASE.replace(/\/+$/, '')
+  : `${RAW_BASE.replace(/\/+$/, '')}/api`;
 
 export async function checkHealth() {
   return apiRequest('/health', { timeoutMs: 1500 });
@@ -22,9 +24,15 @@ export async function apiRequest(path, options = {}) {
     externalSignal.addEventListener('abort', () => controller.abort(), { once: true });
   }
 
+  const cleanPath = path.startsWith('/api/')
+    ? path.slice(4)
+    : path === '/api'
+      ? ''
+      : path;
+
   let res;
   try {
-    res = await fetch(`${BASE_URL}${path}`, {
+    res = await fetch(`${BASE_URL}${cleanPath}`, {
       ...fetchOptions,
       headers,
       signal: controller.signal,
