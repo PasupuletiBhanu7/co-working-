@@ -1,37 +1,13 @@
-# SpaceFlow Backend REST API
+# SpaceFlow Backend
 
-Node.js + Express + SQLite (`node:sqlite`) backend for the SpaceFlow Co-Working & Function Hall Booking Management System, implementing the contract defined in `../API_CONTRACT.md`.
+C# ASP.NET Core 8 Web API organized in a layered architecture:
 
-## Features
-- **SQLite Relational Schema** (`src/db/schema.sql`): `users`, `spaces`, `space_packages`, `space_addons`, `blocked_dates`, `slot_holds`, `bookings`, `payments`, and `reviews`.
-- **JWT Authentication & RBAC**: Supports `Customer`, `Property Admin`, `Property Staff`, and `Platform Admin` roles.
-- **Availability & 5-Minute Slot Hold**: Prevents duplicate active bookings on `(spaceId, startDate, timeSlot)`, respects property blocked dates, and supports temporary 5-minute checkout slot holds (`POST /api/bookings/hold`).
-- **Pricing, GST & Advance/Full Split**: Calculates 18% GST and splits Co-Working (100% full payment) vs Function Hall (50% advance, 50% balance due at venue).
-- **CORS Enabled**: Configured for `http://localhost:5173` and `http://localhost:4173`.
-- **Automatic Seed Data**: Seeds all users, spaces, bookings, payments, blocked dates, and reviews matching `../src/mockData/`.
+- `Controllers/` — `AuthController`, `UsersController`, `SpacesController`, `CoworkingController`, `FunctionHallController`, `BookingController`, `PaymentController`, `AvailabilityController`, `ReportsController`, `ReviewsController`, `SiteVisitsController`, `PartnersController`, `ShortlistController`, `SupportController`
+- `Models/` — Domain entities (`User`, `Space`, `CoworkingSpace`, `Desk`, `Cabin`, `MeetingRoom`, `FunctionHall`, `Booking`, `Payment`, etc.)
+- `DTOs/` — Request/response DTOs grouped by feature (`Auth`, `User`, `Space`, `Coworking`, `FunctionHall`, `Booking`, `Payment`, `Other`)
+- `Services/` — Business logic (`AuthService`, `UserService`, `SpaceService`, `BookingService`, `PaymentService`, `AvailabilityService`, `OtherService`, `JwtService`, `DtoMappers`)
+- `Repositories/` — Data access (`UserRepository`, `SpaceRepository`, `BookingRepository`, `PaymentRepository`, `OtherRepository`)
+- `Interfaces/` — Service and repository contracts
+- `Data/` — `ApplicationDbContext` and `DbInitializer` (auto-creates MySQL schema and seeds demo data on startup)
 
-## Running the Backend
-
-```bash
-cd backend
-npm install
-npm start
-```
-
-Server starts on **`http://localhost:5000/api`** by default (configurable via `.env`).
-
-Copy `.env.example` to `.env` and set a unique, strong `JWT_SECRET` before starting the server. Do not commit `.env`.
-
-### Useful Scripts
-- `npm start` — Start API server (`node src/server.js`)
-- `npm run dev` — Start with file watch mode (`node --watch src/server.js`)
-- `npm run seed` — Force re-seed the SQLite database from `../src/mockData/`
-- `npm test` — Run end-to-end API integration tests
-
-## Demo Accounts (Seeded Password: `SpaceFlow@123`)
-| Role | Email | Property |
-| :--- | :--- | :--- |
-| `Customer` | `aarav.sharma@example.com` | — |
-| `Property Admin` | `priya.nair@urbanhub.in` | `prop_01` (`UrbanHub Bengaluru`) |
-| `Property Staff` | `rohan.verma@urbanhub.in` | `prop_01` (`UrbanHub Bengaluru`) |
-| `Platform Admin` | `meera.k@spaceflow.io` | — |
+Run `dotnet restore`, `dotnet build`, and `dotnet run` inside `backend/` after configuring `ConnectionStrings__SpaceFlow` and `Auth__JwtSecret` (minimum 32 characters).
