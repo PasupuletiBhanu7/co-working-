@@ -25,9 +25,9 @@ export default function SupportInbox() {
 
   useEffect(() => {
     if (!selectedId) return;
-    supportService.getThreadMessages(selectedId)
-      .then((res) => setMessages(Array.isArray(res?.messages) ? res.messages : []))
-      .catch(() => setMessages([]));
+    supportService.getThreadMessages(selectedId).then((res) => {
+      setMessages(res?.messages || []);
+    });
   }, [selectedId]);
 
   const handleSendReply = async (e) => {

@@ -8,7 +8,7 @@ const DEMO_EMAIL_BY_ROLE = {
 };
 
 export const authService = {
-  async login(email, password = 'SpaceFlow@123') {
+  async login(email, password) {
     const data = await apiRequest('/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
@@ -40,7 +40,7 @@ export const authService = {
   },
 
   async getAllUsers() {
-    return apiRequest('/admin/users');
+    return apiRequest('/users');
   },
 
   async getUserByRole(role) {

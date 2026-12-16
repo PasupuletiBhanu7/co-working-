@@ -97,7 +97,7 @@ export default function PriceBreakdown({
           Cancellation &amp; Venue Rules
         </div>
         <p style={{ margin: '0 0 0.4rem' }}>
-          Free cancellation up to 24h before Co-Working slots; 7 days prior for Banquet Halls (50% advance refundable).
+          Free cancellation up to 24h before Co-Working slots; 7 days prior for Function Halls (50% advance refundable).
         </p>
         <ul style={{ margin: 0, paddingLeft: '1.1rem', lineHeight: 1.45 }}>
           {(space?.rules || []).map((r) => (

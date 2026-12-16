@@ -10,6 +10,6 @@ export const adminService = {
   },
 
   async getUsers() {
-    return apiRequest('/admin/users');
+    return apiRequest('/users');
   },
 };

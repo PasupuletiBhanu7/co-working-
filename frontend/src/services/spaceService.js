@@ -53,7 +53,7 @@ export const spaceService = {
   },
 
   async removeBlockedDate(spaceId, date) {
-    return apiRequest(`/spaces/${spaceId}/blocked-dates/${date}`, {
+    return apiRequest(`/spaces/${spaceId}/blocked-dates?date=${encodeURIComponent(date)}`, {
       method: 'DELETE',
     });
   },

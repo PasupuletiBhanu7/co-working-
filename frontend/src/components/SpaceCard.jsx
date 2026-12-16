@@ -6,9 +6,6 @@ export default function SpaceCard({ space, isCompared = false, onToggleCompare }
   const theme = getThemeForCategory(space.category);
   const { isSaved, toggleSave } = useShortlist();
   const saved = isSaved(space.id);
-  const spaceLabel = space.category === 'Function Hall'
-    ? space.subType
-    : `${space.category} · ${space.subType}`;
 
   const formatPriceSummary = () => {
     const p = space.pricing || {};
@@ -88,7 +85,7 @@ export default function SpaceCard({ space, isCompared = false, onToggleCompare }
             }}
           >
             <span
-              title={spaceLabel}
+              title={`${space.category} · ${space.subType}`}
               style={{
                 minWidth: 0,
                 overflow: 'hidden',
@@ -103,7 +100,7 @@ export default function SpaceCard({ space, isCompared = false, onToggleCompare }
                 pointerEvents: 'auto',
               }}
             >
-              {spaceLabel}
+              {space.category} · {space.subType}
             </span>
             <div style={{ display: 'flex', gap: '6px', flexShrink: 0, pointerEvents: 'auto' }}>
               <button

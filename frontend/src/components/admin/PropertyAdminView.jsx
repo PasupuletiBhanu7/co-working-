@@ -39,16 +39,11 @@ export default function PropertyAdminView({ propertyId }) {
       paymentService.getPayments(),
       spaceService.getSiteVisits().catch(() => []),
     ]).then(([sData, bData, pData, vData]) => {
-      setSpaces(Array.isArray(sData) ? sData : []);
-      setBookings(Array.isArray(bData) ? bData : []);
-      setPayments(Array.isArray(pData) ? pData : []);
+      setSpaces(sData);
+      setBookings(bData);
+      setPayments(pData);
       setSiteVisits(Array.isArray(vData) ? vData : []);
-      if (Array.isArray(sData) && sData.length > 0) setSelectedSpaceForBlock(sData[0].id);
-    }).catch(() => {
-      setSpaces([]);
-      setBookings([]);
-      setPayments([]);
-      setSiteVisits([]);
+      if (sData.length > 0) setSelectedSpaceForBlock(sData[0].id);
     });
   }, [propertyId]);
 

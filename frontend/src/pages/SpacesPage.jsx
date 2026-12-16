@@ -24,10 +24,10 @@ export default function SpacesPage() {
 
   useEffect(() => {
     setLoading(true);
-    spaceService.getSpaces()
-      .then((data) => setSpaces(Array.isArray(data) ? data : []))
-      .catch(() => setSpaces([]))
-      .finally(() => setLoading(false));
+    spaceService.getSpaces().then((data) => {
+      setSpaces(data);
+      setLoading(false);
+    });
   }, []);
 
   const theme = getThemeForCategory(filters.category);
@@ -71,7 +71,7 @@ export default function SpacesPage() {
   };
 
   const canvasClass =
-    filters.category === 'Wedding Hall'
+    filters.category === 'Function Hall'
       ? 'bg-festive-canvas'
       : filters.category === 'Co-Working'
       ? 'bg-coworking-canvas'
@@ -94,7 +94,7 @@ export default function SpacesPage() {
             marginBottom: '1.5rem',
             color: '#ffffff',
             background:
-              filters.category === 'Wedding Hall'
+              filters.category === 'Function Hall'
                 ? 'linear-gradient(135deg, #581c87 0%, #9d174d 55%, #d97706 100%)'
                 : filters.category === 'Co-Working'
                 ? 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%)'
@@ -113,17 +113,17 @@ export default function SpacesPage() {
               marginBottom: '0.65rem',
             }}
           >
-            {filters.category === 'Wedding Hall'
+            {filters.category === 'Function Hall'
               ? '✨ CELEBRATIONS & GRAND EVENTS'
               : filters.category === 'Co-Working'
               ? '💼 ARCHITECTURAL WORKSPACES'
               : '🌟 WORKSPACES & CELEBRATION VENUES'}
           </span>
           <h1
-            className={filters.category === 'Wedding Hall' ? 'font-festive' : ''}
+            className={filters.category === 'Function Hall' ? 'font-festive' : ''}
             style={{ margin: '0 0 0.45rem', fontSize: 'clamp(1.5rem, 3.5vw, 2.2rem)', fontWeight: 700 }}
           >
-            {filters.category === 'Wedding Hall'
+            {filters.category === 'Function Hall'
               ? 'Curated Banquet Halls, Lawns & Celebration Venues'
               : filters.category === 'Co-Working'
               ? 'Focused Workspaces, Private Cabins & Team Suites'

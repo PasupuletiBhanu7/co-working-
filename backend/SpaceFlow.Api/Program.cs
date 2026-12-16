@@ -1,0 +1,11 @@
+using SpaceFlow.Api;
+var builder = WebApplication.CreateBuilder(args);
+builder.WebHost.UseUrls(builder.Configuration["ASPNETCORE_URLS"] ?? "http://localhost:5000");
+var secret = builder.Configuration["Auth:JwtSecret"];
+if (string.IsNullOrWhiteSpace(secret) || secret.Length < 32) throw new InvalidOperationException("Set Auth__JwtSecret to a secret of at least 32 characters.");
+builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(builder.Configuration.GetSection("CorsOrigins").Get<string[]>() ?? new[]{"http://localhost:5173"}).AllowAnyHeader().AllowAnyMethod()));
+var app = builder.Build();
+app.UseCors();
+app.MapGet("/api/health", () => Results.Json(new { status = "ok", service = "SpaceFlow Backend API (.NET)", timestamp = DateTime.UtcNow }));
+Api.MapRoutes(app);
+app.Run();

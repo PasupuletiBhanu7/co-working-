@@ -31,15 +31,12 @@ export default function CheckoutPage() {
           setSpace(null);
         }
         const existingPayments = await paymentService.getPayments({ bookingId: bkg.id });
-        if (Array.isArray(existingPayments) && existingPayments.length > 0) {
+        if (existingPayments.length > 0) {
           setPayment(existingPayments[0]);
         }
         setLoading(false);
       })
       .catch(() => {
-        setBooking(null);
-      })
-      .finally(() => {
         setLoading(false);
       });
   }, [bookingId]);
