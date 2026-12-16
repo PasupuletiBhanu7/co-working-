@@ -38,6 +38,13 @@ export const spaceService = {
     return apiRequest(`/spaces/${spaceId}/blocked-dates`);
   },
 
+  async getAvailabilityCalendar(spaceId, month) {
+    const params = new URLSearchParams();
+    if (month) params.set('month', month);
+    const query = params.toString();
+    return apiRequest(`/spaces/${spaceId}/availability-calendar${query ? `?${query}` : ''}`);
+  },
+
   async addBlockedDate(spaceId, date, reason = '') {
     return apiRequest(`/spaces/${spaceId}/blocked-dates`, {
       method: 'POST',

@@ -29,17 +29,20 @@ export default function BookingsPage() {
   const [visitorForm, setVisitorForm] = useState({ name: '', phone: '', time: '11:00 AM' });
   const [issuedPass, setIssuedPass] = useState(null);
 
+  const initialStartDate = searchParams.get('startDate');
+  const initialZone = searchParams.get('zone');
+
   // Form states
   const [cwForm, setCwForm] = useState({
     location: 'Bengaluru',
-    startDate: '2026-12-15',
+    startDate: initialStartDate || '2026-12-15',
     startTime: '09:00',
     planType: 'Daily',
     subType: 'Hot Desk',
     quantity: 1,
     occupancy: 1,
     companyName: user?.company || 'PixelCraft Studios',
-    requiredFacilities: '',
+    requiredFacilities: initialZone ? `Preferred Zone: ${initialZone}` : '',
     customerName: user?.name || 'Aarav Sharma',
     customerEmail: user?.email || 'aarav.sharma@example.com',
     customerPhone: user?.phone || '+91 98765 43210',
@@ -47,14 +50,14 @@ export default function BookingsPage() {
 
   const [fhForm, setFhForm] = useState({
     location: 'Hyderabad',
-    startDate: '2027-01-25',
+    startDate: initialStartDate || '2027-01-25',
     timeSlot: '18:00 - 23:30',
     guestCount: 250,
     eventType: 'Wedding',
     layout: 'Banquet Round Tables',
     selectedPackage: null,
     selectedAddOns: [],
-    specialRequirements: '',
+    specialRequirements: initialZone ? `Preferred Zones: ${initialZone}` : '',
     customerName: user?.name || 'Aarav Sharma',
     customerEmail: user?.email || 'aarav.sharma@example.com',
     customerPhone: user?.phone || '+91 98765 43210',

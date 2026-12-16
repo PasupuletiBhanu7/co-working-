@@ -371,6 +371,126 @@ router.get('/:id/availability', optionalAuthenticate, (req, res) => {
 });
 
 /**
+ * GET /api/spaces/:id/availability-calendar?month=YYYY-MM
+ * Returns date-level availability statuses ('Available', 'Partially Booked', 'Booked', 'Muhurtham Peak')
+ * and occupied zone/slot metadata from bookings, blocked_dates, and active slot_holds.
+ */
+router.get('/:id/availability-calendar', (req, res) => {
+  expireStaleHolds();
+  const space = db
+    .prepare('SELECT id, name, category, capacity, operating_hours FROM spaces WHERE id = ?')
+    .get(req.params.id);
+  if (!space) {
+    return res.status(404).json({ error: 'Space not found.' });
+  }
+
+  const now = new Date();
+  const defaultMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const month = String(req.query.month || defaultMonth).trim();
+  if (!/^\d{4}-\d{2}$/.test(month)) {
+    return res.status(400).json({ error: 'Invalid month format. Expected YYYY-MM.' });
+  }
+
+  const [yearStr, monthStr] = month.split('-');
+  const year = Number(yearStr);
+  const monthNum = Number(monthStr);
+  const daysInMonth = new Date(year, monthNum, 0).getDate();
+  const monthPrefix = `${month}-%`;
+
+  const blockedDates = db
+    .prepare(
+      `SELECT id, blocked_date AS date, time_slot AS timeSlot, reason
+       FROM blocked_dates
+       WHERE space_id = ? AND blocked_date LIKE ?`
+    )
+    .all(req.params.id, monthPrefix);
+
+  const placeholders = ACTIVE_HOLD_BOOKING_STATUSES.map(() => '?').join(',');
+  const activeBookings = db
+    .prepare(
+      `SELECT id, start_date AS startDate, end_date AS endDate, time_slot AS timeSlot,
+              status, event_type AS eventType, layout, quantity, guest_count AS guestCount
+       FROM bookings
+       WHERE space_id = ? AND status IN (${placeholders}) AND start_date LIKE ?`
+    )
+    .all(req.params.id, ...ACTIVE_HOLD_BOOKING_STATUSES, monthPrefix);
+
+  const nowIso = new Date().toISOString();
+  const activeHolds = db
+    .prepare(
+      `SELECT id, start_date AS startDate, time_slot AS timeSlot, expires_at AS expiresAt
+       FROM slot_holds
+       WHERE space_id = ? AND status = 'Active' AND expires_at > ? AND start_date LIKE ?`
+    )
+    .all(req.params.id, nowIso, monthPrefix);
+
+  // Curated Muhurtham / Peak auspicious dates (day-of-month) for Function Halls
+  const muhurthamDays = new Set([4, 8, 11, 15, 18, 22, 25, 29]);
+
+  const dates = {};
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    const dateKey = `${month}-${String(day).padStart(2, '0')}`;
+    const dayBlocked = blockedDates.filter((b) => b.date === dateKey);
+    const dayBookings = activeBookings.filter((b) => b.startDate === dateKey);
+    const dayHolds = activeHolds.filter((h) => h.startDate === dateKey);
+
+    const occupiedSlots = [];
+    const occupiedZones = [];
+
+    for (const b of dayBlocked) {
+      occupiedSlots.push({
+        timeSlot: b.timeSlot || 'Full Day',
+        status: 'Blocked',
+        reason: b.reason || 'Unavailable',
+      });
+    }
+    for (const b of dayBookings) {
+      occupiedSlots.push({
+        timeSlot: b.timeSlot || 'Full Day',
+        status: b.status,
+        eventType: b.eventType || null,
+      });
+      if (b.layout) {
+        occupiedZones.push(b.layout);
+      }
+    }
+    for (const h of dayHolds) {
+      occupiedSlots.push({
+        timeSlot: h.timeSlot || 'Slot Hold',
+        status: 'Held',
+      });
+    }
+
+    const hasFullDayBlock = dayBlocked.some((b) => !b.timeSlot);
+    const isMuhurtham = space.category === SPACE_CATEGORIES.FUNCTION_HALL && muhurthamDays.has(day);
+
+    let status = 'Available';
+    if (hasFullDayBlock || dayBookings.length >= 2) {
+      status = 'Booked';
+    } else if (dayBlocked.length > 0 || dayBookings.length === 1 || dayHolds.length > 0) {
+      status = 'Partially Booked';
+    } else if (isMuhurtham) {
+      status = 'Muhurtham Peak';
+    }
+
+    dates[dateKey] = {
+      status,
+      isMuhurtham,
+      occupiedSlots,
+      occupiedZones: [...new Set(occupiedZones)],
+    };
+  }
+
+  return res.json({
+    spaceId: space.id,
+    month,
+    category: space.category,
+    capacity: space.capacity,
+    dates,
+  });
+});
+
+/**
  * GET /api/spaces/:id/blocked-dates
  */
 router.get('/:id/blocked-dates', (req, res) => {

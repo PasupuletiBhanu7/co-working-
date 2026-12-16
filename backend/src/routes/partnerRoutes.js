@@ -19,6 +19,7 @@ router.post('/apply', (req, res) => {
     basePrice,
     pricingUnit = 'daily',
     amenities = '',
+    imageUrl = '',
     description = '',
   } = req.body || {};
 
@@ -33,8 +34,8 @@ router.post('/apply', (req, res) => {
     `INSERT INTO partner_applications (
       id, owner_name, owner_email, owner_phone, business_name, gstin, city,
       space_category, space_title, capacity, base_price, pricing_unit, amenities,
-      description, status, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', ?)`
+      image_url, description, status, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', ?)`
   ).run(
     id,
     ownerName,
@@ -49,6 +50,7 @@ router.post('/apply', (req, res) => {
     Number(basePrice),
     pricingUnit,
     amenities,
+    imageUrl || null,
     description,
     createdAt
   );
@@ -111,7 +113,7 @@ router.patch('/applications/:id/decision', authenticate, requireRoles(ROLES.PLAT
         appRow.description || 'Verified Partner Space on SpaceFlow.',
         appRow.capacity,
         isFH ? '07:00 AM – 11:30 PM' : '24/7 Access',
-        JSON.stringify([defaultImg]),
+        JSON.stringify([appRow.image_url || defaultImg]),
         appRow.pricing_unit === 'hourly' ? appRow.base_price : null,
         appRow.pricing_unit === 'daily' ? appRow.base_price : null,
         null,

@@ -102,12 +102,18 @@ export function ensurePartnerApplicationsTable() {
       base_price INTEGER NOT NULL,
       pricing_unit TEXT NOT NULL DEFAULT 'daily',
       amenities TEXT,
+      image_url TEXT,
       description TEXT,
       status TEXT NOT NULL DEFAULT 'Pending',
       review_notes TEXT,
       created_at TEXT NOT NULL
     );
   `);
+  try {
+    db.exec('ALTER TABLE partner_applications ADD COLUMN image_url TEXT;');
+  } catch {
+    // Column already exists
+  }
 }
 
 export function ensureSupportTables() {
