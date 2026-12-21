@@ -11,4 +11,7 @@ UNION ALL SELECT 'reviews', COUNT(*) FROM reviews
 UNION ALL SELECT 'site_visits', COUNT(*) FROM site_visits
 UNION ALL SELECT 'support_threads', COUNT(*) FROM support_threads
 UNION ALL SELECT 'support_messages', COUNT(*) FROM support_messages
-UNION ALL SELECT 'partner_applications', COUNT(*) FROM partner_applications;
+UNION ALL SELECT 'partner_applications', COUNT(*) FROM partner_applications
+UNION ALL SELECT 'shortlists', COUNT(*) FROM shortlists
+UNION ALL SELECT 'booking_team_members', COUNT(*) FROM booking_team_members
+UNION ALL SELECT 'booking_visitor_passes', COUNT(*) FROM booking_visitor_passes;

@@ -129,13 +129,14 @@ CREATE TABLE IF NOT EXISTS `bookings` (
   `customer_phone` VARCHAR(191),
   `organization_event_name` VARCHAR(191),
   `special_requests` LONGTEXT,
-  `security_deposit` INT DEFAULT 0,
-  `deposit_status` VARCHAR(191) DEFAULT 'Not Applicable',
+  `security_deposit` DECIMAL(16,4) NOT NULL DEFAULT 0,
+  `deposit_status` VARCHAR(191) NOT NULL DEFAULT 'Not Applicable',
   `deposit_refund_notes` LONGTEXT,
   FOREIGN KEY (`hold_id`) REFERENCES `slot_holds` (`id`) ON DELETE NO ACTION,
   FOREIGN KEY (`space_id`) REFERENCES `spaces` (`id`) ON DELETE NO ACTION,
   FOREIGN KEY (`customer_id`) REFERENCES `users` (`id`) ON DELETE NO ACTION,
   CHECK (category IN ('Co-Working', 'Function Hall')),
+  CHECK (deposit_status IN ('Not Applicable', 'Held', 'Refunded', 'Partially Deducted')),
   CHECK (status IN (
     'Pending',
     'Awaiting payment',
@@ -189,6 +190,7 @@ CREATE TABLE IF NOT EXISTS `reviews` (
   `ambience` DECIMAL(16,4),
   `amenities` DECIMAL(16,4),
   `staff_support` DECIMAL(16,4),
+  `title` VARCHAR(255),
   `comment` LONGTEXT NOT NULL,
   `created_at` VARCHAR(32) NOT NULL,
   FOREIGN KEY (`customer_id`) REFERENCES `users` (`id`) ON DELETE NO ACTION,
@@ -215,7 +217,10 @@ CREATE TABLE IF NOT EXISTS `site_visits` (
   `guest_count` INT DEFAULT 2,
   `notes` LONGTEXT,
   `status` VARCHAR(80) NOT NULL DEFAULT 'Requested',
-  `created_at` VARCHAR(32) NOT NULL
+  `created_at` VARCHAR(32) NOT NULL,
+  FOREIGN KEY (`space_id`) REFERENCES `spaces` (`id`) ON DELETE CASCADE,
+  CHECK (status IN ('Requested', 'Confirmed', 'Completed', 'Cancelled')),
+  KEY `idx_site_visits_property` (`property_id`, `status`)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS `support_threads` (
@@ -228,7 +233,9 @@ CREATE TABLE IF NOT EXISTS `support_threads` (
   `space_name` VARCHAR(191),
   `status` VARCHAR(80) NOT NULL DEFAULT 'Open',
   `updated_at` VARCHAR(32) NOT NULL,
-  `created_at` VARCHAR(32) NOT NULL
+  `created_at` VARCHAR(32) NOT NULL,
+  CHECK (status IN ('Open', 'Replied', 'Resolved')),
+  KEY `idx_support_threads_customer` (`customer_id`, `status`, `updated_at`)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS `support_messages` (
@@ -237,7 +244,9 @@ CREATE TABLE IF NOT EXISTS `support_messages` (
   `sender_role` VARCHAR(191) NOT NULL,
   `sender_name` VARCHAR(191) NOT NULL,
   `message` LONGTEXT NOT NULL,
-  `created_at` VARCHAR(32) NOT NULL
+  `created_at` VARCHAR(32) NOT NULL,
+  FOREIGN KEY (`thread_id`) REFERENCES `support_threads` (`id`) ON DELETE CASCADE,
+  KEY `idx_support_messages_thread` (`thread_id`, `created_at`)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS `partner_applications` (
@@ -251,12 +260,51 @@ CREATE TABLE IF NOT EXISTS `partner_applications` (
   `space_category` VARCHAR(191) NOT NULL,
   `space_title` VARCHAR(191) NOT NULL,
   `capacity` INT NOT NULL,
-  `base_price` INT NOT NULL,
+  `base_price` DECIMAL(16,4) NOT NULL,
   `pricing_unit` VARCHAR(191) NOT NULL DEFAULT 'daily',
   `amenities` LONGTEXT,
+  `image_url` LONGTEXT,
   `description` LONGTEXT,
   `status` VARCHAR(80) NOT NULL DEFAULT 'Pending',
   `review_notes` LONGTEXT,
-  `created_at` VARCHAR(32) NOT NULL
+  `created_at` VARCHAR(32) NOT NULL,
+  CHECK (space_category IN ('Co-Working', 'Function Hall')),
+  CHECK (pricing_unit IN ('hourly', 'daily', 'weekly', 'monthly')),
+  CHECK (capacity > 0),
+  CHECK (base_price > 0),
+  CHECK (status IN ('Pending', 'Approved', 'Rejected')),
+  KEY `idx_partner_apps_status` (`status`, `created_at`)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS `shortlists` (
+  `id` BIGINT NOT NULL PRIMARY KEY AUTO_INCREMENT,
+  `owner_key` VARCHAR(128) NOT NULL,
+  `space_id` VARCHAR(191) NOT NULL,
+  `created_at` VARCHAR(32) NOT NULL,
+  UNIQUE KEY `uq_shortlist_owner_space` (`owner_key`, `space_id`),
+  FOREIGN KEY (`space_id`) REFERENCES `spaces` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS `booking_team_members` (
+  `id` VARCHAR(191) NOT NULL PRIMARY KEY,
+  `booking_id` VARCHAR(191) NOT NULL,
+  `member_label` VARCHAR(255) NOT NULL,
+  `created_at` VARCHAR(32) NOT NULL,
+  FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`) ON DELETE CASCADE,
+  KEY `idx_team_members_booking` (`booking_id`)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS `booking_visitor_passes` (
+  `id` VARCHAR(191) NOT NULL PRIMARY KEY,
+  `booking_id` VARCHAR(191) NOT NULL,
+  `visitor_name` VARCHAR(255) NOT NULL,
+  `visitor_phone` VARCHAR(64),
+  `visit_time` VARCHAR(64) NOT NULL,
+  `visit_date` VARCHAR(32) NOT NULL,
+  `host_name` VARCHAR(255),
+  `status` VARCHAR(32) NOT NULL DEFAULT 'Issued',
+  `created_at` VARCHAR(32) NOT NULL,
+  FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`) ON DELETE CASCADE,
+  KEY `idx_visitor_passes_booking` (`booking_id`)
 ) ENGINE=InnoDB;
 

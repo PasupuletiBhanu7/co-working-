@@ -80,4 +80,38 @@ INSERT INTO `reviews` (`id`, `space_id`, `booking_id`, `customer_id`, `customer_
 (CONVERT(X'7265765f31303032' USING utf8mb4), CONVERT(X'7370635f66685f3034' USING utf8mb4), CONVERT(X'626b675f31303036' USING utf8mb4), CONVERT(X'7573725f637573745f3031' USING utf8mb4), CONVERT(X'416172617620536861726d61' USING utf8mb4), 4.8, 4.9, 4.8, 4.8, 4.9, CONVERT(X'5365616d6c65737320626f6f6b696e6720657870657269656e636520616e64207a65726f2068696464656e206368617267657320666f72206f757220416e6e75616c20546563682053756d6d69742e' USING utf8mb4), CONVERT(X'323032362d31312d32395431363a33303a30305a' USING utf8mb4)),
 (CONVERT(X'7265765f31303033' USING utf8mb4), CONVERT(X'7370635f66685f3031' USING utf8mb4), NULL, CONVERT(X'7573725f637573745f3031' USING utf8mb4), CONVERT(X'416e616e796120522e' USING utf8mb4), 4.9, 5.0, 4.9, 4.8, 4.9, CONVERT(X'4f70756c656e742062616e717565742068616c6c2077697468206566666f72746c6573732076616c657420616e642062726964616c20737569746520686f73706974616c6974792e' USING utf8mb4), CONVERT(X'323032362d31312d32305431323a31353a30305a' USING utf8mb4)),
 (CONVERT(X'7265765f31303034' USING utf8mb4), CONVERT(X'7370635f63775f3033' USING utf8mb4), NULL, CONVERT(X'7573725f637573745f3031' USING utf8mb4), CONVERT(X'56696b72616d204d2e' USING utf8mb4), 4.9, 4.9, 4.9, 4.8, 5.0, CONVERT(X'536f756e6470726f6f6620676c61737320636162696e20776173207065726665637420666f72206f757220737072696e74207465616d2e' USING utf8mb4), CONVERT(X'323032362d31312d31385431343a30303a30305a' USING utf8mb4));
+
+-- Backfill nullable metadata added after the original SQLite export
+UPDATE `bookings`
+SET `customer_email` = 'aarav.sharma@example.com',
+    `customer_phone` = '+91 98765 43210',
+    `organization_event_name` = COALESCE(`organization_event_name`, 'PixelCraft Studios')
+WHERE `customer_id` = 'usr_cust_01'
+  AND (`customer_email` IS NULL OR `customer_phone` IS NULL OR `organization_event_name` IS NULL);
+
+UPDATE `bookings`
+SET `security_deposit` = 25000.0000,
+    `deposit_status` = 'Held'
+WHERE `category` = 'Function Hall'
+  AND `security_deposit` = 0;
+
+UPDATE `reviews` SET `title` = 'Clean & well-managed workspace' WHERE `id` = 'rev_1001' AND `title` IS NULL;
+UPDATE `reviews` SET `title` = 'Smooth corporate summit venue' WHERE `id` = 'rev_1002' AND `title` IS NULL;
+UPDATE `reviews` SET `title` = 'Grand banquet & great valet' WHERE `id` = 'rev_1003' AND `title` IS NULL;
+UPDATE `reviews` SET `title` = 'Ideal quiet cabin for sprints' WHERE `id` = 'rev_1004' AND `title` IS NULL;
+
+-- Seed data for tables added by the ASP.NET Core backend
+-- shortlists: 2 rows
+INSERT INTO `shortlists` (`owner_key`, `space_id`, `created_at`) VALUES
+('usr_cust_01', 'spc_fh_01', '2026-12-15T09:15:00.000Z'),
+('usr_cust_01', 'spc_cw_03', '2026-12-15T09:16:00.000Z');
+
+-- booking_team_members: 2 rows
+INSERT INTO `booking_team_members` (`id`, `booking_id`, `member_label`, `created_at`) VALUES
+('tm_demo_01', 'bkg_1001', 'Aarav Sharma (Lead)', '2026-12-08T10:20:00.000Z'),
+('tm_demo_02', 'bkg_1001', 'Neha Verma (Design)', '2026-12-08T10:21:00.000Z');
+
+-- booking_visitor_passes: 1 row
+INSERT INTO `booking_visitor_passes` (`id`, `booking_id`, `visitor_name`, `visitor_phone`, `visit_time`, `visit_date`, `host_name`, `status`, `created_at`) VALUES
+('vps_demo_01', 'bkg_1001', 'Siddharth Rao', '+91 98450 11223', '11:00 AM', '2026-12-10', 'Aarav Sharma', 'Issued', '2026-12-09T09:00:00.000Z');
 COMMIT;
