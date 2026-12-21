@@ -43,7 +43,6 @@ export default function CustomerPortalPage() {
   }, [user]);
 
   useEffect(() => {
-<<<<<<< HEAD
     if (authLoading) return;
     if (!user || user.isDemoFallback) {
       setBookings([]);
@@ -51,29 +50,12 @@ export default function CustomerPortalPage() {
       setLoading(false);
       return;
     }
-    let cancelled = false;
-    setLoading(true);
-    setAlertMsg('');
-    Promise.all([bookingService.getBookings(), paymentService.getPayments()])
-      .then(([bData, pData]) => {
-        if (cancelled) return;
-        setBookings(Array.isArray(bData) ? bData : []);
-        setPayments(Array.isArray(pData) ? pData : []);
-        setLoading(false);
-      })
-      .catch((err) => {
-        if (cancelled) return;
-        setAlertMsg(err.message || 'Failed to load bookings and payments from the backend API.');
-        setLoading(false);
-      });
-    return () => { cancelled = true; };
-  }, [authLoading, user]);
-=======
+
     let active = true;
-    const email = String(user?.email || '').trim().toLowerCase();
-    const cacheId = user?.id || email;
+    const email = String(user.email || '').trim().toLowerCase();
+    const cacheId = user.id || email;
     const cacheKey = cacheId ? `spaceflow_my_bookings_${encodeURIComponent(cacheId)}` : null;
-    const isCustomer = user?.role === ROLES.CUSTOMER;
+    const isCustomer = user.role === ROLES.CUSTOMER;
 
     const readCache = () => {
       if (!cacheKey) return { bookings: [], payments: [] };
@@ -95,15 +77,6 @@ export default function CustomerPortalPage() {
       if (active && cached.bookings.length) {
         setBookings(cached.bookings);
         setPayments(cached.payments);
-      }
-
-      if (!user) {
-        if (active) {
-          setBookings([]);
-          setPayments([]);
-          setLoading(false);
-        }
-        return;
       }
 
       try {
@@ -154,8 +127,7 @@ export default function CustomerPortalPage() {
 
     loadBookings();
     return () => { active = false; };
-  }, [user, retryCount]);
->>>>>>> 350f968860aefdb721adfb60e74ae956ada44ba9
+  }, [authLoading, user, retryCount]);
 
   const getPaymentForBooking = (bookingId) => payments.find((p) => p.bookingId === bookingId);
 
