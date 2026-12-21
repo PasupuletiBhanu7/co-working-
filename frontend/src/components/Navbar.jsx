@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth, demoMode } from '../context/AuthContext';
 import { useShortlist } from '../context/ShortlistContext';
 import { ROLES } from '../utils/constants';
+import { checkHealth } from '../services/apiClient';
 import AuthModal from './AuthModal';
 import PartnerOnboardingModal from './PartnerOnboardingModal';
 
@@ -11,7 +12,22 @@ export default function Navbar() {
   const { savedSpaces, toggleSave, drawerOpen, setDrawerOpen } = useShortlist();
   const [authOpen, setAuthOpen] = useState(false);
   const [partnerOpen, setPartnerOpen] = useState(false);
+  const [apiLive, setApiLive] = useState(null);
   const location = useLocation();
+
+  useEffect(() => {
+    let cancelled = false;
+    checkHealth()
+      .then(() => {
+        if (!cancelled) setApiLive(true);
+      })
+      .catch(() => {
+        if (!cancelled) setApiLive(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const navLinkStyle = (path) => {
     const active = location.pathname === path;
@@ -72,6 +88,34 @@ export default function Navbar() {
           </svg>
           SpaceFlow
         </Link>
+        {apiLive !== null && (
+          <span
+            title={apiLive ? 'Connected to SpaceFlow Backend API' : 'Backend offline — running in Demo Mode'}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.3rem',
+              padding: '0.2rem 0.55rem',
+              borderRadius: '999px',
+              fontSize: '0.72rem',
+              fontWeight: 700,
+              backgroundColor: apiLive ? '#ECFDF5' : '#FFFBEB',
+              color: apiLive ? '#065F46' : '#92400E',
+              border: `1px solid ${apiLive ? '#6EE7B7' : '#FCD34D'}`,
+              marginLeft: '0.35rem',
+            }}
+          >
+            <span
+              style={{
+                width: '6px',
+                height: '6px',
+                borderRadius: '999px',
+                backgroundColor: apiLive ? '#10B981' : '#F59E0B',
+              }}
+            />
+            {apiLive ? 'API Live' : 'Demo Mode'}
+          </span>
+        )}
 
         <nav style={{ display: 'flex', gap: '0.35rem', alignItems: 'center', flexWrap: 'wrap' }}>
           <Link to="/" style={navLinkStyle('/')}>
