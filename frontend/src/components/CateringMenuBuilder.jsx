@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { formatCurrency } from '../utils/currency';
 
 export const CATERING_COURSES = [
   {
@@ -169,7 +170,7 @@ export default function CateringMenuBuilder({ value, onChange, theme }) {
             {(catering.menuType === 'Pure Veg' || catering.menuType === 'Split Plates') && (
               <div>
                 <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, marginBottom: '0.2rem' }}>
-                  Veg Plates (₹{summary.vegPerPlateCost}/plate)
+                  Veg Plates ({formatCurrency(summary.vegPerPlateCost)}/plate)
                 </label>
                 <input
                   type="number"
@@ -183,7 +184,7 @@ export default function CateringMenuBuilder({ value, onChange, theme }) {
             {(catering.menuType === 'Non-Veg + Veg Feast' || catering.menuType === 'Split Plates') && (
               <div>
                 <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, marginBottom: '0.2rem' }}>
-                  Non-Veg Plates (₹{summary.nonVegPerPlateCost}/plate)
+                  Non-Veg Plates ({formatCurrency(summary.nonVegPerPlateCost)}/plate)
                 </label>
                 <input
                   type="number"
@@ -234,7 +235,7 @@ export default function CateringMenuBuilder({ value, onChange, theme }) {
                             />
                             {item.type === 'veg' ? '🟢' : '🔴'} {item.name}
                           </span>
-                          <span style={{ fontWeight: 600 }}>+₹{item.price}</span>
+                          <span style={{ fontWeight: 600 }}>+{formatCurrency(item.price)}</span>
                         </label>
                       );
                     })}
@@ -263,7 +264,7 @@ export default function CateringMenuBuilder({ value, onChange, theme }) {
               <strong>{catering.selectedDishes?.length || 0} dishes</strong> selected
             </span>
             <strong style={{ color: theme.accentText }}>
-              Total Catering: ₹{summary.totalCateringCost.toLocaleString()}
+              Total Catering: {formatCurrency(summary.totalCateringCost)}
             </strong>
           </div>
         </div>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth, demoMode } from '../context/AuthContext';
 import { useShortlist } from '../context/ShortlistContext';
-import { ROLES } from '../utils/constants';
+import { ROLES, getSpaceCategoryLabel } from '../utils/constants';
 import { checkHealth } from '../services/apiClient';
 import AuthModal from './AuthModal';
 import PartnerOnboardingModal from './PartnerOnboardingModal';
@@ -353,7 +353,7 @@ export default function Navbar() {
                   />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontWeight: 700, fontSize: '0.9rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.name}</div>
-                    <div style={{ fontSize: '0.78rem', color: '#64748b' }}>{s.city} · {s.category}</div>
+                    <div style={{ fontSize: '0.78rem', color: '#64748b' }}>{s.city} · {getSpaceCategoryLabel(s.category)}</div>
                     <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.35rem' }}>
                       <Link
                         to={`/spaces/${s.id}`}

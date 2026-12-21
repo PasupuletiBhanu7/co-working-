@@ -99,7 +99,7 @@ export default function SpaceFilters({ filters, onChange, onReset, theme, spaces
           >
             <option value="">All Categories</option>
             <option value={SPACE_CATEGORIES.COWORKING}>Co-Working</option>
-            <option value={SPACE_CATEGORIES.FUNCTION_HALL}>Function Hall</option>
+            <option value={SPACE_CATEGORIES.FUNCTION_HALL}>Banquet Hall</option>
           </select>
         </div>
 

@@ -1,3 +1,5 @@
+import { formatCurrency } from '../utils/currency';
+
 export default function PriceBreakdown({
   space,
   baseAmount = 0,
@@ -30,26 +32,26 @@ export default function PriceBreakdown({
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', fontSize: '0.9rem', marginBottom: '1rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
           <span>Base Rate / Package</span>
-          <strong>₹{baseAmount.toLocaleString()}</strong>
+          <strong>{formatCurrency(baseAmount)}</strong>
         </div>
 
         {selectedAddOns.length > 0 && (
           <div style={{ display: 'flex', justifyContent: 'space-between', color: theme.mutedColor }}>
             <span>Optional Add-ons ({selectedAddOns.length})</span>
-            <span>+₹{addOnsTotal.toLocaleString()}</span>
+            <span>+{formatCurrency(addOnsTotal)}</span>
           </div>
         )}
 
         {discount > 0 && (
           <div style={{ display: 'flex', justifyContent: 'space-between', color: '#15803d', fontWeight: 600 }}>
             <span>{promoCode ? `Promo Discount (${promoCode})` : 'Discount'}</span>
-            <span>-₹{discount.toLocaleString('en-IN')}</span>
+            <span>-{formatCurrency(discount)}</span>
           </div>
         )}
 
         <div style={{ display: 'flex', justifyContent: 'space-between', color: theme.mutedColor }}>
           <span>CGST (9%) + SGST (9%)</span>
-          <span>₹{tax.toLocaleString('en-IN')}</span>
+          <span>{formatCurrency(tax)}</span>
         </div>
 
         <div
@@ -64,18 +66,18 @@ export default function PriceBreakdown({
           }}
         >
           <span>Total Amount</span>
-          <span>₹{grandTotal.toLocaleString()}</span>
+          <span>{formatCurrency(grandTotal)}</span>
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.86rem', color: theme.accentText, fontWeight: 600 }}>
           <span>Advance Due Now ({advancePercent}%)</span>
-          <span>₹{advanceDue.toLocaleString()}</span>
+          <span>{formatCurrency(advanceDue)}</span>
         </div>
 
         {remainingDue > 0 && (
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: theme.mutedColor }}>
             <span>Remaining Balance (Due at Venue)</span>
-            <span>₹{remainingDue.toLocaleString()}</span>
+            <span>{formatCurrency(remainingDue)}</span>
           </div>
         )}
       </div>
@@ -98,7 +100,7 @@ export default function PriceBreakdown({
           Cancellation &amp; Venue Rules
         </div>
         <p style={{ margin: '0 0 0.4rem' }}>
-          Free cancellation up to 24h before Co-Working slots; 7 days prior for Function Halls (50% advance refundable).
+          Free cancellation up to 24h before Co-Working slots; 7 days prior for Banquet Halls (50% advance refundable).
         </p>
         <ul style={{ margin: 0, paddingLeft: '1.1rem', lineHeight: 1.45 }}>
           {(space?.rules || []).map((r) => (

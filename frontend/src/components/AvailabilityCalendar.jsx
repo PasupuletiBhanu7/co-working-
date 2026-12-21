@@ -58,6 +58,8 @@ export default function AvailabilityCalendar({
   spaceId,
   selectedDate,
   onSelectDate,
+  isOpen,
+  onToggle,
   accentColor = '#2563EB',
 }) {
   const [month, setMonth] = useState(() => getInitialMonth(selectedDate));
@@ -108,7 +110,8 @@ export default function AvailabilityCalendar({
   const selectedInfo = selectedDate ? datesMap[selectedDate] : null;
 
   return (
-    <div
+    <section
+      className="space-accordion-card"
       style={{
         backgroundColor: '#FFFFFF',
         border: '1px solid #E2E8F0',
@@ -117,6 +120,21 @@ export default function AvailabilityCalendar({
         boxShadow: '0 4px 16px rgba(15, 23, 42, 0.04)',
       }}
     >
+      <button
+        type="button"
+        className="space-accordion-trigger"
+        aria-expanded={isOpen}
+        aria-controls="availability-calendar-content"
+        onClick={onToggle}
+      >
+        <h3 style={{ margin: 0, fontSize: '1.1rem', color: '#0F172A' }}>
+          Live Venue Availability Calendar
+        </h3>
+        <span className={`space-accordion-chevron${isOpen ? ' is-expanded' : ''}`} aria-hidden="true">⌄</span>
+      </button>
+
+      <div id="availability-calendar-content" className={`space-accordion-content${isOpen ? ' is-expanded' : ''}`}>
+        <div className="space-accordion-content-inner">
       <div
         style={{
           display: 'flex',
@@ -128,9 +146,6 @@ export default function AvailabilityCalendar({
         }}
       >
         <div>
-          <h3 style={{ margin: 0, fontSize: '1.1rem', color: '#0F172A' }}>
-            Live Venue Availability Calendar
-          </h3>
           <p style={{ margin: '0.2rem 0 0', fontSize: '0.82rem', color: '#64748B' }}>
             Click an available or partially booked date to sync with your booking form.
           </p>
@@ -365,6 +380,8 @@ export default function AvailabilityCalendar({
           )}
         </div>
       )}
-    </div>
+        </div>
+      </div>
+    </section>
   );
 }

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { spaceService } from '../../services/spaceService';
 import { bookingService } from '../../services/bookingService';
 import { paymentService } from '../../services/paymentService';
-import { SPACE_CATEGORIES } from '../../utils/constants';
+import { SPACE_CATEGORIES, getSpaceCategoryLabel } from '../../utils/constants';
 import SupportInbox from './SupportInbox';
 import PropertyOverviewTab from './property/PropertyOverviewTab';
 import PropertySpacesTab from './property/PropertySpacesTab';
@@ -81,7 +81,7 @@ export default function PropertyAdminView({ propertyId }) {
     });
     setSpaces((prev) => [created, ...prev]);
     setNewSpace({ ...newSpace, name: '' });
-    setFeedback(`Added "${created.name}" (${created.category}).`);
+    setFeedback(`Added "${created.name}" (${getSpaceCategoryLabel(created.category)}).`);
   };
 
   const handleBookingDecision = async (bookingId, status) => {

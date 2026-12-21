@@ -1,3 +1,5 @@
+import { formatCurrency } from '../../../utils/currency';
+
 export default function PropertyBookingsTab({
   bookings,
   siteVisits,
@@ -42,8 +44,7 @@ export default function PropertyBookingsTab({
                     {b.spaceName || b.spaceId} · <span style={{ color: '#2563EB' }}>{b.id}</span>
                   </div>
                   <div style={{ fontSize: '0.82rem', color: '#475569' }}>
-                    {b.customerName || 'Guest'} · {b.startDate} ({b.timeSlot || 'Full Day'}) · ₹
-                    {Number(b.totalAmount || 0).toLocaleString('en-IN')}
+                    {b.customerName || 'Guest'} · {b.startDate} ({b.timeSlot || 'Full Day'}) · {formatCurrency(b.totalAmount || 0)}
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -184,7 +185,7 @@ export default function PropertyBookingsTab({
             <div><strong>Customer:</strong> {viewingBooking.customerName} ({viewingBooking.customerPhone})</div>
             <div><strong>Date &amp; Slot:</strong> {viewingBooking.startDate} · {viewingBooking.timeSlot || 'Full Day'}</div>
             <div><strong>Status:</strong> {viewingBooking.status}</div>
-            <div><strong>Total:</strong> ₹{Number(viewingBooking.totalAmount || 0).toLocaleString('en-IN')}</div>
+            <div><strong>Total:</strong> {formatCurrency(viewingBooking.totalAmount || 0)}</div>
             <button
               type="button"
               onClick={() => setViewingBooking(null)}

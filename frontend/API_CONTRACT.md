@@ -16,7 +16,7 @@ This document defines the REST API contract expected by the React.js frontend (`
 
 ### Space Categories & Sub-Types
 - **Co-Working**: `Hot Desk`, `Dedicated Desk`, `Private Cabin`, `Meeting/Conference Room`, `Virtual Office`
-- **Function Hall**: `Wedding Hall`, `Reception Hall`, `Birthday/Party Venue`, `Corporate Event/Conference Hall`
+- **Banquet Hall** (stored category value: `Function Hall`): `Wedding Hall`, `Reception Hall`, `Birthday/Party Venue`, `Corporate Event/Conference Hall`
 
 ### Booking Statuses
 - `Pending` (awaiting manual property approval)
@@ -41,7 +41,7 @@ This document defines the REST API contract expected by the React.js frontend (`
   "id": "spc_cw_01",
   "propertyId": "prop_01",
   "propertyName": "UrbanHub Bengaluru",
-  "category": "Co-Working | Function Hall",
+  "category": "Co-Working | Function Hall (display label: Banquet Hall)",
   "subType": "Hot Desk | Wedding Hall | ...",
   "name": "Flexi Zone — Open Hot Desk",
   "city": "Bengaluru",
@@ -77,7 +77,7 @@ This document defines the REST API contract expected by the React.js frontend (`
   "spaceId": "spc_cw_01",
   "spaceName": "Flexi Zone — Open Hot Desk",
   "propertyId": "prop_01",
-  "category": "Co-Working | Function Hall",
+  "category": "Co-Working | Function Hall (display label: Banquet Hall)",
   "subType": "Hot Desk",
   "status": "Confirmed",
   "startDate": "2026-12-10",

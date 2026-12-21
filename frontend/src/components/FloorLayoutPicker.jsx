@@ -1,4 +1,5 @@
 import { SPACE_CATEGORIES } from '../utils/constants';
+import { formatCurrency } from '../utils/currency';
 
 const COWORKING_ZONES = [
   {
@@ -133,6 +134,8 @@ export default function FloorLayoutPicker({
   selectedHallZones = [],
   onToggleHallZone,
   occupiedZones = [],
+  isOpen,
+  onToggle,
   accentColor = '#2563EB',
 }) {
   const isCoworking = space?.category === SPACE_CATEGORIES.COWORKING;
@@ -141,7 +144,8 @@ export default function FloorLayoutPicker({
     const activeZone = COWORKING_ZONES.find((z) => z.id === selectedZone) || COWORKING_ZONES[0];
 
     return (
-      <div
+      <section
+        className="space-accordion-card"
         style={{
           backgroundColor: '#FFFFFF',
           border: '1px solid #E2E8F0',
@@ -150,126 +154,68 @@ export default function FloorLayoutPicker({
           boxShadow: '0 4px 16px rgba(15, 23, 42, 0.04)',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.9rem' }}>
-          <div>
-            <h3 style={{ margin: 0, fontSize: '1.1rem', color: '#0F172A' }}>
-              Interactive Co-Working Floor &amp; Desk Layout
-            </h3>
-            <p style={{ margin: '0.2rem 0 0', fontSize: '0.82rem', color: '#64748B' }}>
-              Click any available zone to inspect seat count, per-seat rate, and select it for booking.
-            </p>
-          </div>
-          <div style={{ display: 'flex', gap: '0.75rem', fontSize: '0.78rem', fontWeight: 600 }}>
+        <button
+          type="button"
+          className="space-accordion-trigger"
+          aria-expanded={isOpen}
+          aria-controls="coworking-layout-content"
+          onClick={onToggle}
+        >
+          <h3 style={{ margin: 0, fontSize: '1.1rem', color: '#0F172A' }}>
+            Interactive Co-Working Floor &amp; Desk Layout
+          </h3>
+          <span className={`space-accordion-chevron${isOpen ? ' is-expanded' : ''}`} aria-hidden="true">⌄</span>
+        </button>
+
+        <div id="coworking-layout-content" className={`space-accordion-content${isOpen ? ' is-expanded' : ''}`}>
+          <div className="space-accordion-content-inner">
+        <div className="coworking-zone-intro">
+          <p style={{ margin: 0, fontSize: '0.82rem', color: '#64748B' }}>
+            Click any available zone to inspect seat count, per-seat rate, and select it for booking.
+          </p>
+          <div className="coworking-zone-legend">
             <span style={{ color: '#065F46' }}>● Available</span>
             <span style={{ color: '#991B1B' }}>● Occupied</span>
             <span style={{ color: accentColor }}>● Selected</span>
           </div>
         </div>
 
-        <div style={{ width: '100%', overflowX: 'auto' }}>
-          <svg
-            viewBox="0 0 700 290"
-            style={{
-              width: '100%',
-              minWidth: '520px',
-              height: 'auto',
-              backgroundColor: '#F8FAFC',
-              borderRadius: '12px',
-              border: '1px solid #CBD5E1',
-            }}
-          >
-            {COWORKING_ZONES.map((zone) => {
-              const isOccupied = zone.status === 'Occupied' || occupiedZones.includes(zone.id);
-              const isSelected = selectedZone === zone.id;
-              const fill = isOccupied ? '#FEE2E2' : isSelected ? '#DBEAFE' : '#ECFDF5';
-              const stroke = isOccupied ? '#EF4444' : isSelected ? accentColor : '#10B981';
+        <div className="coworking-zone-grid">
+          {COWORKING_ZONES.map((zone) => {
+            const isOccupied = zone.status === 'Occupied' || occupiedZones.includes(zone.id);
+            const isSelected = selectedZone === zone.id;
 
-              return (
-                <g
-                  key={zone.id}
-                  onClick={() => {
-                    if (!isOccupied && onSelectZone) {
-                      onSelectZone(zone.id, zone);
-                    }
-                  }}
-                  style={{ cursor: isOccupied ? 'not-allowed' : 'pointer' }}
-                >
-                  <rect
-                    x={zone.x}
-                    y={zone.y}
-                    width={zone.w}
-                    height={zone.h}
-                    rx={10}
-                    fill={fill}
-                    stroke={stroke}
-                    strokeWidth={isSelected ? 3 : 1.5}
-                  />
-                  <text
-                    x={zone.x + 14}
-                    y={zone.y + 28}
-                    fontSize="13"
-                    fontWeight="700"
-                    fill="#0F172A"
-                  >
-                    {zone.label}
-                  </text>
-                  <text
-                    x={zone.x + 14}
-                    y={zone.y + 50}
-                    fontSize="11.5"
-                    fill="#334155"
-                  >
-                    {isOccupied
-                      ? `Occupied (${zone.seats} seats)`
-                      : `${zone.availableSeats}/${zone.seats} seats available`}
-                  </text>
-                  <text
-                    x={zone.x + 14}
-                    y={zone.y + 72}
-                    fontSize="12"
-                    fontWeight="700"
-                    fill={isOccupied ? '#991B1B' : accentColor}
-                  >
-                    ₹{zone.rate.toLocaleString('en-IN')} {zone.rateUnit}
-                  </text>
-                  <rect
-                    x={zone.x + 14}
-                    y={zone.y + 84}
-                    width={76}
-                    height={18}
-                    rx={9}
-                    fill={isOccupied ? '#FCA5A5' : isSelected ? accentColor : '#10B981'}
-                  />
-                  <text
-                    x={zone.x + 52}
-                    y={zone.y + 97}
-                    textAnchor="middle"
-                    fontSize="10"
-                    fontWeight="700"
-                    fill="#FFFFFF"
-                  >
-                    {isOccupied ? 'OCCUPIED' : isSelected ? 'SELECTED' : 'AVAILABLE'}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
+            return (
+              <button
+                key={zone.id}
+                type="button"
+                className={`coworking-zone-card${isSelected ? ' is-selected' : ''}${isOccupied ? ' is-occupied' : ''}`}
+                style={{ '--zone-accent': accentColor }}
+                disabled={isOccupied}
+                aria-pressed={isSelected}
+                onClick={() => onSelectZone?.(zone.id, zone)}
+              >
+                <strong className="coworking-zone-name">{zone.label}</strong>
+                <span className="coworking-zone-capacity">
+                  {isOccupied ? `Occupied (${zone.seats} seats)` : `${zone.availableSeats}/${zone.seats} seats available`}
+                </span>
+                <span className="coworking-zone-rate">{formatCurrency(zone.rate)} {zone.rateUnit}</span>
+                <span className="coworking-zone-status">
+                  {isOccupied ? 'Occupied' : isSelected ? 'Selected' : 'Available'}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         {activeZone && (
           <div
+            className="coworking-selected-zone"
             style={{
-              marginTop: '0.9rem',
               padding: '0.75rem 0.95rem',
               borderRadius: '10px',
               backgroundColor: '#F8FAFC',
               border: '1px solid #E2E8F0',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: '0.5rem',
-              fontSize: '0.85rem',
             }}
           >
             <div>
@@ -277,15 +223,17 @@ export default function FloorLayoutPicker({
               <span style={{ color: '#475569' }}>{activeZone.description}</span>
             </div>
             <span style={{ fontWeight: 700, color: accentColor }}>
-              ₹{activeZone.rate.toLocaleString('en-IN')} {activeZone.rateUnit}
+              {formatCurrency(activeZone.rate)} {activeZone.rateUnit}
             </span>
           </div>
         )}
-      </div>
+          </div>
+        </div>
+      </section>
     );
   }
 
-  // Function Hall Layout
+  // Banquet Hall layout
   return (
     <div
       style={{
@@ -299,7 +247,7 @@ export default function FloorLayoutPicker({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.9rem' }}>
         <div>
           <h3 style={{ margin: 0, fontSize: '1.1rem', color: '#0F172A' }}>
-            Interactive Function Hall Floor &amp; Zone Layout
+            Interactive Banquet Hall Floor &amp; Zone Layout
           </h3>
           <p style={{ margin: '0.2rem 0 0', fontSize: '0.82rem', color: '#64748B' }}>
             Toggle preferred venue zones to include them in your event setup summary.

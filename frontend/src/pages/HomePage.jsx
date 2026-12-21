@@ -4,6 +4,7 @@ import { SPACE_CATEGORIES } from '../utils/constants';
 import { spaceService } from '../services/spaceService';
 import SpaceCard from '../components/SpaceCard';
 import CityAutocomplete from '../components/CityAutocomplete';
+import { formatCurrency } from '../utils/currency';
 
 const QUICK_PILLS = [
   { label: 'Hot Desks', category: 'Co-Working' },
@@ -146,7 +147,7 @@ export default function HomePage() {
             >
               <option value="">All Categories</option>
               <option value={SPACE_CATEGORIES.COWORKING}>Co-Working Space</option>
-              <option value={SPACE_CATEGORIES.FUNCTION_HALL}>Function Hall</option>
+              <option value={SPACE_CATEGORIES.FUNCTION_HALL}>Banquet Hall</option>
             </select>
 
             <input
@@ -275,7 +276,7 @@ export default function HomePage() {
                   fontWeight: 700,
                 }}
               >
-                From ₹150/hr
+                From {formatCurrency(150)}/hr
               </span>
             </div>
             <div style={{ padding: '1.65rem', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>

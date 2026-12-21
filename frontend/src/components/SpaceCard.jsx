@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
 import { getThemeForCategory } from '../utils/theme';
 import { useShortlist } from '../context/ShortlistContext';
+import { formatCurrency } from '../utils/currency';
 
 export default function SpaceCard({ space, isCompared = false, onToggleCompare }) {
   const theme = getThemeForCategory(space.category);
-  // Show the venue type in the badge while keeping Function Hall as the internal category.
+  // Show the venue type in the badge while keeping the stored category value stable.
   const displayType = space.subType === 'Reception Hall' ? 'Banquet Hall' : space.subType;
   const displayLabel = space.category === 'Function Hall' ? displayType : `${space.category} · ${displayType}`;
   const { isSaved, toggleSave } = useShortlist();
@@ -13,10 +14,10 @@ export default function SpaceCard({ space, isCompared = false, onToggleCompare }
   const formatPriceSummary = () => {
     const p = space.pricing || {};
     const parts = [];
-    if (p.hourly) parts.push(`₹${p.hourly.toLocaleString()}/hr`);
-    if (p.daily) parts.push(`₹${p.daily.toLocaleString()}/day`);
-    if (p.weekly) parts.push(`₹${p.weekly.toLocaleString()}/wk`);
-    if (p.monthly) parts.push(`₹${p.monthly.toLocaleString()}/mo`);
+    if (p.hourly) parts.push(`${formatCurrency(p.hourly)}/hr`);
+    if (p.daily) parts.push(`${formatCurrency(p.daily)}/day`);
+    if (p.weekly) parts.push(`${formatCurrency(p.weekly)}/wk`);
+    if (p.monthly) parts.push(`${formatCurrency(p.monthly)}/mo`);
     return parts.slice(0, 2).join(' · ');
   };
 

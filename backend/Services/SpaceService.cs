@@ -57,6 +57,7 @@ public sealed class SpaceService(
     public object GetFilterMetadata() => new
     {
         categories = new[] { "Co-Working", "Function Hall" },
+        categoryLabels = new { coworking = "Co-Working", functionHall = "Banquet Hall" },
         subTypes = new
         {
             coworking = new[] { "Hot Desk", "Dedicated Desk", "Private Cabin", "Meeting/Conference Room", "Virtual Office" },
