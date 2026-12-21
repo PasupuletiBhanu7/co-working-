@@ -1,6 +1,10 @@
 import { ApiConnectionError, apiRequest } from './apiClient';
 import mockBookings from '../mockData/bookings.json';
 
+function isOfflineError(error) {
+  return error instanceof ApiConnectionError || error?.isOffline === true;
+}
+
 function getBookingsCacheKey(filters = {}) {
   const customerId = filters.customerId;
   if (customerId) return `spaceflow_bookings_${encodeURIComponent(customerId)}`;
@@ -45,6 +49,26 @@ function saveCachedBookings(bookings, filters = {}) {
   } catch { /* API results remain usable if local storage is unavailable or full. */ }
 }
 
+const STORAGE_KEY = 'spaceflow_demo_bookings';
+
+function readLocalBookings() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalBookings(list) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 export const bookingService = {
   async getBookings(filters = {}) {
     const params = new URLSearchParams();
@@ -58,39 +82,87 @@ export const bookingService = {
       saveCachedBookings(bookings, filters);
       return bookings;
     } catch (error) {
-      if (error instanceof ApiConnectionError || error?.isOffline) return readCachedBookings(filters);
-      throw error;
+      if (!isOfflineError(error)) throw error;
+      const saved = readCachedBookings(filters);
+      const locallyCreated = filterBookings(readLocalBookings(), filters);
+      const byId = new Map([...saved, ...locallyCreated].map((booking) => [booking.id, booking]));
+      return [...byId.values()];
     }
   },
 
   async getBookingById(id) {
-    return apiRequest(`/bookings/${id}`);
+    try {
+      return await apiRequest(`/bookings/${id}`);
+    } catch (err) {
+      if (!isOfflineError(err)) throw err;
+      const found = readLocalBookings().find((b) => b.id === id);
+      if (found) return found;
+      throw err;
+    }
   },
 
   async holdSlot(payload) {
-    return apiRequest('/bookings/hold', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    });
+    try {
+      return await apiRequest('/bookings/hold', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    } catch (error) {
+      if (!isOfflineError(error)) throw error;
+      return { id: `hold_${Date.now()}`, ...payload, expiresInSeconds: 300 };
+    }
   },
 
   async releaseHold(holdId) {
-    return apiRequest(`/bookings/hold/${holdId}`, {
-      method: 'DELETE',
-    });
+    try {
+      return await apiRequest(`/bookings/hold/${holdId}`, {
+        method: 'DELETE',
+      });
+    } catch (error) {
+      if (!isOfflineError(error)) throw error;
+      return { released: true, holdId };
+    }
   },
 
   async createBooking(payload) {
-    return apiRequest('/bookings', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    });
+    try {
+      return await apiRequest('/bookings', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    } catch (error) {
+      if (!isOfflineError(error)) throw error;
+      const created = {
+        id: `bkg_${Date.now()}`,
+        status: 'Confirmed',
+        createdAt: new Date().toISOString(),
+        ...payload,
+      };
+      const existing = readLocalBookings();
+      writeLocalBookings([created, ...existing]);
+      return created;
+    }
   },
 
   async updateBookingStatus(id, status, extra = {}) {
-    return apiRequest(`/bookings/${id}/status`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status, ...extra }),
-    });
+    try {
+      return await apiRequest(`/bookings/${id}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status, ...extra }),
+      });
+    } catch (error) {
+      if (!isOfflineError(error)) throw error;
+      const existing = readLocalBookings();
+      let updated = { id, status, ...extra };
+      const next = existing.map((b) => {
+        if (b.id === id) {
+          updated = { ...b, status, ...extra };
+          return updated;
+        }
+        return b;
+      });
+      writeLocalBookings(next);
+      return updated;
+    }
   },
 };
