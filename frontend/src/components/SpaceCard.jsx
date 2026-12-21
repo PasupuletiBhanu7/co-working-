@@ -4,6 +4,9 @@ import { useShortlist } from '../context/ShortlistContext';
 
 export default function SpaceCard({ space, isCompared = false, onToggleCompare }) {
   const theme = getThemeForCategory(space.category);
+  // Show the venue type in the badge while keeping Function Hall as the internal category.
+  const displayType = space.subType === 'Reception Hall' ? 'Banquet Hall' : space.subType;
+  const displayLabel = space.category === 'Function Hall' ? displayType : `${space.category} · ${displayType}`;
   const { isSaved, toggleSave } = useShortlist();
   const saved = isSaved(space.id);
 
@@ -85,7 +88,7 @@ export default function SpaceCard({ space, isCompared = false, onToggleCompare }
             }}
           >
             <span
-              title={`${space.category} · ${space.subType}`}
+              title={displayLabel}
               style={{
                 minWidth: 0,
                 overflow: 'hidden',
@@ -100,7 +103,7 @@ export default function SpaceCard({ space, isCompared = false, onToggleCompare }
                 pointerEvents: 'auto',
               }}
             >
-              {space.category} · {space.subType}
+              {displayLabel}
             </span>
             <div style={{ display: 'flex', gap: '6px', flexShrink: 0, pointerEvents: 'auto' }}>
               <button

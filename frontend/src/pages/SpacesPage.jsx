@@ -134,23 +134,27 @@ export default function SpacesPage() {
           </p>
           {filters.category === 'Function Hall' && (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
-              {['Wedding Hall', 'Reception Hall', 'Birthday/Party Venue', 'Corporate Event/Conference Hall'].map((st) => (
+              {[
+                { label: 'Wedding Hall', value: 'Wedding Hall' },
+                { label: 'Banquet Hall', value: 'Reception Hall' },
+                { label: 'Birthday/Party Venue', value: 'Birthday/Party Venue' },
+              ].map(({ label, value }) => (
                 <button
-                  key={st}
+                  key={value}
                   type="button"
-                  onClick={() => setFilters({ ...filters, subType: st })}
+                  onClick={() => setFilters({ ...filters, subType: value })}
                   style={{
                     padding: '0.35rem 0.8rem',
                     borderRadius: '999px',
                     border: '1px solid rgba(255,255,255,0.35)',
-                    backgroundColor: filters.subType === st ? '#ffffff' : 'rgba(255,255,255,0.12)',
-                    color: filters.subType === st ? '#831843' : '#ffffff',
+                    backgroundColor: filters.subType === value ? '#ffffff' : 'rgba(255,255,255,0.12)',
+                    color: filters.subType === value ? '#831843' : '#ffffff',
                     fontSize: '0.78rem',
                     fontWeight: 600,
                     cursor: 'pointer',
                   }}
                 >
-                  {st}
+                  {label}
                 </button>
               ))}
             </div>
