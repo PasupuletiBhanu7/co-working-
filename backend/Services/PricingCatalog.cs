@@ -48,7 +48,7 @@ public static class PricingCatalog
     public static object[] PromoCoupons =>
     [
         new { code = "WELCOME10", label = "WELCOME10 · 10% off (up to ₹2,000)", description = "10% off base space rental, up to ₹2,000" },
-        new { code = "FESTIVE500", label = "FESTIVE500 · Flat ₹500 off", description = "Flat ₹500 off Function Hall bookings above ₹10,000" },
+        new { code = "FESTIVE500", label = "FESTIVE500 · Flat ₹500 off", description = "Flat ₹500 off Banquet Hall bookings above ₹10,000" },
         new { code = "CORP15", label = "CORP15 · 15% off (5+ seats)", description = "15% off Co-Working team bookings for 5+ seats" }
     ];
 
@@ -66,10 +66,10 @@ public static class PricingCatalog
         if (code == "FESTIVE500")
         {
             if (category != "Function Hall")
-                return (false, code, 0, "FESTIVE500 is valid only for Function Hall bookings.");
+                return (false, code, 0, "FESTIVE500 is valid only for Banquet Hall bookings.");
             if (baseAmount <= 10000m)
-                return (false, code, 0, "FESTIVE500 requires a Function Hall booking above ₹10,000.");
-            return (true, code, 500m, "FESTIVE500 applied! Flat ₹500 off your Function Hall booking.");
+                return (false, code, 0, "FESTIVE500 requires a Banquet Hall booking above ₹10,000.");
+            return (true, code, 500m, "FESTIVE500 applied! Flat ₹500 off your Banquet Hall booking.");
         }
         if (code == "CORP15")
         {

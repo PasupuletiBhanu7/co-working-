@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { bookingService } from '../../services/bookingService';
+import { getSpaceCategoryLabel } from '../../utils/constants';
 
 export default function PropertyStaffView({ propertyId }) {
   const [bookings, setBookings] = useState([]);
@@ -54,7 +55,7 @@ export default function PropertyStaffView({ propertyId }) {
                 <div>
                   <strong>{b.customerName || 'Guest'}</strong> · {b.spaceName}
                   <div style={{ fontSize: '0.84rem', color: '#64748b' }}>
-                    {b.startDate} ({b.timeSlot}) · {b.category}
+                    {b.startDate} ({b.timeSlot}) · {getSpaceCategoryLabel(b.category)}
                     {b.organizationOrEventName ? ` · ${b.organizationOrEventName}` : ''}
                   </div>
                   <div style={{ fontSize: '0.8rem', color: '#475569', marginTop: '0.15rem' }}>

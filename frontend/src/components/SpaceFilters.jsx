@@ -12,7 +12,7 @@ export default function SpaceFilters({ filters, onChange, onReset, theme, spaces
     filters.category === SPACE_CATEGORIES.COWORKING
       ? COWORKING_SUBTYPES
       : filters.category === SPACE_CATEGORIES.FUNCTION_HALL
-      ? FUNCTION_HALL_SUBTYPES
+      ? FUNCTION_HALL_SUBTYPES.filter((subType) => ['Wedding Hall', 'Reception Hall', 'Birthday/Party Venue'].includes(subType))
       : [...COWORKING_SUBTYPES, ...FUNCTION_HALL_SUBTYPES];
 
   const toggleFacility = (facility) => {
@@ -99,7 +99,7 @@ export default function SpaceFilters({ filters, onChange, onReset, theme, spaces
           >
             <option value="">All Categories</option>
             <option value={SPACE_CATEGORIES.COWORKING}>Co-Working</option>
-            <option value={SPACE_CATEGORIES.FUNCTION_HALL}>Function Hall</option>
+            <option value={SPACE_CATEGORIES.FUNCTION_HALL}>Banquet Hall</option>
           </select>
         </div>
 
@@ -115,7 +115,7 @@ export default function SpaceFilters({ filters, onChange, onReset, theme, spaces
             <option value="">All Types</option>
             {subTypeOptions.map((st) => (
               <option key={st} value={st}>
-                {st}
+              {st === 'Reception Hall' ? 'Banquet Hall' : st}
               </option>
             ))}
           </select>

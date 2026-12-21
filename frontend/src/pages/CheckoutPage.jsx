@@ -5,6 +5,8 @@ import { paymentService } from '../services/paymentService';
 import { spaceService } from '../services/spaceService';
 import { getThemeForCategory } from '../utils/theme';
 import { PROMO_COUPONS, evaluatePromoCoupon } from '../utils/promoCoupons';
+import { formatCurrency } from '../utils/currency';
+import { getSpaceCategoryLabel } from '../utils/constants';
 
 const PAYMENT_METHODS = ['UPI', 'Card', 'Net Banking', 'Bank Transfer / Advance'];
 
@@ -96,10 +98,10 @@ export default function CheckoutPage() {
       if (booking.status === 'Awaiting payment') {
         const updated = await bookingService.updateBookingStatus(booking.id, 'Confirmed');
         setBooking(updated);
-        setNotification(`Payment of ₹${advanceDue.toLocaleString()} succeeded! Booking ${booking.id} is now Confirmed.`);
+        setNotification(`Payment of ${formatCurrency(advanceDue)} succeeded! Booking ${booking.id} is now Confirmed.`);
       } else {
         setNotification(
-          `Payment of ₹${advanceDue.toLocaleString()} succeeded! Booking ${booking.id} remains "${booking.status}" pending property approval.`
+          `Payment of ${formatCurrency(advanceDue)} succeeded! Booking ${booking.id} remains "${booking.status}" pending property approval.`
         );
       }
     } catch (err) {
@@ -248,7 +250,7 @@ export default function CheckoutPage() {
                       cursor: 'pointer',
                     }}
                   >
-                    {processing ? 'Processing...' : `Simulate Payment Success (₹${advanceDue.toLocaleString()})`}
+                    {processing ? 'Processing...' : `Simulate Payment Success (${formatCurrency(advanceDue)})`}
                   </button>
 
                   <button
@@ -278,7 +280,7 @@ export default function CheckoutPage() {
                   <div><strong>Receipt ID:</strong> {payment.id}</div>
                   <div><strong>Booking Ref:</strong> {booking.id}</div>
                   <div><strong>Method:</strong> {payment.method}</div>
-                  <div><strong>Amount Paid:</strong> ₹{payment.amount?.toLocaleString()}</div>
+                  <div><strong>Amount Paid:</strong> {formatCurrency(payment.amount)}</div>
                   <div><strong>Paid At:</strong> {new Date(payment.paidAt).toLocaleString()}</div>
                 </div>
                 <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', marginTop: '0.85rem' }}>
@@ -299,7 +301,7 @@ export default function CheckoutPage() {
                   </button>
                   <a
                     href={`https://wa.me/?text=${encodeURIComponent(
-                      `SpaceFlow Booking Confirmed! Ref: ${booking.id} | ${booking.spaceName} | ${booking.startDate} (${booking.timeSlot}) | Paid: ₹${(payment.amount || advanceDue).toLocaleString()}`
+                      `SpaceFlow Booking Confirmed! Ref: ${booking.id} | ${booking.spaceName} | ${booking.startDate} (${booking.timeSlot}) | Paid: ${formatCurrency(payment.amount || advanceDue)}`
                     )}`}
                     target="_blank"
                     rel="noreferrer"
@@ -370,16 +372,16 @@ export default function CheckoutPage() {
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span>Total Booking Amount (incl. GST)</span>
-                <strong>₹{totalAmount.toLocaleString()}</strong>
+                <strong>{formatCurrency(totalAmount)}</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', color: theme.accentText, fontWeight: 700 }}>
                 <span>Advance Due Now ({advancePercent}%)</span>
-                <span>₹{advanceDue.toLocaleString()}</span>
+                <span>{formatCurrency(advanceDue)}</span>
               </div>
               {remainingDue > 0 && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', color: theme.mutedColor }}>
                   <span>Remaining Balance (Due at Venue)</span>
-                  <span>₹{remainingDue.toLocaleString()}</span>
+                  <span>{formatCurrency(remainingDue)}</span>
                 </div>
               )}
             </div>
@@ -494,7 +496,7 @@ export default function CheckoutPage() {
         )}
         {appliedPromo && (
           <div style={{ marginTop: '0.5rem', color: '#15803D', fontSize: '0.82rem', fontWeight: 600 }}>
-            {appliedPromo.message} (Discount: -₹{appliedPromo.discount.toLocaleString('en-IN')})
+            {appliedPromo.message} (Discount: -{formatCurrency(appliedPromo.discount)})
           </div>
         )}
       </div>
@@ -546,7 +548,7 @@ export default function CheckoutPage() {
               </div>
               <div>
                 <div style={{ fontWeight: 700, color: '#475569', marginBottom: '0.2rem' }}>VENUE &amp; SCHEDULE</div>
-                <div><strong>{booking.spaceName}</strong> ({booking.category})</div>
+                <div><strong>{booking.spaceName}</strong> ({getSpaceCategoryLabel(booking.category)})</div>
                 <div>{booking.startDate} · {booking.timeSlot}</div>
               </div>
             </div>
@@ -567,40 +569,40 @@ export default function CheckoutPage() {
                       <div style={{ fontSize: '0.76rem', color: '#475569', marginTop: '0.2rem' }}>
                         Includes Custom Catering ({booking.functionHallFields.cateringDetails.menuType}):{' '}
                         {booking.functionHallFields.cateringDetails.vegPlates > 0 &&
-                          `${booking.functionHallFields.cateringDetails.vegPlates} Veg @ ₹${booking.functionHallFields.cateringDetails.vegPerPlateCost} `}
+                          `${booking.functionHallFields.cateringDetails.vegPlates} Veg @ ${formatCurrency(booking.functionHallFields.cateringDetails.vegPerPlateCost)} `}
                         {booking.functionHallFields.cateringDetails.nonVegPlates > 0 &&
-                          `${booking.functionHallFields.cateringDetails.nonVegPlates} Non-Veg @ ₹${booking.functionHallFields.cateringDetails.nonVegPerPlateCost}`}
+                          `${booking.functionHallFields.cateringDetails.nonVegPlates} Non-Veg @ ${formatCurrency(booking.functionHallFields.cateringDetails.nonVegPerPlateCost)}`}
                       </div>
                     )}
                   </td>
-                  <td style={{ textAlign: 'right', padding: '0.55rem' }}>₹{taxableValue.toLocaleString()}</td>
+                  <td style={{ textAlign: 'right', padding: '0.55rem' }}>{formatCurrency(taxableValue)}</td>
                 </tr>
                 <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
                   <td style={{ padding: '0.55rem' }}>CGST (9%)</td>
-                  <td style={{ textAlign: 'right', padding: '0.55rem' }}>₹{cgst.toLocaleString()}</td>
+                  <td style={{ textAlign: 'right', padding: '0.55rem' }}>{formatCurrency(cgst)}</td>
                 </tr>
                 <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
                   <td style={{ padding: '0.55rem' }}>SGST (9%)</td>
-                  <td style={{ textAlign: 'right', padding: '0.55rem' }}>₹{sgst.toLocaleString()}</td>
+                  <td style={{ textAlign: 'right', padding: '0.55rem' }}>{formatCurrency(sgst)}</td>
                 </tr>
                 <tr style={{ fontWeight: 700, backgroundColor: '#f8fafc' }}>
                   <td style={{ padding: '0.6rem' }}>Total Invoice Amount</td>
-                  <td style={{ textAlign: 'right', padding: '0.6rem' }}>₹{totalAmount.toLocaleString()}</td>
+                  <td style={{ textAlign: 'right', padding: '0.6rem' }}>{formatCurrency(totalAmount)}</td>
                 </tr>
                 <tr>
                   <td style={{ padding: '0.5rem', color: '#166534', fontWeight: 700 }}>Advance Paid Now ({payment?.method || method})</td>
-                  <td style={{ textAlign: 'right', padding: '0.5rem', color: '#166534', fontWeight: 700 }}>₹{(payment?.amount || advanceDue).toLocaleString()}</td>
+                  <td style={{ textAlign: 'right', padding: '0.5rem', color: '#166534', fontWeight: 700 }}>{formatCurrency(payment?.amount || advanceDue)}</td>
                 </tr>
                 {remainingDue > 0 && (
                   <tr>
                     <td style={{ padding: '0.5rem', color: '#475569' }}>Balance Due at Venue</td>
-                    <td style={{ textAlign: 'right', padding: '0.5rem', color: '#475569' }}>₹{remainingDue.toLocaleString()}</td>
+                    <td style={{ textAlign: 'right', padding: '0.5rem', color: '#475569' }}>{formatCurrency(remainingDue)}</td>
                   </tr>
                 )}
                 {booking.securityDeposit > 0 && (
                   <tr>
                     <td style={{ padding: '0.5rem', color: '#b45309' }}>Refundable Security Deposit ({booking.depositStatus || 'Held'})</td>
-                    <td style={{ textAlign: 'right', padding: '0.5rem', color: '#b45309' }}>₹{booking.securityDeposit.toLocaleString()}</td>
+                    <td style={{ textAlign: 'right', padding: '0.5rem', color: '#b45309' }}>{formatCurrency(booking.securityDeposit)}</td>
                   </tr>
                 )}
               </tbody>

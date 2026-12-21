@@ -4,6 +4,7 @@ import { bookingService } from '../../services/bookingService';
 import { authService } from '../../services/authService';
 import { partnerService } from '../../services/partnerService';
 import SupportInbox from './SupportInbox';
+import { formatCurrency } from '../../utils/currency';
 
 export default function PlatformAdminView() {
   const [stats, setStats] = useState(null);
@@ -43,7 +44,7 @@ export default function PlatformAdminView() {
             <div style={{ fontSize: '0.8rem', color: '#64748b' }}>Total Spaces &amp; Halls</div>
             <strong style={{ fontSize: '1.5rem' }}>{stats.totalSpaces}</strong>
             <div style={{ fontSize: '0.78rem', color: '#475569' }}>
-              {stats.coworkingSpaces} Co-Working · {stats.functionHalls} Function Halls
+              {stats.coworkingSpaces} Co-Working · {stats.functionHalls} Banquet Halls
               {/* Partner Venue Approvals */}
       <section style={{ backgroundColor: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '1.15rem' }}>
         <h3 style={{ marginTop: 0, fontSize: '1.05rem' }}>
@@ -97,7 +98,7 @@ export default function PlatformAdminView() {
                   <div>
                     <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
                     <div style={{ fontSize: '0.82rem', color: '#475569' }}>
-                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · {formatCurrency(app.base_price)}/{app.pricing_unit}
                     </div>
                   </div>
                 </div>
@@ -195,7 +196,7 @@ export default function PlatformAdminView() {
                   <div>
                     <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
                     <div style={{ fontSize: '0.82rem', color: '#475569' }}>
-                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · {formatCurrency(app.base_price)}/{app.pricing_unit}
                     </div>
                   </div>
                 </div>
@@ -297,7 +298,7 @@ export default function PlatformAdminView() {
                   <div>
                     <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
                     <div style={{ fontSize: '0.82rem', color: '#475569' }}>
-                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · {formatCurrency(app.base_price)}/{app.pricing_unit}
                     </div>
                   </div>
                 </div>
@@ -344,7 +345,7 @@ export default function PlatformAdminView() {
     </div>
           <div style={{ backgroundColor: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '1rem' }}>
             <div style={{ fontSize: '0.8rem', color: '#64748b' }}>Co-Working Revenue</div>
-            <strong style={{ fontSize: '1.5rem', color: '#2563eb' }}>₹{cwRevenue.toLocaleString()}</strong>
+            <strong style={{ fontSize: '1.5rem', color: '#2563eb' }}>{formatCurrency(cwRevenue)}</strong>
             {/* Partner Venue Approvals */}
       <section style={{ backgroundColor: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '1.15rem' }}>
         <h3 style={{ marginTop: 0, fontSize: '1.05rem' }}>
@@ -398,7 +399,7 @@ export default function PlatformAdminView() {
                   <div>
                     <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
                     <div style={{ fontSize: '0.82rem', color: '#475569' }}>
-                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · {formatCurrency(app.base_price)}/{app.pricing_unit}
                     </div>
                   </div>
                 </div>
@@ -444,8 +445,8 @@ export default function PlatformAdminView() {
       </section>
     </div>
           <div style={{ backgroundColor: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '1rem' }}>
-            <div style={{ fontSize: '0.8rem', color: '#64748b' }}>Function Hall Revenue</div>
-            <strong style={{ fontSize: '1.5rem', color: '#db2777' }}>₹{fhRevenue.toLocaleString()}</strong>
+            <div style={{ fontSize: '0.8rem', color: '#64748b' }}>Banquet Hall Revenue</div>
+            <strong style={{ fontSize: '1.5rem', color: '#db2777' }}>{formatCurrency(fhRevenue)}</strong>
             {/* Partner Venue Approvals */}
       <section style={{ backgroundColor: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '1.15rem' }}>
         <h3 style={{ marginTop: 0, fontSize: '1.05rem' }}>
@@ -499,7 +500,7 @@ export default function PlatformAdminView() {
                   <div>
                     <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
                     <div style={{ fontSize: '0.82rem', color: '#475569' }}>
-                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · {formatCurrency(app.base_price)}/{app.pricing_unit}
                     </div>
                   </div>
                 </div>
@@ -597,7 +598,7 @@ export default function PlatformAdminView() {
                   <div>
                     <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
                     <div style={{ fontSize: '0.82rem', color: '#475569' }}>
-                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · {formatCurrency(app.base_price)}/{app.pricing_unit}
                     </div>
                   </div>
                 </div>
@@ -655,7 +656,7 @@ export default function PlatformAdminView() {
             style={{ padding: '0.45rem 0.75rem', borderRadius: '6px', border: '1px solid #cbd5e1' }}
           >
             <option value="instant">Instant Confirmation (Co-Working)</option>
-            <option value="manual">Manual Property Approval (Function Halls)</option>
+            <option value="manual">Manual Property Approval (Banquet Halls)</option>
           </select>
           {/* Partner Venue Approvals */}
       <section style={{ backgroundColor: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '1.15rem' }}>
@@ -710,7 +711,7 @@ export default function PlatformAdminView() {
                   <div>
                     <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
                     <div style={{ fontSize: '0.82rem', color: '#475569' }}>
-                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · {formatCurrency(app.base_price)}/{app.pricing_unit}
                     </div>
                   </div>
                 </div>
@@ -830,7 +831,7 @@ export default function PlatformAdminView() {
                   <div>
                     <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
                     <div style={{ fontSize: '0.82rem', color: '#475569' }}>
-                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · {formatCurrency(app.base_price)}/{app.pricing_unit}
                     </div>
                   </div>
                 </div>
@@ -929,7 +930,7 @@ export default function PlatformAdminView() {
                   <div>
                     <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
                     <div style={{ fontSize: '0.82rem', color: '#475569' }}>
-                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · {formatCurrency(app.base_price)}/{app.pricing_unit}
                     </div>
                   </div>
                 </div>
@@ -1028,7 +1029,7 @@ export default function PlatformAdminView() {
                   <div>
                     <strong>{app.space_title}</strong> ({app.space_category} · {app.city})
                     <div style={{ fontSize: '0.82rem', color: '#475569' }}>
-                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · ₹{app.base_price?.toLocaleString()}/{app.pricing_unit}
+                      {app.business_name} · Owner: {app.owner_name} ({app.owner_phone}) · {formatCurrency(app.base_price)}/{app.pricing_unit}
                     </div>
                   </div>
                 </div>

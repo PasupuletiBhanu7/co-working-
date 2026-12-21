@@ -1,3 +1,5 @@
+import { formatCurrency } from '../../../utils/currency';
+
 export default function PropertyOverviewTab({ spaces, bookings, payments, siteVisits, onSelectTab }) {
   const totalRevenue = payments
     .filter((p) => p.status === 'Paid' || p.status === 'Settled')
@@ -14,7 +16,7 @@ export default function PropertyOverviewTab({ spaces, bookings, payments, siteVi
   const kpis = [
     { label: 'Active Spaces', value: activeSpaces, sub: `${spaces.length} total listed`, color: '#2563EB', tab: 'spaces' },
     { label: 'Confirmed Bookings', value: confirmedBookings, sub: `${pendingApprovals} pending`, color: '#10B981', tab: 'bookings' },
-    { label: 'Collected Revenue', value: `₹${totalRevenue.toLocaleString('en-IN')}`, sub: `${payments.length} transactions`, color: '#D97706', tab: 'finance' },
+    { label: 'Collected Revenue', value: formatCurrency(totalRevenue), sub: `${payments.length} transactions`, color: '#D97706', tab: 'finance' },
     { label: 'Est. Occupancy', value: `${occupancyRate}%`, sub: `${siteVisits.length} site visits`, color: '#7C3AED', tab: 'bookings' },
   ];
 

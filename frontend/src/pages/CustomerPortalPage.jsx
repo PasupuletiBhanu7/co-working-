@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { bookingService } from '../services/bookingService';
 import { paymentService } from '../services/paymentService';
+import { formatCurrency } from '../utils/currency';
+import { getSpaceCategoryLabel } from '../utils/constants';
 
 const TABS = ['All', 'Upcoming', 'Pending', 'Completed', 'Cancelled'];
 
@@ -219,11 +221,11 @@ export default function CustomerPortalPage() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
                   <div>
                     <div style={{ fontSize: '0.78rem', color: '#64748b', fontWeight: 600 }}>
-                      Ref: {b.id} · {b.category} ({b.subType})
+                      Ref: {b.id} · {getSpaceCategoryLabel(b.category)} ({b.subType})
                     </div>
                     <h3 style={{ margin: '0.2rem 0', fontSize: '1.1rem', color: '#0f172a' }}>{b.spaceName}</h3>
                     <div style={{ fontSize: '0.88rem', color: '#475569' }}>
-                      {b.startDate} ({b.timeSlot}) · Total: <strong>₹{b.totalAmount?.toLocaleString()}</strong>
+                      {b.startDate} ({b.timeSlot}) · Total: <strong>{formatCurrency(b.totalAmount)}</strong>
                     </div>
                   </div>
 

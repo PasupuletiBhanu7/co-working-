@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { supportService } from '../services/supportService';
+import { formatCurrency } from '../utils/currency';
 
 const QUICK_FAQS = [
   {
@@ -9,15 +10,15 @@ const QUICK_FAQS = [
   },
   {
     q: 'Veg & Non-Veg catering per-plate pricing?',
-    a: 'Pure Veg menus start at ₹350/plate + selected dishes, and Non-Veg feasts start at ₹500/plate. You can also split Veg & Non-Veg plate counts separately in our Catering Menu Builder!',
+    a: `Pure Veg menus start at ${formatCurrency(350)}/plate + selected dishes, and Non-Veg feasts start at ${formatCurrency(500)}/plate. You can also split Veg & Non-Veg plate counts separately in our Catering Menu Builder!`,
   },
   {
     q: 'Advance payment & GST invoice details?',
-    a: 'Co-Working bookings require 100% payment upfront, while Function Halls require a 50% advance to lock the date (50% due at venue). A 1-page formal GST Tax Invoice (18% GST) is generated immediately after payment.',
+    a: 'Co-Working bookings require 100% payment upfront, while Banquet Halls require a 50% advance to lock the date (50% due at venue). A 1-page formal GST Tax Invoice (18% GST) is generated immediately after payment.',
   },
   {
     q: 'How to schedule a Free Site Visit?',
-    a: 'Open any Function Hall detail page and click "Schedule Free Site Visit / Food Tasting" to pick a date, time slot, and family guest count (1–6).',
+    a: 'Open any Banquet Hall detail page and click "Schedule Free Site Visit / Food Tasting" to pick a date, time slot, and family guest count (1–6).',
   },
 ];
 

@@ -21,6 +21,13 @@ export const SPACE_CATEGORIES = {
   FUNCTION_HALL: 'Function Hall',
 };
 
+// Keep the stored/API category value stable while showing the updated venue name.
+export function getSpaceCategoryLabel(category, plural = false) {
+  if (category === SPACE_CATEGORIES.FUNCTION_HALL) return plural ? 'Banquet Halls' : 'Banquet Hall';
+  if (category === SPACE_CATEGORIES.COWORKING && plural) return 'Co-Working Spaces';
+  return category || '';
+}
+
 export const COWORKING_SUBTYPES = [
   'Hot Desk',
   'Dedicated Desk',

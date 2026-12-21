@@ -4,6 +4,9 @@ import { spaceService } from '../services/spaceService';
 import { getThemeForCategory } from '../utils/theme';
 import SpaceFilters from '../components/SpaceFilters';
 import SpaceCard from '../components/SpaceCard';
+import SpacesMap from '../components/SpacesMap';
+import { formatCurrency } from '../utils/currency';
+import { getSpaceCategoryLabel } from '../utils/constants';
 
 export default function SpacesPage() {
   const [searchParams] = useSearchParams();
@@ -11,6 +14,7 @@ export default function SpacesPage() {
   const [loading, setLoading] = useState(true);
   const [compareList, setCompareList] = useState([]);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [viewMode, setViewMode] = useState('list');
 
   const [filters, setFilters] = useState({
     city: searchParams.get('city') || '',
@@ -130,27 +134,31 @@ export default function SpacesPage() {
               : 'Discover Inspiring Workspaces & Grand Celebration Venues'}
           </h1>
           <p style={{ margin: '0 0 1rem', color: 'rgba(255, 255, 255, 0.88)', fontSize: '0.95rem', maxWidth: '680px' }}>
-            Showing {filteredSpaces.length} verified {filters.category ? `${filters.category.toLowerCase()}s` : 'spaces & venues'} with transparent pricing.
+            Showing {filteredSpaces.length} verified {filters.category ? getSpaceCategoryLabel(filters.category, true) : 'spaces & venues'} with transparent pricing.
           </p>
           {filters.category === 'Function Hall' && (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
-              {['Wedding Hall', 'Reception Hall', 'Birthday/Party Venue', 'Corporate Event/Conference Hall'].map((st) => (
+              {[
+                { label: 'Wedding Hall', value: 'Wedding Hall' },
+                { label: 'Banquet Hall', value: 'Reception Hall' },
+                { label: 'Birthday/Party Venue', value: 'Birthday/Party Venue' },
+              ].map(({ label, value }) => (
                 <button
-                  key={st}
+                  key={value}
                   type="button"
-                  onClick={() => setFilters({ ...filters, subType: st })}
+                  onClick={() => setFilters({ ...filters, subType: value })}
                   style={{
                     padding: '0.35rem 0.8rem',
                     borderRadius: '999px',
                     border: '1px solid rgba(255,255,255,0.35)',
-                    backgroundColor: filters.subType === st ? '#ffffff' : 'rgba(255,255,255,0.12)',
-                    color: filters.subType === st ? '#831843' : '#ffffff',
+                    backgroundColor: filters.subType === value ? '#ffffff' : 'rgba(255,255,255,0.12)',
+                    color: filters.subType === value ? '#831843' : '#ffffff',
                     fontSize: '0.78rem',
                     fontWeight: 600,
                     cursor: 'pointer',
                   }}
                 >
-                  {st}
+                  {label}
                 </button>
               ))}
             </div>
@@ -177,7 +185,7 @@ export default function SpacesPage() {
                 onClick={() => setFilters({ ...filters, category: '', subType: '' })}
                 style={{ padding: '0.3rem 0.7rem', borderRadius: '999px', border: `1px solid ${theme.cardBorder}`, backgroundColor: '#fff', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer' }}
               >
-                Category: {filters.category} ×
+                Category: {getSpaceCategoryLabel(filters.category)} ×
               </button>
             )}
             {filters.subType && (
@@ -207,6 +215,17 @@ export default function SpacesPage() {
             </button>
           </div>
         )}
+
+        <div className="spaces-view-toolbar" style={{ borderColor: theme.cardBorder, backgroundColor: theme.cardBg }}>
+          <div className="spaces-view-copy" style={{ color: theme.headingColor }}>
+            <strong>Explore spaces</strong>
+            <span>{viewMode === 'list' ? 'Browse verified spaces and venues' : 'Explore available locations on the map'}</span>
+          </div>
+          <div className="spaces-view-toggle" role="group" aria-label="Space results view">
+            <button type="button" aria-pressed={viewMode === 'list'} onClick={() => setViewMode('list')} className={viewMode === 'list' ? 'is-active' : ''}>☷ <span>List View</span></button>
+            <button type="button" aria-pressed={viewMode === 'map'} onClick={() => setViewMode('map')} className={viewMode === 'map' ? 'is-active' : ''}>⌖ <span>Map View</span></button>
+          </div>
+        </div>
 
         {loading ? (
           <div
@@ -266,6 +285,8 @@ export default function SpacesPage() {
               Clear Filters
             </button>
           </div>
+        ) : viewMode === 'map' ? (
+          <SpacesMap spaces={filteredSpaces} theme={theme} />
         ) : (
           <div
             style={{
@@ -388,10 +409,10 @@ export default function SpacesPage() {
                     style={{ width: '100%', height: '120px', objectFit: 'cover', borderRadius: '8px', marginBottom: '0.6rem' }}
                   />
                   <h4 style={{ margin: '0 0 0.25rem' }}>{s.name}</h4>
-                  <div style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: '0.5rem' }}>{s.category} · {s.city}</div>
+                  <div style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: '0.5rem' }}>{getSpaceCategoryLabel(s.category)} · {s.city}</div>
                   <div style={{ fontSize: '0.84rem', lineHeight: 1.6 }}>
                     <div><strong>Capacity:</strong> {s.capacity}</div>
-                    <div><strong>Daily Rate:</strong> ₹{(s.pricing?.daily || s.pricing?.monthly || 0).toLocaleString()}</div>
+                    <div><strong>Daily Rate:</strong> {formatCurrency(s.pricing?.daily || s.pricing?.monthly || 0)}</div>
                     <div><strong>Facilities:</strong> {(s.amenities || []).slice(0, 4).join(', ')}</div>
                     <div><strong>Add-ons:</strong> {s.optionalAddOns?.length || 0} available</div>
                   </div>

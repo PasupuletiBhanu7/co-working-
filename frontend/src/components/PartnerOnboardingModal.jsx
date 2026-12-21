@@ -93,7 +93,7 @@ export default function PartnerOnboardingModal({ open, onClose }) {
           <input placeholder="GSTIN (Optional)" value={form.gstin} onChange={(e) => setForm({ ...form, gstin: e.target.value })} style={{ padding: '0.5rem' }} />
           <input required placeholder="City" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} style={{ padding: '0.5rem' }} />
           <select value={form.spaceCategory} onChange={(e) => setForm({ ...form, spaceCategory: e.target.value })} style={{ padding: '0.5rem' }}>
-            <option value={SPACE_CATEGORIES.FUNCTION_HALL}>Function Hall</option>
+            <option value={SPACE_CATEGORIES.FUNCTION_HALL}>Banquet Hall</option>
             <option value={SPACE_CATEGORIES.COWORKING}>Co-Working</option>
           </select>
           <input required placeholder="Space / Hall Title" value={form.spaceTitle} onChange={(e) => setForm({ ...form, spaceTitle: e.target.value })} style={{ padding: '0.5rem' }} />

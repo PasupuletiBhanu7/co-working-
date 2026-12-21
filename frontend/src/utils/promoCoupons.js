@@ -1,13 +1,15 @@
+import { formatCurrency } from './currency';
+
 export const PROMO_COUPONS = [
   {
     code: 'WELCOME10',
-    label: 'WELCOME10 · 10% off (up to ₹2,000)',
-    description: '10% off base space rental, up to ₹2,000',
+    label: `WELCOME10 · 10% off (up to ${formatCurrency(2000)})`,
+    description: `10% off base space rental, up to ${formatCurrency(2000)}`,
   },
   {
     code: 'FESTIVE500',
-    label: 'FESTIVE500 · Flat ₹500 off',
-    description: 'Flat ₹500 off Function Hall bookings above ₹10,000',
+    label: `FESTIVE500 · Flat ${formatCurrency(500)} off`,
+    description: `Flat ${formatCurrency(500)} off Banquet Hall bookings above ${formatCurrency(10000)}`,
   },
   {
     code: 'CORP15',
@@ -28,7 +30,7 @@ export function evaluatePromoCoupon(rawCode, { baseAmount = 0, category = '', se
       valid: true,
       code,
       discount,
-      message: `WELCOME10 applied! You saved ₹${discount.toLocaleString('en-IN')}.`,
+      message: `WELCOME10 applied! You saved ${formatCurrency(discount)}.`,
     };
   }
 
@@ -37,21 +39,21 @@ export function evaluatePromoCoupon(rawCode, { baseAmount = 0, category = '', se
       return {
         valid: false,
         discount: 0,
-        error: 'FESTIVE500 is valid only for Function Hall bookings.',
+        error: 'FESTIVE500 is valid only for Banquet Hall bookings.',
       };
     }
     if (baseAmount <= 10000) {
       return {
         valid: false,
         discount: 0,
-        error: 'FESTIVE500 requires a Function Hall booking above ₹10,000.',
+        error: `FESTIVE500 requires a Banquet Hall booking above ${formatCurrency(10000)}.`,
       };
     }
     return {
       valid: true,
       code,
       discount: 500,
-      message: 'FESTIVE500 applied! Flat ₹500 off your Function Hall booking.',
+      message: `FESTIVE500 applied! Flat ${formatCurrency(500)} off your Banquet Hall booking.`,
     };
   }
 
@@ -75,7 +77,7 @@ export function evaluatePromoCoupon(rawCode, { baseAmount = 0, category = '', se
       valid: true,
       code,
       discount,
-      message: `CORP15 applied! 15% team discount (₹${discount.toLocaleString('en-IN')}) applied.`,
+      message: `CORP15 applied! 15% team discount (${formatCurrency(discount)}) applied.`,
     };
   }
 

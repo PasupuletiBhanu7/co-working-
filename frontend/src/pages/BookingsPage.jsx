@@ -4,11 +4,12 @@ import { bookingService } from '../services/bookingService';
 import { spaceService } from '../services/spaceService';
 import { useAuth } from '../context/AuthContext';
 import { getThemeForCategory } from '../utils/theme';
-import { SPACE_CATEGORIES } from '../utils/constants';
+import { SPACE_CATEGORIES, getSpaceCategoryLabel } from '../utils/constants';
 import CoworkingBookingForm from '../components/CoworkingBookingForm';
 import FunctionHallBookingForm from '../components/FunctionHallBookingForm';
 import PriceBreakdown from '../components/PriceBreakdown';
 import { saveVerifiedReview } from '../utils/reviewsStorage';
+import { formatCurrency } from '../utils/currency';
 
 export default function BookingsPage() {
   const [searchParams] = useSearchParams();
@@ -285,7 +286,7 @@ export default function BookingsPage() {
             >
               {spaces.map((s) => (
                 <option key={s.id} value={s.id}>
-                  [{s.category}] {s.name} — {s.city}
+                  [{getSpaceCategoryLabel(s.category)}] {s.name} — {s.city}
                 </option>
               ))}
             </select>
@@ -428,7 +429,7 @@ export default function BookingsPage() {
                 <div>
                   <strong style={{ color: theme.headingColor }}>{b.spaceName}</strong>
                   <div style={{ fontSize: '0.84rem', color: theme.mutedColor }}>
-                    {b.category} ({b.subType}) · {b.startDate} ({b.timeSlot}) · ₹{b.totalAmount?.toLocaleString()}
+                    {getSpaceCategoryLabel(b.category)} ({b.subType}) · {b.startDate} ({b.timeSlot}) · {formatCurrency(b.totalAmount)}
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>

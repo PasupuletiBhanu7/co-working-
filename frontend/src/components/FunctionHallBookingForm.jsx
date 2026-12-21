@@ -1,4 +1,5 @@
 import CateringMenuBuilder from './CateringMenuBuilder';
+import { formatCurrency } from '../utils/currency';
 
 const EVENT_TYPES = ['Wedding', 'Reception', 'Birthday', 'Party', 'Conference', 'Corporate'];
 const LAYOUT_OPTIONS = ['Theater Seating', 'Banquet Round Tables', 'Floating Cocktail', 'Classroom / Workshop'];
@@ -40,7 +41,7 @@ export default function FunctionHallBookingForm({ form, onChange, space, theme }
       }}
     >
       <h3 style={{ marginTop: 0, color: theme.headingColor, fontSize: '1.1rem' }}>
-        Function Hall &amp; Event Details
+        Banquet Hall &amp; Event Details
       </h3>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.85rem' }}>
@@ -162,7 +163,7 @@ export default function FunctionHallBookingForm({ form, onChange, space, theme }
                     cursor: 'pointer',
                   }}
                 >
-                  {pkg.name} (₹{pkg.price.toLocaleString()})
+                  {pkg.name} ({formatCurrency(pkg.price)})
                 </button>
               );
             })}
@@ -193,7 +194,7 @@ export default function FunctionHallBookingForm({ form, onChange, space, theme }
                   }}
                 >
                   {active ? '✓ ' : '+ '}
-                  {addon.name} (₹{addon.price.toLocaleString()})
+                  {addon.name} ({formatCurrency(addon.price)})
                 </button>
               );
             })}

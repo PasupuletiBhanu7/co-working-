@@ -8,6 +8,7 @@ import CateringMenuBuilder from '../components/CateringMenuBuilder';
 import AvailabilityCalendar from '../components/AvailabilityCalendar';
 import FloorLayoutPicker from '../components/FloorLayoutPicker';
 import { getStoredReviews } from '../utils/reviewsStorage';
+import { formatCurrency } from '../utils/currency';
 
 export default function SpaceDetailPage() {
   const { id } = useParams();
@@ -32,6 +33,8 @@ export default function SpaceDetailPage() {
   const [selectedZone, setSelectedZone] = useState('Window Hot Desks');
   const [selectedDate, setSelectedDate] = useState('2026-12-20');
   const [selectedDateInfo, setSelectedDateInfo] = useState(null);
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const [isFloorLayoutOpen, setIsFloorLayoutOpen] = useState(false);
   const [selectedHallZones, setSelectedHallZones] = useState([
     'Main Mandapam / Stage',
     'VIP Front Seating',
@@ -128,6 +131,8 @@ export default function SpaceDetailPage() {
   }
 
   const theme = getThemeForCategory(space.category);
+  const displayCategory = space.category === 'Function Hall' ? 'Banquet Hall' : space.category;
+  const displayType = space.subType === 'Reception Hall' ? 'Banquet Hall' : space.subType;
   const primaryCover = space.image_url || space.imageUrl;
   const rawImages = Array.isArray(space.images) ? space.images : [];
   const images = primaryCover && !rawImages.includes(primaryCover)
@@ -141,7 +146,7 @@ export default function SpaceDetailPage() {
           to={`/spaces?category=${encodeURIComponent(space.category)}`}
           style={{ color: theme.accentText, textDecoration: 'none', fontWeight: 600, fontSize: '0.9rem' }}
         >
-          ← Back to {space.category}s
+          Back to {displayCategory === 'Banquet Hall' ? 'Banquet Halls' : `${displayCategory}s`}
         </Link>
 
         {/* Header */}
@@ -158,7 +163,7 @@ export default function SpaceDetailPage() {
               marginBottom: '0.5rem',
             }}
           >
-            {space.category} · {space.subType}
+            {space.category === 'Function Hall' ? displayType : `${space.category} - ${displayType}`}
           </span>
           <h1 style={{ margin: '0 0 0.35rem', color: theme.headingColor, fontSize: '1.85rem' }}>
             {space.name}
@@ -409,7 +414,7 @@ export default function SpaceDetailPage() {
                 padding: '1.25rem',
               }}
             >
-              <h2 style={{ marginTop: 0, fontSize: '1.15rem', color: theme.headingColor }}>About this {space.category}</h2>
+              <h2 style={{ marginTop: 0, fontSize: '1.15rem', color: theme.headingColor }}>About this {displayCategory}</h2>
               <p style={{ color: theme.mutedColor, lineHeight: 1.6 }}>{space.description}</p>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', fontSize: '0.9rem' }}>
                 <div>
@@ -1254,7 +1259,7 @@ export default function SpaceDetailPage() {
               {space.pricing?.hourly && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.95rem' }}>
                   <span>Hourly Rate</span>
-                  <strong>₹{space.pricing.hourly.toLocaleString()}</strong>
+                  <strong>{formatCurrency(space.pricing.hourly)}</strong>
                   {/* Site Visit & Food Tasting Modal */}
       {visitModalOpen && (
         <div
@@ -1302,7 +1307,7 @@ export default function SpaceDetailPage() {
               {space.pricing?.daily && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.95rem' }}>
                   <span>Daily Rate</span>
-                  <strong>₹{space.pricing.daily.toLocaleString()}</strong>
+                  <strong>{formatCurrency(space.pricing.daily)}</strong>
                   {/* Site Visit & Food Tasting Modal */}
       {visitModalOpen && (
         <div
@@ -1350,7 +1355,7 @@ export default function SpaceDetailPage() {
               {space.pricing?.weekly && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.95rem' }}>
                   <span>Weekly Plan</span>
-                  <strong>₹{space.pricing.weekly.toLocaleString()}</strong>
+                  <strong>{formatCurrency(space.pricing.weekly)}</strong>
                   {/* Site Visit & Food Tasting Modal */}
       {visitModalOpen && (
         <div
@@ -1398,7 +1403,7 @@ export default function SpaceDetailPage() {
               {space.pricing?.monthly && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.95rem' }}>
                   <span>Monthly Plan</span>
-                  <strong>₹{space.pricing.monthly.toLocaleString()}</strong>
+                  <strong>{formatCurrency(space.pricing.monthly)}</strong>
                   {/* Site Visit & Food Tasting Modal */}
       {visitModalOpen && (
         <div
@@ -1446,7 +1451,7 @@ export default function SpaceDetailPage() {
               {(space.pricing?.packages || []).map((pkg) => (
                 <div key={pkg.name} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.95rem' }}>
                   <span>{pkg.name}</span>
-                  <strong>₹{pkg.price.toLocaleString()}</strong>
+                  <strong>{formatCurrency(pkg.price)}</strong>
                   {/* Site Visit & Food Tasting Modal */}
       {visitModalOpen && (
         <div
@@ -1598,10 +1603,10 @@ export default function SpaceDetailPage() {
                   onChange={(e) => setCalcPlan(e.target.value)}
                   style={{ padding: '0.45rem', fontSize: '0.84rem' }}
                 >
-                  {space.pricing?.hourly && <option value="hourly">Hourly (₹{space.pricing.hourly})</option>}
-                  {space.pricing?.daily && <option value="daily">Daily (₹{space.pricing.daily})</option>}
-                  {space.pricing?.weekly && <option value="weekly">Weekly (₹{space.pricing.weekly})</option>}
-                  {space.pricing?.monthly && <option value="monthly">Monthly (₹{space.pricing.monthly})</option>}
+                  {space.pricing?.hourly && <option value="hourly">Hourly ({formatCurrency(space.pricing.hourly)})</option>}
+                  {space.pricing?.daily && <option value="daily">Daily ({formatCurrency(space.pricing.daily)})</option>}
+                  {space.pricing?.weekly && <option value="weekly">Weekly ({formatCurrency(space.pricing.weekly)})</option>}
+                  {space.pricing?.monthly && <option value="monthly">Monthly ({formatCurrency(space.pricing.monthly)})</option>}
                 </select>
                 <input
                   type="number"
@@ -1675,7 +1680,7 @@ export default function SpaceDetailPage() {
                           />
                           {addon.name}
                         </span>
-                        <span>+₹{addon.price.toLocaleString()}</span>
+                        <span>+{formatCurrency(addon.price)}</span>
                       </label>
                     );
                   })}
@@ -2009,7 +2014,7 @@ export default function SpaceDetailPage() {
                   <div style={{ padding: '0.75rem', borderRadius: '8px', backgroundColor: '#f8fafc', fontSize: '0.84rem', lineHeight: 1.6 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                       <span>Subtotal + 18% GST</span>
-                      <strong>₹{total.toLocaleString()}</strong>
+                      <strong>{formatCurrency(total)}</strong>
                       {/* Site Visit & Food Tasting Modal */}
       {visitModalOpen && (
         <div
@@ -2055,7 +2060,7 @@ export default function SpaceDetailPage() {
     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', color: theme.accentText, fontWeight: 700 }}>
                       <span>Advance Due Now ({advPct}%)</span>
-                      <span>₹{adv.toLocaleString()}</span>
+                      <span>{formatCurrency(adv)}</span>
                       {/* Site Visit & Food Tasting Modal */}
       {visitModalOpen && (
         <div
@@ -2102,7 +2107,7 @@ export default function SpaceDetailPage() {
                     {total - adv > 0 && (
                       <div style={{ display: 'flex', justifyContent: 'space-between', color: theme.mutedColor }}>
                         <span>Balance at Venue</span>
-                        <span>₹{(total - adv).toLocaleString()}</span>
+                        <span>{formatCurrency(total - adv)}</span>
                         {/* Site Visit & Food Tasting Modal */}
       {visitModalOpen && (
         <div
@@ -2236,35 +2241,6 @@ export default function SpaceDetailPage() {
       )}
     </div>
 
-            <div style={{ display: 'grid', gap: '1.25rem', marginBottom: '1.5rem' }}>
-              <AvailabilityCalendar
-                spaceId={space.id}
-                selectedDate={selectedDate}
-                accentColor={theme.primary}
-                onSelectDate={(dateStr, info) => {
-                  setSelectedDate(dateStr);
-                  setSelectedDateInfo(info);
-                  showToast(`Selected ${dateStr} (${info?.status || 'Available'})`, 'success');
-                }}
-              />
-              <FloorLayoutPicker
-                space={space}
-                selectedZone={selectedZone}
-                onSelectZone={(zoneId) => {
-                  setSelectedZone(zoneId);
-                  showToast(`Selected zone: ${zoneId}`, 'success');
-                }}
-                selectedHallZones={selectedHallZones}
-                onToggleHallZone={(zoneId) => {
-                  setSelectedHallZones((prev) =>
-                    prev.includes(zoneId) ? prev.filter((z) => z !== zoneId) : [...prev, zoneId]
-                  );
-                }}
-                occupiedZones={selectedDateInfo?.occupiedZones || []}
-                accentColor={theme.primary}
-              />
-            </div>
-
             <button
               type="button"
               onClick={() => {
@@ -2356,6 +2332,40 @@ export default function SpaceDetailPage() {
         </div>
       )}
     </div>
+
+        <div className="space-detail-tools-grid">
+          <AvailabilityCalendar
+            spaceId={space.id}
+            selectedDate={selectedDate}
+            isOpen={isCalendarOpen}
+            onToggle={() => setIsCalendarOpen((isOpen) => !isOpen)}
+            accentColor={theme.primary}
+            onSelectDate={(dateStr, info) => {
+              setSelectedDate(dateStr);
+              setSelectedDateInfo(info);
+              showToast(`Selected ${dateStr} (${info?.status || 'Available'})`, 'success');
+            }}
+          />
+          <FloorLayoutPicker
+            space={space}
+            selectedZone={selectedZone}
+            isOpen={isFloorLayoutOpen}
+            onToggle={() => setIsFloorLayoutOpen((isOpen) => !isOpen)}
+            onSelectZone={(zoneId) => {
+              setSelectedZone(zoneId);
+              showToast(`Selected zone: ${zoneId}`, 'success');
+            }}
+            selectedHallZones={selectedHallZones}
+            onToggleHallZone={(zoneId) => {
+              setSelectedHallZones((prev) =>
+                prev.includes(zoneId) ? prev.filter((z) => z !== zoneId) : [...prev, zoneId]
+              );
+            }}
+            occupiedZones={selectedDateInfo?.occupiedZones || []}
+            accentColor={theme.primary}
+          />
+        </div>
+
         {/* Site Visit & Food Tasting Modal */}
       {visitModalOpen && (
         <div
@@ -2647,7 +2657,7 @@ export default function SpaceDetailPage() {
           <div style={{ fontSize: '0.88rem', color: theme.headingColor }}>
             <strong>{space.name}</strong> · Date: <strong>{selectedDate || 'Flexible'}</strong> ·{' '}
             <span style={{ color: theme.primary, fontWeight: 700 }}>
-              ₹{Number(space.pricing?.daily || space.pricing?.hourly || 0).toLocaleString('en-IN')}
+              {formatCurrency(space.pricing?.daily || space.pricing?.hourly || 0)}
             </span>
           </div>
           <button

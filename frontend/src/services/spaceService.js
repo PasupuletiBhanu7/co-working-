@@ -1,6 +1,27 @@
 import { apiRequest } from './apiClient';
 import mockSpaces from '../mockData/spaces.json';
 
+// Verified representative coordinates for the shared venue addresses in the demo dataset.
+// OSM locations: 100 Feet Road, Indiranagar; BKC; Jubilee Hills Road No. 36.
+const DEMO_VENUES = [
+  { city: 'Bengaluru', address: '100 Feet Rd, Indiranagar, Bengaluru 560038', latitude: 12.969884, longitude: 77.641285 },
+  { city: 'Mumbai', address: 'Bandra Kurla Complex, Mumbai 400051', latitude: 19.06712, longitude: 72.86572 },
+  { city: 'Hyderabad', address: 'Jubilee Hills Road No. 36, Hyderabad 500033', latitude: 17.4315, longitude: 78.4072 },
+];
+
+function addKnownVenueCoordinates(space) {
+  const hasCoordinates = space.latitude !== null && space.latitude !== undefined && space.latitude !== ''
+    && space.longitude !== null && space.longitude !== undefined && space.longitude !== '';
+  if (hasCoordinates && Number.isFinite(Number(space.latitude)) && Number.isFinite(Number(space.longitude))) return space;
+  const venue = DEMO_VENUES.find((item) => item.city.toLowerCase() === String(space.city || '').toLowerCase()
+    && item.address.toLowerCase() === String(space.address || '').toLowerCase());
+  return venue ? { ...space, latitude: venue.latitude, longitude: venue.longitude } : space;
+}
+
+function withCoordinates(spaces) {
+  return spaces.map(addKnownVenueCoordinates);
+}
+
 function filterMockSpaces(filters = {}) {
   return mockSpaces.filter((space) => {
     if (filters.category && space.category !== filters.category) return false;
@@ -27,10 +48,10 @@ export const spaceService = {
     const qs = params.toString();
     try {
       const data = await apiRequest(`/spaces${qs ? `?${qs}` : ''}`, { timeoutMs: 8000 });
-      if (Array.isArray(data)) return data;
-      return filterMockSpaces(filters);
+      if (Array.isArray(data)) return withCoordinates(data);
+      return withCoordinates(filterMockSpaces(filters));
     } catch {
-      return filterMockSpaces(filters);
+      return withCoordinates(filterMockSpaces(filters));
     }
   },
 

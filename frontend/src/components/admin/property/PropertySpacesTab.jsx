@@ -1,4 +1,5 @@
-import { SPACE_CATEGORIES, COWORKING_SUBTYPES, FUNCTION_HALL_SUBTYPES } from '../../../utils/constants';
+import { SPACE_CATEGORIES, COWORKING_SUBTYPES, FUNCTION_HALL_SUBTYPES, getSpaceCategoryLabel } from '../../../utils/constants';
+import { formatCurrency } from '../../../utils/currency';
 
 export default function PropertySpacesTab({
   spaces,
@@ -58,7 +59,7 @@ export default function PropertySpacesTab({
             style={{ padding: '0.5rem', borderRadius: '8px', border: '1px solid #CBD5E1' }}
           >
             <option value={SPACE_CATEGORIES.COWORKING}>{SPACE_CATEGORIES.COWORKING}</option>
-            <option value={SPACE_CATEGORIES.FUNCTION_HALL}>{SPACE_CATEGORIES.FUNCTION_HALL}</option>
+            <option value={SPACE_CATEGORIES.FUNCTION_HALL}>{getSpaceCategoryLabel(SPACE_CATEGORIES.FUNCTION_HALL)}</option>
           </select>
           <select
             value={newSpace.subType}
@@ -197,7 +198,7 @@ export default function PropertySpacesTab({
                   {s.name} <span style={{ fontWeight: 500, color: '#64748B' }}>({s.subType})</span>
                 </div>
                 <div style={{ fontSize: '0.82rem', color: '#475569' }}>
-                  {s.city} · Capacity: {s.capacity} · ₹{Number(s.pricing?.daily || 0).toLocaleString('en-IN')}/day
+                  {s.city} · Capacity: {s.capacity} · {formatCurrency(s.pricing?.daily || 0)}/day
                 </div>
               </div>
               <button

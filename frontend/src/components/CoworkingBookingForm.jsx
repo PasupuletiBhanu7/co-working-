@@ -1,4 +1,5 @@
 import { COWORKING_SUBTYPES } from '../utils/constants';
+import { formatCurrency } from '../utils/currency';
 
 export default function CoworkingBookingForm({ form, onChange, space, theme }) {
   const inputStyle = {
@@ -71,10 +72,10 @@ export default function CoworkingBookingForm({ form, onChange, space, theme }) {
             onChange={(e) => onChange({ ...form, planType: e.target.value })}
             style={inputStyle}
           >
-            {space?.pricing?.hourly && <option value="Hourly">Hourly (₹{space.pricing.hourly}/hr)</option>}
-            {space?.pricing?.daily && <option value="Daily">Daily (₹{space.pricing.daily}/day)</option>}
-            {space?.pricing?.weekly && <option value="Weekly">Weekly (₹{space.pricing.weekly}/wk)</option>}
-            {space?.pricing?.monthly && <option value="Monthly">Monthly (₹{space.pricing.monthly}/mo)</option>}
+            {space?.pricing?.hourly && <option value="Hourly">Hourly ({formatCurrency(space.pricing.hourly)}/hr)</option>}
+            {space?.pricing?.daily && <option value="Daily">Daily ({formatCurrency(space.pricing.daily)}/day)</option>}
+            {space?.pricing?.weekly && <option value="Weekly">Weekly ({formatCurrency(space.pricing.weekly)}/wk)</option>}
+            {space?.pricing?.monthly && <option value="Monthly">Monthly ({formatCurrency(space.pricing.monthly)}/mo)</option>}
           </select>
         </div>
 

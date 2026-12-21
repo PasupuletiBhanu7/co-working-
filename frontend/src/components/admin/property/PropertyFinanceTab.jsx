@@ -1,3 +1,5 @@
+import { formatCurrency } from '../../../utils/currency';
+
 export default function PropertyFinanceTab({
   payments,
   bookings,
@@ -34,7 +36,7 @@ export default function PropertyFinanceTab({
             GST Tax Invoices &amp; Revenue Ledger
           </h3>
           <p style={{ margin: '0.2rem 0 0', fontSize: '0.84rem', color: '#64748B' }}>
-            Total Collected: <strong>₹{totalCollected.toLocaleString('en-IN')}</strong> across {payments.length} transactions
+            Total Collected: <strong>{formatCurrency(totalCollected)}</strong> across {payments.length} transactions
           </p>
         </div>
         <button
@@ -84,7 +86,7 @@ export default function PropertyFinanceTab({
                 }}
               >
                 <div>
-                  <strong>{p.id}</strong> · Booking {p.bookingId} · ₹{Number(p.amount || 0).toLocaleString('en-IN')} ({p.method || 'UPI'})
+                  <strong>{p.id}</strong> · Booking {p.bookingId} · {formatCurrency(p.amount || 0)} ({p.method || 'UPI'})
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                   <span style={{ fontWeight: 700, color: p.status === 'Paid' ? '#065F46' : '#92400E' }}>
