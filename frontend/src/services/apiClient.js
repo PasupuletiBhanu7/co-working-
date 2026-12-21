@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 function resolveRawBaseUrl() {
   const configured =
     typeof import.meta !== 'undefined' && typeof import.meta.env?.VITE_API_BASE_URL === 'string'
@@ -27,16 +26,6 @@ const RAW_BASE = resolveRawBaseUrl();
 const BASE_URL = RAW_BASE.replace(/\/+$/, '').endsWith('/api')
   ? RAW_BASE.replace(/\/+$/, '')
   : `${RAW_BASE.replace(/\/+$/, '')}/api`;
-=======
-const RAW_BASE = typeof import.meta !== 'undefined'
-  ? String(import.meta.env?.VITE_API_BASE_URL || '').trim().replace(/^["']|["']$/g, '')
-  : '';
-const NORMALIZED_BASE = RAW_BASE.replace(/\/+$/, '');
-const BASE_URL = !NORMALIZED_BASE
-  ? null
-  : NORMALIZED_BASE.endsWith('/api')
-    ? NORMALIZED_BASE
-    : `${NORMALIZED_BASE}/api`;
 
 export function getApiBaseUrl() {
   return BASE_URL;
@@ -58,7 +47,6 @@ function notifyConnectionError(error, skipOfflineEvent) {
     })
   );
 }
->>>>>>> 350f968860aefdb721adfb60e74ae956ada44ba9
 
 export { BASE_URL };
 
