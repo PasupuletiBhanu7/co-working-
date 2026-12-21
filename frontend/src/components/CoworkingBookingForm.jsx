@@ -1,5 +1,6 @@
 import { COWORKING_SUBTYPES } from '../utils/constants';
 import { formatCurrency } from '../utils/currency';
+import { getTodayDateInputValue, PAST_DATE_ERROR } from '../utils/bookingDates';
 
 export default function CoworkingBookingForm({ form, onChange, space, theme }) {
   const inputStyle = {
@@ -49,8 +50,10 @@ export default function CoworkingBookingForm({ form, onChange, space, theme }) {
           <label style={labelStyle}>Booking Date</label>
           <input
             type="date"
+            min={getTodayDateInputValue()}
             value={form.startDate}
-            onChange={(e) => onChange({ ...form, startDate: e.target.value })}
+            onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)}
+            onChange={(e) => { e.currentTarget.setCustomValidity(''); onChange({ ...form, startDate: e.target.value }); }}
             style={inputStyle}
           />
         </div>

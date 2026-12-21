@@ -7,6 +7,7 @@ import SpaceCard from '../components/SpaceCard';
 import SpacesMap from '../components/SpacesMap';
 import { formatCurrency } from '../utils/currency';
 import { getSpaceCategoryLabel } from '../utils/constants';
+import { isDateTodayOrLater } from '../utils/bookingDates';
 
 export default function SpacesPage() {
   const [searchParams] = useSearchParams();
@@ -20,7 +21,7 @@ export default function SpacesPage() {
     city: searchParams.get('city') || '',
     category: searchParams.get('category') || '',
     subType: '',
-    date: searchParams.get('date') || '',
+    date: isDateTodayOrLater(searchParams.get('date')) ? searchParams.get('date') : '',
     timeSlot: '',
     minCapacity: '',
     facilities: [],

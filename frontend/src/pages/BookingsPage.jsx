@@ -10,10 +10,12 @@ import FunctionHallBookingForm from '../components/FunctionHallBookingForm';
 import PriceBreakdown from '../components/PriceBreakdown';
 import { saveVerifiedReview } from '../utils/reviewsStorage';
 import { formatCurrency } from '../utils/currency';
+import { getTodayDateInputValue, isDateTodayOrLater, PAST_DATE_ERROR } from '../utils/bookingDates';
 
 export default function BookingsPage() {
   const [searchParams] = useSearchParams();
   const { user } = useAuth();
+  const today = getTodayDateInputValue();
 
   const [spaces, setSpaces] = useState([]);
   const [selectedSpaceId, setSelectedSpaceId] = useState(searchParams.get('spaceId') || '');
@@ -39,7 +41,7 @@ export default function BookingsPage() {
   // Form states
   const [cwForm, setCwForm] = useState({
     location: 'Bengaluru',
-    startDate: initialStartDate || '2026-12-15',
+    startDate: isDateTodayOrLater(initialStartDate) ? initialStartDate : today,
     startTime: '09:00',
     planType: 'Daily',
     subType: 'Hot Desk',
@@ -54,7 +56,7 @@ export default function BookingsPage() {
 
   const [fhForm, setFhForm] = useState({
     location: 'Hyderabad',
-    startDate: initialStartDate || '2027-01-25',
+    startDate: isDateTodayOrLater(initialStartDate) ? initialStartDate : today,
     timeSlot: '18:00 - 23:30',
     guestCount: 250,
     eventType: 'Wedding',
@@ -143,8 +145,14 @@ export default function BookingsPage() {
 
   const handleRecheckAvailability = async () => {
     setBookingFeedback('');
-    const currentBookings = await bookingService.getBookings();
     const targetDate = isFunctionHall ? fhForm.startDate : cwForm.startDate;
+    if (!isDateTodayOrLater(targetDate)) {
+      setAvailabilityStatus(null);
+      setHoldSeconds(0);
+      setBookingFeedback(PAST_DATE_ERROR);
+      return;
+    }
+    const currentBookings = await bookingService.getBookings();
     const targetSlot = isFunctionHall ? fhForm.timeSlot : `${cwForm.startTime} (${cwForm.planType})`;
 
     const hasConflict = currentBookings.some(
@@ -166,6 +174,13 @@ export default function BookingsPage() {
   };
 
   const handleConfirmBooking = async () => {
+    const targetDate = isFunctionHall ? fhForm.startDate : cwForm.startDate;
+    if (!isDateTodayOrLater(targetDate)) {
+      setAvailabilityStatus(null);
+      setHoldSeconds(0);
+      setBookingFeedback(PAST_DATE_ERROR);
+      return;
+    }
     if (availabilityStatus !== 'available' || holdSeconds <= 0) {
       setBookingFeedback('Please recheck availability and hold the slot first.');
       return;

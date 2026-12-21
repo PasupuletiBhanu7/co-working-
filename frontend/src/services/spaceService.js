@@ -57,10 +57,11 @@ export const spaceService = {
 
   async getSpaceById(id) {
     try {
-      return await apiRequest(`/spaces/${id}`, { timeoutMs: 8000 });
+      const space = await apiRequest(`/spaces/${id}`, { timeoutMs: 8000 });
+      return space ? addKnownVenueCoordinates(space) : space;
     } catch (err) {
       const fallback = mockSpaces.find((s) => s.id === id);
-      if (fallback) return fallback;
+      if (fallback) return addKnownVenueCoordinates(fallback);
       throw err;
     }
   },

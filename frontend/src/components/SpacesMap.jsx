@@ -8,6 +8,7 @@ import 'react-leaflet-cluster/dist/assets/MarkerCluster.css';
 import 'react-leaflet-cluster/dist/assets/MarkerCluster.Default.css';
 import '../styles/spaces-map.css';
 import { formatCurrency } from '../utils/currency';
+import VenueDirectionsButton from './VenueDirectionsButton';
 
 const validCoordinates = (space) => {
   const rawLat = space.latitude ?? space.lat;
@@ -78,6 +79,7 @@ export default function SpacesMap({ spaces, theme }) {
                         <p className="space-map-location">{space.address || space.city}</p>
                         <div className="space-map-meta"><strong>{priceLabel(space)}</strong><span>★ {space.rating || '—'}</span></div>
                         <Link to={`/spaces/${space.id}`} className="space-map-details" style={{ background: theme.buttonBg, color: theme.buttonText }}>View Details</Link>
+                        <VenueDirectionsButton space={space} theme={theme} compact />
                       </div>
                     </article>
                   </Popup>

@@ -150,7 +150,7 @@ export default function FloorLayoutPicker({
           backgroundColor: '#FFFFFF',
           border: '1px solid #E2E8F0',
           borderRadius: '16px',
-          padding: '1.25rem',
+          padding: '0.9rem',
           boxShadow: '0 4px 16px rgba(15, 23, 42, 0.04)',
         }}
       >
@@ -235,28 +235,39 @@ export default function FloorLayoutPicker({
 
   // Banquet Hall layout
   return (
-    <div
+    <section
+      className="space-accordion-card"
       style={{
         backgroundColor: '#FFFFFF',
         border: '1px solid #E2E8F0',
         borderRadius: '16px',
-        padding: '1.25rem',
+        padding: '0.9rem',
         boxShadow: '0 4px 16px rgba(15, 23, 42, 0.04)',
       }}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.9rem' }}>
-        <div>
-          <h3 style={{ margin: 0, fontSize: '1.1rem', color: '#0F172A' }}>
-            Interactive Banquet Hall Floor &amp; Zone Layout
-          </h3>
-          <p style={{ margin: '0.2rem 0 0', fontSize: '0.82rem', color: '#64748B' }}>
+      <button
+        type="button"
+        className="space-accordion-trigger"
+        aria-expanded={isOpen}
+        aria-controls="banquet-layout-content"
+        onClick={onToggle}
+      >
+        <h3 style={{ margin: 0, fontSize: '1.1rem', color: '#0F172A' }}>
+          Interactive Banquet Hall Floor &amp; Zone Layout
+        </h3>
+        <span style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+          <span style={{ fontSize: '0.8rem', fontWeight: 700, color: accentColor }}>
+            {selectedHallZones.length} zone{selectedHallZones.length === 1 ? '' : 's'} selected
+          </span>
+          <span className={`space-accordion-chevron${isOpen ? ' is-expanded' : ''}`} aria-hidden="true">⌄</span>
+        </span>
+      </button>
+
+      <div id="banquet-layout-content" className={`space-accordion-content${isOpen ? ' is-expanded' : ''}`}>
+        <div className="space-accordion-content-inner">
+          <p style={{ margin: '0 0 0.9rem', fontSize: '0.82rem', color: '#64748B' }}>
             Toggle preferred venue zones to include them in your event setup summary.
           </p>
-        </div>
-        <span style={{ fontSize: '0.8rem', fontWeight: 700, color: accentColor }}>
-          {selectedHallZones.length} zone{selectedHallZones.length === 1 ? '' : 's'} selected
-        </span>
-      </div>
 
       <div style={{ width: '100%', overflowX: 'auto' }}>
         <svg
@@ -330,6 +341,8 @@ export default function FloorLayoutPicker({
           <strong>Selected Venue Zones:</strong> {selectedHallZones.join(' · ')}
         </div>
       )}
-    </div>
+        </div>
+      </div>
+    </section>
   );
 }

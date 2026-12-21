@@ -9,6 +9,8 @@ import AvailabilityCalendar from '../components/AvailabilityCalendar';
 import FloorLayoutPicker from '../components/FloorLayoutPicker';
 import { getStoredReviews } from '../utils/reviewsStorage';
 import { formatCurrency } from '../utils/currency';
+import { getTodayDateInputValue, isDateTodayOrLater, PAST_DATE_ERROR } from '../utils/bookingDates';
+import VenueDirectionsButton from '../components/VenueDirectionsButton';
 
 export default function SpaceDetailPage() {
   const { id } = useParams();
@@ -17,6 +19,7 @@ export default function SpaceDetailPage() {
   const { user } = useAuth();
   const [space, setSpace] = useState(null);
   const [activeImage, setActiveImage] = useState(0);
+  const [isGalleryPaused, setIsGalleryPaused] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [selectedLayout, setSelectedLayout] = useState('Theatre');
   const [calcPlan, setCalcPlan] = useState('daily');
@@ -31,7 +34,7 @@ export default function SpaceDetailPage() {
     totalCateringCost: 0,
   });
   const [selectedZone, setSelectedZone] = useState('Window Hot Desks');
-  const [selectedDate, setSelectedDate] = useState('2026-12-20');
+  const [selectedDate, setSelectedDate] = useState(() => getTodayDateInputValue());
   const [selectedDateInfo, setSelectedDateInfo] = useState(null);
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [isFloorLayoutOpen, setIsFloorLayoutOpen] = useState(false);
@@ -43,7 +46,7 @@ export default function SpaceDetailPage() {
   const [visitModalOpen, setVisitModalOpen] = useState(false);
   const [visitForm, setVisitForm] = useState({
     visitType: 'Both',
-    preferredDate: '2026-12-20',
+    preferredDate: getTodayDateInputValue(),
     timeSlot: '11:00 AM - 12:30 PM',
     guestCount: 2,
     customerName: user?.name || 'Aarav Sharma',
@@ -75,6 +78,22 @@ export default function SpaceDetailPage() {
       });
   }, [id]);
 
+  useEffect(() => {
+    if (!space || isGalleryPaused) return undefined;
+    const galleryImages = Array.isArray(space.images) ? space.images : [];
+    const coverImage = space.image_url || space.imageUrl;
+    const imageCount = coverImage && !galleryImages.includes(coverImage)
+      ? galleryImages.length + 1
+      : galleryImages.length;
+    if (imageCount < 2) return undefined;
+
+    const timerId = window.setInterval(() => {
+      setActiveImage((current) => (current + 1) % imageCount);
+    }, 3000);
+
+    return () => window.clearInterval(timerId);
+  }, [space, isGalleryPaused, activeImage]);
+
   if (loading) {
     return <div style={{ padding: '2rem', maxWidth: '1100px', margin: '0 auto' }}>Loading space details...</div>;
   }
@@ -95,6 +114,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -112,7 +135,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -171,6 +194,9 @@ export default function SpaceDetailPage() {
           <p style={{ margin: 0, color: theme.mutedColor, fontSize: '0.95rem' }}>
             {space.propertyName} · {space.address}
           </p>
+          <div style={{ marginTop: '0.75rem' }}>
+            <VenueDirectionsButton space={space} theme={theme} />
+          </div>
           {/* Site Visit & Food Tasting Modal */}
       {visitModalOpen && (
         <div
@@ -182,6 +208,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -199,7 +229,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -219,7 +249,11 @@ export default function SpaceDetailPage() {
         {images.length > 0 && (
           <div style={{ marginBottom: '1.75rem' }}>
             <div
+              className="space-detail-gallery-main"
+              onMouseEnter={() => setIsGalleryPaused(true)}
+              onMouseLeave={() => setIsGalleryPaused(false)}
               style={{
+                position: 'relative',
                 borderRadius: '14px',
                 overflow: 'hidden',
                 height: '360px',
@@ -229,12 +263,47 @@ export default function SpaceDetailPage() {
               }}
             >
               <img
+                key={images[activeImage]}
                 src={images[activeImage]}
                 alt={space.name}
                 onClick={() => setLightboxOpen(true)}
                 title="Click to open full-screen gallery"
+                className="space-detail-gallery-image"
                 style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', cursor: 'zoom-in' }}
               />
+              {images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    className="space-detail-gallery-arrow space-detail-gallery-arrow-prev"
+                    aria-label="Show previous venue image"
+                    onClick={() => setActiveImage((current) => (current - 1 + images.length) % images.length)}
+                  >
+                    &lsaquo;
+                  </button>
+                  <button
+                    type="button"
+                    className="space-detail-gallery-arrow space-detail-gallery-arrow-next"
+                    aria-label="Show next venue image"
+                    onClick={() => setActiveImage((current) => (current + 1) % images.length)}
+                  >
+                    &rsaquo;
+                  </button>
+                  <div className="space-detail-gallery-indicators" role="group" aria-label="Venue image slides">
+                    {images.map((image, index) => (
+                      <button
+                        key={`${image}-${index}`}
+                        type="button"
+                        aria-label={`Show image ${index + 1} of ${images.length}`}
+                        aria-current={index === activeImage ? 'true' : undefined}
+                        onClick={() => setActiveImage(index)}
+                        className={`space-detail-gallery-indicator${index === activeImage ? ' is-active' : ''}`}
+                        style={{ '--gallery-accent': theme.accent }}
+                      />
+                    ))}
+                  </div>
+                </>
+              )}
               {/* Site Visit & Food Tasting Modal */}
       {visitModalOpen && (
         <div
@@ -246,6 +315,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -263,7 +336,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -317,6 +390,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -334,7 +411,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -361,6 +438,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -378,7 +459,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -398,14 +479,13 @@ export default function SpaceDetailPage() {
         {/* Main 2-column layout */}
         <div
           style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-            gap: '1.5rem',
-            alignItems: 'start',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '1.25rem',
           }}
         >
-          {/* Left: Details, Amenities, Rules */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+          {/* Overview cards */}
+          <div className={`space-detail-overview-grid${space.category === 'Function Hall' ? ' space-detail-overview-grid-banquet' : ''}`}>
             <section
               style={{
                 backgroundColor: theme.cardBg,
@@ -430,6 +510,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -447,7 +531,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -475,6 +559,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -492,7 +580,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -518,6 +606,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -535,7 +627,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -588,6 +680,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -605,7 +701,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -686,6 +782,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -703,7 +803,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -735,6 +835,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -752,7 +856,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -795,6 +899,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -812,7 +920,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -849,6 +957,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -866,7 +978,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -894,6 +1006,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -911,7 +1027,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -937,6 +1053,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -954,7 +1074,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -981,6 +1101,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -998,7 +1122,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -1029,6 +1153,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -1046,7 +1174,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -1077,6 +1205,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -1094,7 +1226,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -1122,6 +1254,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -1139,7 +1275,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -1167,6 +1303,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -1184,7 +1324,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -1211,6 +1351,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -1228,7 +1372,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -1245,6 +1389,88 @@ export default function SpaceDetailPage() {
     </div>
 
           {/* Right: Transparent Pricing & CTA */}
+
+          {/* Site Visit & Food Tasting Modal */}
+      {visitModalOpen && (
+        <div
+          onClick={() => setVisitModalOpen(false)}
+          style={{ position: 'fixed', inset: 0, zIndex: 230, backgroundColor: 'rgba(15, 23, 42, 0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}
+        >
+          <form
+            className="modal-animate"
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
+              try {
+                await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
+                showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
+                setVisitModalOpen(false);
+              } catch (err) {
+                showToast(err.message || 'Failed to schedule visit', 'error');
+              }
+            }}
+            style={{ backgroundColor: '#fff', borderRadius: '16px', padding: '1.5rem', maxWidth: '480px', width: '100%' }}
+          >
+            <h3 style={{ marginTop: 0 }}>Schedule Free Site Visit / Food Tasting</h3>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '0.85rem' }}>
+              <select value={visitForm.visitType} onChange={(e) => setVisitForm({ ...visitForm, visitType: e.target.value })} style={{ padding: '0.5rem' }}>
+                <option value="Site Visit">Site Visit</option>
+                <option value="Food Tasting">Food Tasting</option>
+                <option value="Both">Both (Visit + Tasting)</option>
+              </select>
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
+              <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
+              <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
+              <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
+              <input value={visitForm.customerPhone} onChange={(e) => setVisitForm({ ...visitForm, customerPhone: e.target.value })} placeholder="Phone" style={{ padding: '0.5rem' }} required />
+            </div>
+            <input value={visitForm.customerEmail} onChange={(e) => setVisitForm({ ...visitForm, customerEmail: e.target.value })} placeholder="Email" style={{ width: '100%', padding: '0.5rem', marginBottom: '0.75rem' }} />
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.65rem' }}>
+              <button type="button" onClick={() => setVisitModalOpen(false)} style={{ padding: '0.5rem 1rem', borderRadius: '8px', border: '1px solid #cbd5e1', backgroundColor: '#fff', cursor: 'pointer' }}>Cancel</button>
+              <button type="submit" style={{ padding: '0.5rem 1.1rem', borderRadius: '8px', border: 'none', background: theme.buttonBg, color: '#fff', fontWeight: 700, cursor: 'pointer' }}>Confirm Request</button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+
+        <div className={`space-detail-tools-grid${isCalendarOpen && isFloorLayoutOpen ? ' space-detail-tools-grid-both-open' : ''}`}>
+          <AvailabilityCalendar
+            spaceId={space.id}
+            selectedDate={selectedDate}
+            isOpen={isCalendarOpen}
+            onToggle={() => setIsCalendarOpen((isOpen) => !isOpen)}
+            accentColor={theme.primary}
+            onSelectDate={(dateStr, info) => {
+              setSelectedDate(dateStr);
+              setSelectedDateInfo(info);
+              showToast(`Selected ${dateStr} (${info?.status || 'Available'})`, 'success');
+            }}
+          />
+          <FloorLayoutPicker
+            space={space}
+            selectedZone={selectedZone}
+            isOpen={isFloorLayoutOpen}
+            onToggle={() => setIsFloorLayoutOpen((isOpen) => !isOpen)}
+            onSelectZone={(zoneId) => {
+              setSelectedZone(zoneId);
+              showToast(`Selected zone: ${zoneId}`, 'success');
+            }}
+            selectedHallZones={selectedHallZones}
+            onToggleHallZone={(zoneId) => {
+              setSelectedHallZones((prev) =>
+                prev.includes(zoneId) ? prev.filter((z) => z !== zoneId) : [...prev, zoneId]
+              );
+            }}
+            occupiedZones={selectedDateInfo?.occupiedZones || []}
+            accentColor={theme.primary}
+          />
+        </div>
+
           <aside
             style={{
               backgroundColor: theme.cardBg,
@@ -1271,6 +1497,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -1288,7 +1518,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -1319,6 +1549,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -1336,7 +1570,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -1367,6 +1601,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -1384,7 +1622,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -1415,6 +1653,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -1432,7 +1674,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -1463,6 +1705,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -1480,7 +1726,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -1507,6 +1753,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -1524,7 +1774,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -1560,6 +1810,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -1577,7 +1831,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -1628,6 +1882,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -1645,7 +1903,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -1695,6 +1953,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -1712,7 +1974,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -1744,6 +2006,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -1761,7 +2027,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -1807,6 +2073,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -1824,7 +2094,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -1852,6 +2122,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -1869,7 +2143,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -1919,6 +2193,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -1936,7 +2214,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -1962,6 +2240,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -1979,7 +2261,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -2026,6 +2308,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -2043,7 +2329,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -2072,6 +2358,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -2089,7 +2379,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -2119,6 +2409,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -2136,7 +2430,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -2163,6 +2457,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -2180,7 +2478,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -2208,6 +2506,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -2225,7 +2527,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -2289,82 +2591,6 @@ export default function SpaceDetailPage() {
               </button>
             )}
           </aside>
-          {/* Site Visit & Food Tasting Modal */}
-      {visitModalOpen && (
-        <div
-          onClick={() => setVisitModalOpen(false)}
-          style={{ position: 'fixed', inset: 0, zIndex: 230, backgroundColor: 'rgba(15, 23, 42, 0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}
-        >
-          <form
-            className="modal-animate"
-            onClick={(e) => e.stopPropagation()}
-            onSubmit={async (e) => {
-              e.preventDefault();
-              try {
-                await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
-                showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
-                setVisitModalOpen(false);
-              } catch (err) {
-                showToast(err.message || 'Failed to schedule visit', 'error');
-              }
-            }}
-            style={{ backgroundColor: '#fff', borderRadius: '16px', padding: '1.5rem', maxWidth: '480px', width: '100%' }}
-          >
-            <h3 style={{ marginTop: 0 }}>Schedule Free Site Visit / Food Tasting</h3>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '0.85rem' }}>
-              <select value={visitForm.visitType} onChange={(e) => setVisitForm({ ...visitForm, visitType: e.target.value })} style={{ padding: '0.5rem' }}>
-                <option value="Site Visit">Site Visit</option>
-                <option value="Food Tasting">Food Tasting</option>
-                <option value="Both">Both (Visit + Tasting)</option>
-              </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
-              <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
-              <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
-              <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
-              <input value={visitForm.customerPhone} onChange={(e) => setVisitForm({ ...visitForm, customerPhone: e.target.value })} placeholder="Phone" style={{ padding: '0.5rem' }} required />
-            </div>
-            <input value={visitForm.customerEmail} onChange={(e) => setVisitForm({ ...visitForm, customerEmail: e.target.value })} placeholder="Email" style={{ width: '100%', padding: '0.5rem', marginBottom: '0.75rem' }} />
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.65rem' }}>
-              <button type="button" onClick={() => setVisitModalOpen(false)} style={{ padding: '0.5rem 1rem', borderRadius: '8px', border: '1px solid #cbd5e1', backgroundColor: '#fff', cursor: 'pointer' }}>Cancel</button>
-              <button type="submit" style={{ padding: '0.5rem 1.1rem', borderRadius: '8px', border: 'none', background: theme.buttonBg, color: '#fff', fontWeight: 700, cursor: 'pointer' }}>Confirm Request</button>
-            </div>
-          </form>
-        </div>
-      )}
-    </div>
-
-        <div className="space-detail-tools-grid">
-          <AvailabilityCalendar
-            spaceId={space.id}
-            selectedDate={selectedDate}
-            isOpen={isCalendarOpen}
-            onToggle={() => setIsCalendarOpen((isOpen) => !isOpen)}
-            accentColor={theme.primary}
-            onSelectDate={(dateStr, info) => {
-              setSelectedDate(dateStr);
-              setSelectedDateInfo(info);
-              showToast(`Selected ${dateStr} (${info?.status || 'Available'})`, 'success');
-            }}
-          />
-          <FloorLayoutPicker
-            space={space}
-            selectedZone={selectedZone}
-            isOpen={isFloorLayoutOpen}
-            onToggle={() => setIsFloorLayoutOpen((isOpen) => !isOpen)}
-            onSelectZone={(zoneId) => {
-              setSelectedZone(zoneId);
-              showToast(`Selected zone: ${zoneId}`, 'success');
-            }}
-            selectedHallZones={selectedHallZones}
-            onToggleHallZone={(zoneId) => {
-              setSelectedHallZones((prev) =>
-                prev.includes(zoneId) ? prev.filter((z) => z !== zoneId) : [...prev, zoneId]
-              );
-            }}
-            occupiedZones={selectedDateInfo?.occupiedZones || []}
-            accentColor={theme.primary}
-          />
-        </div>
 
         {/* Site Visit & Food Tasting Modal */}
       {visitModalOpen && (
@@ -2377,6 +2603,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -2394,7 +2624,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -2468,6 +2698,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -2485,7 +2719,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -2512,6 +2746,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -2529,7 +2767,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -2555,6 +2793,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -2572,7 +2814,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />
@@ -2599,6 +2841,10 @@ export default function SpaceDetailPage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!isDateTodayOrLater(visitForm.preferredDate)) {
+                showToast(PAST_DATE_ERROR, 'error');
+                return;
+              }
               try {
                 await spaceService.scheduleSiteVisit({ ...visitForm, spaceId: space.id });
                 showToast('Site Visit / Food Tasting scheduled! Venue manager will confirm shortly.', 'success');
@@ -2616,7 +2862,7 @@ export default function SpaceDetailPage() {
                 <option value="Food Tasting">Food Tasting</option>
                 <option value="Both">Both (Visit + Tasting)</option>
               </select>
-              <input type="date" value={visitForm.preferredDate} onChange={(e) => setVisitForm({ ...visitForm, preferredDate: e.target.value })} style={{ padding: '0.5rem' }} />
+              <input type="date" min={getTodayDateInputValue()} value={visitForm.preferredDate} onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)} onChange={(e) => { e.currentTarget.setCustomValidity(""); setVisitForm({ ...visitForm, preferredDate: e.target.value }); }} style={{ padding: '0.5rem' }} />
               <input value={visitForm.timeSlot} onChange={(e) => setVisitForm({ ...visitForm, timeSlot: e.target.value })} placeholder="Time Slot" style={{ padding: '0.5rem' }} />
               <input type="number" min="1" max="6" value={visitForm.guestCount} onChange={(e) => setVisitForm({ ...visitForm, guestCount: e.target.value })} placeholder="Family Guests (1-6)" style={{ padding: '0.5rem' }} />
               <input value={visitForm.customerName} onChange={(e) => setVisitForm({ ...visitForm, customerName: e.target.value })} placeholder="Your Name" style={{ padding: '0.5rem' }} required />

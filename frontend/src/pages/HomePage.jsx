@@ -5,6 +5,7 @@ import { spaceService } from '../services/spaceService';
 import SpaceCard from '../components/SpaceCard';
 import CityAutocomplete from '../components/CityAutocomplete';
 import { formatCurrency } from '../utils/currency';
+import { getTodayDateInputValue, PAST_DATE_ERROR } from '../utils/bookingDates';
 
 const QUICK_PILLS = [
   { label: 'Hot Desks', category: 'Co-Working' },
@@ -152,8 +153,10 @@ export default function HomePage() {
 
             <input
               type="date"
+              min={getTodayDateInputValue()}
               value={date}
-              onChange={(e) => setDate(e.target.value)}
+              onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)}
+              onChange={(e) => { e.currentTarget.setCustomValidity(''); setDate(e.target.value); }}
               style={{
                 width: '100%',
                 padding: '0.75rem 0.9rem',

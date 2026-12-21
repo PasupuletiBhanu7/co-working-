@@ -3,6 +3,7 @@ import {
   COWORKING_SUBTYPES,
   FUNCTION_HALL_SUBTYPES,
 } from '../utils/constants';
+import { getTodayDateInputValue, PAST_DATE_ERROR } from '../utils/bookingDates';
 import CityAutocomplete from './CityAutocomplete';
 
 const FACILITY_OPTIONS = ['Wi-Fi', 'Projector', 'Parking', 'Catering', 'AV', 'Whiteboard', 'Coffee & Tea'];
@@ -127,8 +128,10 @@ export default function SpaceFilters({ filters, onChange, onReset, theme, spaces
           </label>
           <input
             type="date"
+            min={getTodayDateInputValue()}
             value={filters.date}
-            onChange={(e) => onChange({ ...filters, date: e.target.value })}
+            onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)}
+            onChange={(e) => { e.currentTarget.setCustomValidity(''); onChange({ ...filters, date: e.target.value }); }}
             style={inputStyle}
           />
         </div>

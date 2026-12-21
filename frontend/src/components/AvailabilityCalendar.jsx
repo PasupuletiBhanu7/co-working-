@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { spaceService } from '../services/spaceService';
+import { getTodayDateInputValue } from '../utils/bookingDates';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -97,6 +98,7 @@ export default function AvailabilityCalendar({
   const firstDayOfWeek = new Date(year, monthNum - 1, 1).getDay();
   const daysInMonth = new Date(year, monthNum, 0).getDate();
   const datesMap = calendarData?.dates || {};
+  const today = getTodayDateInputValue();
 
   const cells = [];
   for (let i = 0; i < firstDayOfWeek; i += 1) {
@@ -116,7 +118,7 @@ export default function AvailabilityCalendar({
         backgroundColor: '#FFFFFF',
         border: '1px solid #E2E8F0',
         borderRadius: '16px',
-        padding: '1.25rem',
+        padding: '0.9rem',
         boxShadow: '0 4px 16px rgba(15, 23, 42, 0.04)',
       }}
     >
@@ -288,13 +290,15 @@ export default function AvailabilityCalendar({
               const { day, dateKey, info } = cell;
               const styleCfg = STATUS_STYLES[info.status] || STATUS_STYLES.Available;
               const isBooked = info.status === 'Booked';
+              const isPast = dateKey < today;
+              const isDisabled = isBooked || isPast;
               const isSelected = selectedDate === dateKey;
 
               return (
                 <button
                   key={dateKey}
                   type="button"
-                  disabled={isBooked}
+                  disabled={isDisabled}
                   onClick={() => onSelectDate && onSelectDate(dateKey, info)}
                   title={`${dateKey}: ${info.status}${
                     info.occupiedSlots?.length
@@ -309,8 +313,9 @@ export default function AvailabilityCalendar({
                     border: isSelected ? `2px solid ${accentColor}` : `1px solid ${styleCfg.border}`,
                     backgroundColor: styleCfg.bg,
                     color: styleCfg.text,
-                    cursor: isBooked ? 'not-allowed' : 'pointer',
-                    opacity: isBooked ? 0.72 : 1,
+                    cursor: isDisabled ? 'not-allowed' : 'pointer',
+                    opacity: isDisabled ? 0.55 : 1,
+                    ...(isPast ? { backgroundColor: '#F1F5F9', borderColor: '#CBD5E1', color: '#94A3B8' } : {}),
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',

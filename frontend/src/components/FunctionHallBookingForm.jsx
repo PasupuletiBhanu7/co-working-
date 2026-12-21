@@ -1,5 +1,6 @@
 import CateringMenuBuilder from './CateringMenuBuilder';
 import { formatCurrency } from '../utils/currency';
+import { getTodayDateInputValue, PAST_DATE_ERROR } from '../utils/bookingDates';
 
 const EVENT_TYPES = ['Wedding', 'Reception', 'Birthday', 'Party', 'Conference', 'Corporate'];
 const LAYOUT_OPTIONS = ['Theater Seating', 'Banquet Round Tables', 'Floating Cocktail', 'Classroom / Workshop'];
@@ -60,8 +61,10 @@ export default function FunctionHallBookingForm({ form, onChange, space, theme }
           <label style={labelStyle}>Event Date</label>
           <input
             type="date"
+            min={getTodayDateInputValue()}
             value={form.startDate}
-            onChange={(e) => onChange({ ...form, startDate: e.target.value })}
+            onInvalid={(e) => e.currentTarget.setCustomValidity(PAST_DATE_ERROR)}
+            onChange={(e) => { e.currentTarget.setCustomValidity(''); onChange({ ...form, startDate: e.target.value }); }}
             style={inputStyle}
           />
           {form.startDate && [0, 5, 6].includes(new Date(form.startDate).getDay()) && (

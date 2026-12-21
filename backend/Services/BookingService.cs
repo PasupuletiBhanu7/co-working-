@@ -49,6 +49,8 @@ public sealed class BookingService(
              DateOnly.TryParseExact(end, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _) &&
              string.CompareOrdinal(start, end) <= 0,
             400, "spaceId, valid startDate/endDate and timeSlot are required.");
+        Need(DateOnly.ParseExact(start, "yyyy-MM-dd", CultureInfo.InvariantCulture) >= DateOnly.FromDateTime(DateTime.Now),
+            400, "Past dates are not allowed. Please select today or a future date.");
         return (id, start, end, slot);
     }
 
