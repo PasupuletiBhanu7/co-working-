@@ -21,6 +21,8 @@ export default function BookingsPage() {
   const [selectedSpaceId, setSelectedSpaceId] = useState(searchParams.get('spaceId') || '');
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [reloadCount, setReloadCount] = useState(0);
 
   // Availability & Hold Timer state
   const [holdSeconds, setHoldSeconds] = useState(0);
@@ -81,15 +83,32 @@ export default function BookingsPage() {
   });
 
   useEffect(() => {
-    Promise.all([spaceService.getSpaces(), bookingService.getBookings()]).then(([spcData, bkgData]) => {
-      setSpaces(spcData);
-      setBookings(bkgData);
-      if (!selectedSpaceId && spcData.length > 0) {
-        setSelectedSpaceId(spcData[0].id);
+    let active = true;
+    const loadBookingFlow = async () => {
+      setLoading(true);
+      setLoadError('');
+      try {
+        const [spaceData, bookingData] = await Promise.all([
+          spaceService.getSpaces(),
+          bookingService.getBookings(),
+        ]);
+        if (!Array.isArray(spaceData) || !Array.isArray(bookingData)) {
+          throw new Error('The server returned an invalid response while loading the booking flow.');
+        }
+        if (!active) return;
+        setSpaces(spaceData);
+        setBookings(bookingData);
+        setSelectedSpaceId((current) => current || spaceData[0]?.id || '');
+      } catch (error) {
+        if (!active) return;
+        setLoadError(error?.message || 'Unable to load booking data. Check the API connection and retry.');
+      } finally {
+        if (active) setLoading(false);
       }
-      setLoading(false);
-    });
-  }, []);
+    };
+    loadBookingFlow();
+    return () => { active = false; };
+  }, [reloadCount]);
 
   // Countdown timer for temporary slot hold
   useEffect(() => {
@@ -152,24 +171,30 @@ export default function BookingsPage() {
       setBookingFeedback(PAST_DATE_ERROR);
       return;
     }
-    const currentBookings = await bookingService.getBookings();
-    const targetSlot = isFunctionHall ? fhForm.timeSlot : `${cwForm.startTime} (${cwForm.planType})`;
+    try {
+      const currentBookings = await bookingService.getBookings();
+      const targetSlot = isFunctionHall ? fhForm.timeSlot : `${cwForm.startTime} (${cwForm.planType})`;
 
-    const hasConflict = currentBookings.some(
-      (b) =>
-        b.spaceId === selectedSpace?.id &&
-        b.startDate === targetDate &&
-        ['Pending', 'Awaiting payment', 'Confirmed'].includes(b.status) &&
-        (isFunctionHall ? b.timeSlot === targetSlot : true)
-    );
+      const hasConflict = currentBookings.some(
+        (b) =>
+          b.spaceId === selectedSpace?.id &&
+          b.startDate === targetDate &&
+          ['Pending', 'Awaiting payment', 'Confirmed'].includes(b.status) &&
+          (isFunctionHall ? b.timeSlot === targetSlot : true)
+      );
 
-    if (hasConflict) {
-      setAvailabilityStatus('conflict');
+      if (hasConflict) {
+        setAvailabilityStatus('conflict');
+        setHoldSeconds(0);
+        setBookingFeedback('Duplicate/overlapping booking detected for this date & slot. Please choose another date or slot.');
+      } else {
+        setAvailabilityStatus('available');
+        setHoldSeconds(300); // 5-minute temporary slot hold
+      }
+    } catch (error) {
+      setAvailabilityStatus(null);
       setHoldSeconds(0);
-      setBookingFeedback('Duplicate/overlapping booking detected for this date & slot. Please choose another date or slot.');
-    } else {
-      setAvailabilityStatus('available');
-      setHoldSeconds(300); // 5-minute temporary slot hold
+      setBookingFeedback(error?.message || 'Could not check availability. Please retry after the API reconnects.');
     }
   };
 
@@ -233,15 +258,19 @@ export default function BookingsPage() {
           }),
     };
 
-    const created = await bookingService.createBooking(payload);
-    setBookings((prev) => [created, ...prev]);
-    setHoldSeconds(0);
-    setAvailabilityStatus(null);
-    setBookingFeedback(
-      nextStatus === 'Awaiting payment'
-        ? `Booking ${created.id} created! Status: Awaiting payment (Instant Confirmation).`
-        : `Booking ${created.id} submitted! Status: Pending Property Approval.`
-    );
+    try {
+      const created = await bookingService.createBooking(payload);
+      setBookings((prev) => [created, ...prev]);
+      setHoldSeconds(0);
+      setAvailabilityStatus(null);
+      setBookingFeedback(
+        nextStatus === 'Awaiting payment'
+          ? `Booking ${created.id} created! Status: Awaiting payment (Instant Confirmation).`
+          : `Booking ${created.id} submitted! Status: Pending Property Approval.`
+      );
+    } catch (error) {
+      setBookingFeedback(error?.message || 'Booking could not be submitted. Please check the API connection and retry.');
+    }
   };
 
   const formatTimer = (secs) => {
@@ -263,6 +292,13 @@ export default function BookingsPage() {
         <p style={{ margin: '0 0 1.25rem', color: theme.mutedColor, fontSize: '0.92rem' }}>
           Select your space, verify live availability, and lock your slot with a 5-minute checkout hold.
         </p>
+
+        {loadError && (
+          <div role="alert" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', padding: '0.8rem 1rem', marginBottom: '1rem', border: '1px solid #fecaca', borderRadius: '9px', backgroundColor: '#fef2f2', color: '#991b1b', fontSize: '0.88rem' }}>
+            <span>Booking data could not be loaded: {loadError}</span>
+            <button type="button" onClick={() => setReloadCount((count) => count + 1)} style={{ flex: '0 0 auto', padding: '0.4rem 0.7rem', border: '1px solid #fca5a5', borderRadius: '7px', background: '#fff', color: '#991b1b', fontWeight: 650, cursor: 'pointer' }}>Retry</button>
+          </div>
+        )}
 
         {/* Space Selector */}
         <div

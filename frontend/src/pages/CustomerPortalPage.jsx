@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { bookingService } from '../services/bookingService';
 import { paymentService } from '../services/paymentService';
 import { formatCurrency } from '../utils/currency';
-import { getSpaceCategoryLabel } from '../utils/constants';
+import { getSpaceCategoryLabel, ROLES } from '../utils/constants';
 
 const TABS = ['All', 'Upcoming', 'Pending', 'Completed', 'Cancelled'];
 
@@ -14,6 +14,8 @@ export default function CustomerPortalPage() {
   const [payments, setPayments] = useState([]);
   const [activeTab, setActiveTab] = useState('All');
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState('');
+  const [retryCount, setRetryCount] = useState(0);
   const [alertMsg, setAlertMsg] = useState('');
 
   // Profile edit state
@@ -41,12 +43,92 @@ export default function CustomerPortalPage() {
   }, [user]);
 
   useEffect(() => {
-    Promise.all([bookingService.getBookings(), paymentService.getPayments()]).then(([bData, pData]) => {
-      setBookings(bData);
-      setPayments(pData);
-      setLoading(false);
-    });
-  }, []);
+    let active = true;
+    const email = String(user?.email || '').trim().toLowerCase();
+    const cacheId = user?.id || email;
+    const cacheKey = cacheId ? `spaceflow_my_bookings_${encodeURIComponent(cacheId)}` : null;
+    const isCustomer = user?.role === ROLES.CUSTOMER;
+
+    const readCache = () => {
+      if (!cacheKey) return { bookings: [], payments: [] };
+      try {
+        const cached = JSON.parse(localStorage.getItem(cacheKey) || '{}');
+        return {
+          bookings: Array.isArray(cached.bookings) ? cached.bookings : [],
+          payments: Array.isArray(cached.payments) ? cached.payments : [],
+        };
+      } catch {
+        return { bookings: [], payments: [] };
+      }
+    };
+
+    const loadBookings = async () => {
+      setLoading(true);
+      setFetchError('');
+      const cached = readCache();
+      if (active && cached.bookings.length) {
+        setBookings(cached.bookings);
+        setPayments(cached.payments);
+      }
+
+      if (!user) {
+        if (active) {
+          setBookings([]);
+          setPayments([]);
+          setLoading(false);
+        }
+        return;
+      }
+
+      try {
+        const bookingResponse = await bookingService.getBookings(
+          isCustomer && user.id ? { customerId: user.id } : {}
+        );
+        if (!Array.isArray(bookingResponse)) {
+          throw new Error('Bookings could not be loaded. The server returned an unexpected response.');
+        }
+
+        const ownedBookings = isCustomer
+          ? bookingResponse.filter((booking) => {
+              const idMatches = Boolean(user.id && booking.customerId === user.id);
+              const emailMatches = Boolean(email && String(booking.customerEmail || '').trim().toLowerCase() === email);
+              return idMatches || emailMatches;
+            })
+          : bookingResponse;
+
+        const paymentResult = await Promise.allSettled([paymentService.getPayments()]);
+        const paymentResponse = paymentResult[0].status === 'fulfilled' ? paymentResult[0].value : null;
+        if (paymentResponse !== null && !Array.isArray(paymentResponse)) {
+          throw new Error('Payment details could not be loaded. Please retry.');
+        }
+
+        if (!active) return;
+        const validPayments = Array.isArray(paymentResponse) ? paymentResponse : cached.payments;
+        setBookings(ownedBookings);
+        setPayments(validPayments);
+        if (cacheKey) {
+          try {
+            localStorage.setItem(cacheKey, JSON.stringify({ bookings: ownedBookings, payments: validPayments }));
+          } catch { /* The live API response remains available if browser storage is full. */ }
+        }
+        if (paymentResult[0].status === 'rejected') {
+          setFetchError('Bookings loaded, but payment details are temporarily unavailable.');
+        }
+      } catch (error) {
+        if (!active) return;
+        if (!cached.bookings.length) {
+          setBookings([]);
+          setPayments(cached.payments);
+        }
+        setFetchError(error?.message || 'Unable to load bookings. Please try again.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    loadBookings();
+    return () => { active = false; };
+  }, [user, retryCount]);
 
   const getPaymentForBooking = (bookingId) => payments.find((p) => p.bookingId === bookingId);
 
@@ -197,10 +279,40 @@ export default function CustomerPortalPage() {
       </div>
 
       {/* Bookings List */}
+      {!loading && fetchError && bookings.length > 0 && (
+        <div role="status" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', padding: '0.75rem 1rem', marginBottom: '1rem', border: '1px solid #fde68a', borderRadius: '9px', backgroundColor: '#fffbeb', color: '#92400e', fontSize: '0.86rem' }}>
+          <span>{fetchError} Showing the last saved bookings.</span>
+          <button type="button" onClick={() => setRetryCount((count) => count + 1)} style={{ padding: '0.4rem 0.7rem', border: '1px solid #fcd34d', borderRadius: '7px', background: '#fff', color: '#92400e', fontWeight: 650, cursor: 'pointer' }}>Retry</button>
+        </div>
+      )}
       {loading ? (
-        <p>Loading your bookings...</p>
+        <div style={{ padding: '1.5rem', border: '1px solid #e2e8f0', borderRadius: '12px', backgroundColor: '#fff', color: '#64748b', textAlign: 'center' }} role="status">
+          Loading your bookings...
+        </div>
+      ) : fetchError && bookings.length === 0 ? (
+        <div style={{ padding: '1.5rem', border: '1px solid #fecaca', borderRadius: '12px', backgroundColor: '#fff', textAlign: 'center' }} role="alert">
+          <h3 style={{ margin: '0 0 0.4rem', color: '#991b1b', fontSize: '1rem' }}>We couldn’t load your bookings</h3>
+          <p style={{ margin: '0 0 1rem', color: '#64748b', fontSize: '0.9rem' }}>{fetchError}</p>
+          <button
+            type="button"
+            onClick={() => setRetryCount((count) => count + 1)}
+            style={{ padding: '0.55rem 1rem', border: 0, borderRadius: '8px', backgroundColor: '#2563eb', color: '#fff', fontWeight: 650, cursor: 'pointer' }}
+          >
+            Retry
+          </button>
+        </div>
       ) : filteredBookings.length === 0 ? (
-        <p style={{ color: '#64748b' }}>No bookings found in "{activeTab}".</p>
+        <div style={{ padding: '2rem 1.5rem', border: '1px dashed #cbd5e1', borderRadius: '12px', backgroundColor: '#fff', textAlign: 'center' }}>
+          <div aria-hidden="true" style={{ display: 'grid', placeItems: 'center', width: '2.75rem', height: '2.75rem', margin: '0 auto 0.75rem', borderRadius: '50%', backgroundColor: '#eff6ff', color: '#2563eb', fontSize: '1.35rem' }}>▤</div>
+          <h3 style={{ margin: '0 0 0.35rem', color: '#0f172a', fontSize: '1rem' }}>No bookings found</h3>
+          <p style={{ margin: 0, color: '#64748b', fontSize: '0.88rem' }}>There are no {activeTab === 'All' ? '' : `${activeTab.toLowerCase()} `}bookings to show right now.</p>
+          {fetchError && (
+            <div style={{ marginTop: '0.65rem', color: '#a16207', fontSize: '0.82rem' }}>
+              <p style={{ margin: '0 0 0.55rem' }}>{fetchError}</p>
+              <button type="button" onClick={() => setRetryCount((count) => count + 1)} style={{ padding: '0.4rem 0.7rem', border: '1px solid #fcd34d', borderRadius: '7px', background: '#fff', color: '#92400e', fontWeight: 650, cursor: 'pointer' }}>Retry</button>
+            </div>
+          )}
+        </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           {filteredBookings.map((b) => {

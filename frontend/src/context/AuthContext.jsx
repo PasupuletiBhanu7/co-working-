@@ -8,6 +8,7 @@ export const demoMode = import.meta.env.DEV && import.meta.env.VITE_DEMO_MODE !=
 function isNetworkOrTimeoutError(err) {
   const msg = String(err?.message || '').toLowerCase();
   return (
+    err?.isOffline === true ||
     msg.includes('timed out') ||
     msg.includes('backend unreachable') ||
     msg.includes('failed to fetch') ||

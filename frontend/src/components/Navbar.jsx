@@ -90,7 +90,9 @@ export default function Navbar() {
         </Link>
         {apiLive !== null && (
           <span
-            title={apiLive ? 'Connected to SpaceFlow Backend API' : 'Backend offline — running in Demo Mode'}
+            title={apiLive ? 'Connected to the shared SpaceFlow API' : 'Shared API unavailable or not configured. Check VITE_API_BASE_URL in frontend/.env.'}
+            role="status"
+            aria-live="polite"
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -113,7 +115,7 @@ export default function Navbar() {
                 backgroundColor: apiLive ? '#10B981' : '#F59E0B',
               }}
             />
-            {apiLive ? 'API Live' : 'Demo Mode'}
+            {apiLive ? 'API Live' : 'API Offline'}
           </span>
         )}
 
