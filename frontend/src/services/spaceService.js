@@ -188,7 +188,9 @@ export const spaceService = {
 
   // Reviews
   async getReviews(params = {}) {
-    const qs = new URLSearchParams(params).toString();
+    const sp = new URLSearchParams();
+    if (params?.spaceId) sp.set('spaceId', params.spaceId);
+    const qs = sp.toString();
     return apiRequest(`/reviews${qs ? `?${qs}` : ''}`);
   },
   async createReview(payload) { return apiRequest('/reviews', { method: 'POST', body: JSON.stringify(payload) }); },
