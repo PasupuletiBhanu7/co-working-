@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { bookingService } from '../services/bookingService';
 import { paymentService } from '../services/paymentService';
 import { spaceService } from '../services/spaceService';
+import { useAuth } from '../context/AuthContext';
 import { getThemeForCategory } from '../utils/theme';
 import { PROMO_COUPONS, evaluatePromoCoupon } from '../utils/promoCoupons';
 import { formatCurrency } from '../utils/currency';
@@ -12,6 +13,7 @@ const PAYMENT_METHODS = ['UPI', 'Card', 'Net Banking', 'Bank Transfer / Advance'
 
 export default function CheckoutPage() {
   const { bookingId } = useParams();
+  const { user, loading: authLoading } = useAuth();
   const [booking, setBooking] = useState(null);
   const [space, setSpace] = useState(null);
   const [payment, setPayment] = useState(null);
@@ -25,27 +27,39 @@ export default function CheckoutPage() {
   const [promoError, setPromoError] = useState('');
 
   useEffect(() => {
+    if (authLoading) return;
+    if (!user || user.isDemoFallback) {
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
     setLoading(true);
     bookingService
       .getBookingById(bookingId)
       .then(async (bkg) => {
+        if (cancelled) return;
         setBooking(bkg);
         try {
           const spc = await spaceService.getSpaceById(bkg.spaceId);
-          setSpace(spc);
+          if (!cancelled) setSpace(spc);
         } catch {
-          setSpace(null);
+          if (!cancelled) setSpace(null);
         }
-        const existingPayments = await paymentService.getPayments({ bookingId: bkg.id });
-        if (existingPayments.length > 0) {
-          setPayment(existingPayments[0]);
+        try {
+          const existingPayments = await paymentService.getPayments({ bookingId: bkg.id });
+          if (!cancelled && existingPayments.length > 0) {
+            setPayment(existingPayments[0]);
+          }
+        } catch {
+          // Leave payment empty if none could be loaded
         }
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       })
       .catch(() => {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       });
-  }, [bookingId]);
+    return () => { cancelled = true; };
+  }, [bookingId, authLoading, user]);
 
   if (loading) {
     return <div style={{ padding: '2rem', maxWidth: '960px', margin: '0 auto' }}>Loading checkout...</div>;

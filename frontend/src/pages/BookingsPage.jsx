@@ -14,7 +14,7 @@ import { getTodayDateInputValue, isDateTodayOrLater, PAST_DATE_ERROR } from '../
 
 export default function BookingsPage() {
   const [searchParams] = useSearchParams();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const today = getTodayDateInputValue();
 
   const [spaces, setSpaces] = useState([]);
@@ -27,6 +27,7 @@ export default function BookingsPage() {
   const [availabilityStatus, setAvailabilityStatus] = useState(null); // null | 'available' | 'conflict'
   const [approvalMode, setApprovalMode] = useState('instant'); // 'instant' | 'manual'
   const [bookingFeedback, setBookingFeedback] = useState('');
+  const [bookingFeedbackIsError, setBookingFeedbackIsError] = useState(false);
   const [visitorModalBooking, setVisitorModalBooking] = useState(null);
   const [teamMembers, setTeamMembers] = useState([]);
   const [memberInput, setMemberInput] = useState('');
@@ -81,15 +82,42 @@ export default function BookingsPage() {
   });
 
   useEffect(() => {
-    Promise.all([spaceService.getSpaces(), bookingService.getBookings()]).then(([spcData, bkgData]) => {
-      setSpaces(spcData);
-      setBookings(bkgData);
-      if (!selectedSpaceId && spcData.length > 0) {
-        setSelectedSpaceId(spcData[0].id);
-      }
-      setLoading(false);
-    });
+    let cancelled = false;
+    spaceService.getSpaces()
+      .then((spcData) => {
+        if (cancelled) return;
+        setSpaces(spcData);
+        setSelectedSpaceId((prev) => prev || (spcData.length > 0 ? spcData[0].id : ''));
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setBookingFeedbackIsError(true);
+        setBookingFeedback(err.message || 'Failed to load spaces from the backend API.');
+        setLoading(false);
+      });
+    return () => { cancelled = true; };
   }, []);
+
+  useEffect(() => {
+    if (authLoading) return;
+    if (!user || user.isDemoFallback) {
+      setBookings([]);
+      return;
+    }
+    let cancelled = false;
+    bookingService.getBookings()
+      .then((bkgData) => {
+        if (!cancelled) setBookings(Array.isArray(bkgData) ? bkgData : []);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setBookingFeedbackIsError(true);
+          setBookingFeedback(err.message || 'Failed to load bookings from the backend API.');
+        }
+      });
+    return () => { cancelled = true; };
+  }, [authLoading, user]);
 
   // Countdown timer for temporary slot hold
   useEffect(() => {
@@ -145,31 +173,41 @@ export default function BookingsPage() {
 
   const handleRecheckAvailability = async () => {
     setBookingFeedback('');
+    setBookingFeedbackIsError(false);
     const targetDate = isFunctionHall ? fhForm.startDate : cwForm.startDate;
     if (!isDateTodayOrLater(targetDate)) {
       setAvailabilityStatus(null);
       setHoldSeconds(0);
+      setBookingFeedbackIsError(true);
       setBookingFeedback(PAST_DATE_ERROR);
       return;
     }
-    const currentBookings = await bookingService.getBookings();
-    const targetSlot = isFunctionHall ? fhForm.timeSlot : `${cwForm.startTime} (${cwForm.planType})`;
+    try {
+      const currentBookings = await bookingService.getBookings();
+      const targetSlot = isFunctionHall ? fhForm.timeSlot : `${cwForm.startTime} (${cwForm.planType})`;
 
-    const hasConflict = currentBookings.some(
-      (b) =>
-        b.spaceId === selectedSpace?.id &&
-        b.startDate === targetDate &&
-        ['Pending', 'Awaiting payment', 'Confirmed'].includes(b.status) &&
-        (isFunctionHall ? b.timeSlot === targetSlot : true)
-    );
+      const hasConflict = currentBookings.some(
+        (b) =>
+          b.spaceId === selectedSpace?.id &&
+          b.startDate === targetDate &&
+          ['Pending', 'Awaiting payment', 'Confirmed'].includes(b.status) &&
+          (isFunctionHall ? b.timeSlot === targetSlot : true)
+      );
 
-    if (hasConflict) {
-      setAvailabilityStatus('conflict');
+      if (hasConflict) {
+        setAvailabilityStatus('conflict');
+        setHoldSeconds(0);
+        setBookingFeedbackIsError(true);
+        setBookingFeedback('Duplicate/overlapping booking detected for this date & slot. Please choose another date or slot.');
+      } else {
+        setAvailabilityStatus('available');
+        setHoldSeconds(300); // 5-minute temporary slot hold
+      }
+    } catch (err) {
+      setAvailabilityStatus(null);
       setHoldSeconds(0);
-      setBookingFeedback('Duplicate/overlapping booking detected for this date & slot. Please choose another date or slot.');
-    } else {
-      setAvailabilityStatus('available');
-      setHoldSeconds(300); // 5-minute temporary slot hold
+      setBookingFeedbackIsError(true);
+      setBookingFeedback(err.message || 'Unable to verify availability. Please sign in and try again.');
     }
   };
 
@@ -233,15 +271,21 @@ export default function BookingsPage() {
           }),
     };
 
-    const created = await bookingService.createBooking(payload);
-    setBookings((prev) => [created, ...prev]);
-    setHoldSeconds(0);
-    setAvailabilityStatus(null);
-    setBookingFeedback(
-      nextStatus === 'Awaiting payment'
-        ? `Booking ${created.id} created! Status: Awaiting payment (Instant Confirmation).`
-        : `Booking ${created.id} submitted! Status: Pending Property Approval.`
-    );
+    try {
+      const created = await bookingService.createBooking(payload);
+      setBookings((prev) => [created, ...prev]);
+      setHoldSeconds(0);
+      setAvailabilityStatus(null);
+      setBookingFeedbackIsError(false);
+      setBookingFeedback(
+        nextStatus === 'Awaiting payment'
+          ? `Booking ${created.id} created! Status: Awaiting payment (Instant Confirmation).`
+          : `Booking ${created.id} submitted! Status: Pending Property Approval.`
+      );
+    } catch (err) {
+      setBookingFeedbackIsError(true);
+      setBookingFeedback(err.message || 'Failed to create booking. Please check your details and try again.');
+    }
   };
 
   const formatTimer = (secs) => {
@@ -401,7 +445,7 @@ export default function BookingsPage() {
                     margin: '0.75rem 0 0',
                     fontSize: '0.88rem',
                     fontWeight: 600,
-                    color: availabilityStatus === 'conflict' ? '#dc2626' : '#15803d',
+                    color: bookingFeedbackIsError || availabilityStatus === 'conflict' ? '#dc2626' : '#15803d',
                   }}
                 >
                   {bookingFeedback}

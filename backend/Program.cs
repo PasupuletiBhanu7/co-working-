@@ -6,7 +6,10 @@ using SpaceFlow.Api.Repositories;
 using SpaceFlow.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.WebHost.UseUrls(builder.Configuration["ASPNETCORE_URLS"] ?? "http://localhost:5000");
+builder.WebHost.UseUrls(
+    builder.Configuration["ASPNETCORE_URLS"]
+    ?? builder.Configuration["Urls"]
+    ?? "http://0.0.0.0:5000");
 
 var secret = builder.Configuration["Auth:JwtSecret"] ?? builder.Configuration["JwtSettings:SecretKey"];
 if (string.IsNullOrWhiteSpace(secret) || secret.Length < 32)

@@ -88,9 +88,15 @@ export function AuthProvider({ children }) {
   const switchRole = async (newRole) => {
     if (!demoMode) return;
     setLoading(true);
-    try { applyUser(await authService.switchDemoRole(newRole)); }
-    catch { applyUser(buildDemoUser(`${String(newRole).toLowerCase()}@spaceflow.in`, newRole)); }
-    finally { setLoading(false); }
+    try {
+      const u = await authService.switchDemoRole(newRole);
+      localStorage.removeItem('spaceflow_demo_user');
+      applyUser(u);
+    } catch {
+      applyUser(buildDemoUser(`${String(newRole).toLowerCase()}@spaceflow.in`, newRole));
+    } finally {
+      setLoading(false);
+    }
   };
   const loginUser = async (email, password) => {
     try {

@@ -9,7 +9,7 @@ import { getSpaceCategoryLabel } from '../utils/constants';
 const TABS = ['All', 'Upcoming', 'Pending', 'Completed', 'Cancelled'];
 
 export default function CustomerPortalPage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [bookings, setBookings] = useState([]);
   const [payments, setPayments] = useState([]);
   const [activeTab, setActiveTab] = useState('All');
@@ -41,12 +41,30 @@ export default function CustomerPortalPage() {
   }, [user]);
 
   useEffect(() => {
-    Promise.all([bookingService.getBookings(), paymentService.getPayments()]).then(([bData, pData]) => {
-      setBookings(bData);
-      setPayments(pData);
+    if (authLoading) return;
+    if (!user || user.isDemoFallback) {
+      setBookings([]);
+      setPayments([]);
       setLoading(false);
-    });
-  }, []);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    setAlertMsg('');
+    Promise.all([bookingService.getBookings(), paymentService.getPayments()])
+      .then(([bData, pData]) => {
+        if (cancelled) return;
+        setBookings(Array.isArray(bData) ? bData : []);
+        setPayments(Array.isArray(pData) ? pData : []);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setAlertMsg(err.message || 'Failed to load bookings and payments from the backend API.');
+        setLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [authLoading, user]);
 
   const getPaymentForBooking = (bookingId) => payments.find((p) => p.bookingId === bookingId);
 
@@ -64,17 +82,21 @@ export default function CustomerPortalPage() {
     const isPaid = pay?.status === 'Paid';
     const nextStatus = isPaid ? 'Refund pending' : 'Cancelled';
 
-    const updated = await bookingService.updateBookingStatus(booking.id, nextStatus);
-    if (isPaid) {
-      const updatedPay = await paymentService.requestRefund(booking.id);
-      setPayments((prev) => prev.map((p) => (p.bookingId === booking.id ? updatedPay : p)));
+    try {
+      const updated = await bookingService.updateBookingStatus(booking.id, nextStatus);
+      if (isPaid) {
+        const updatedPay = await paymentService.requestRefund(booking.id);
+        setPayments((prev) => prev.map((p) => (p.bookingId === booking.id ? updatedPay : p)));
+      }
+      setBookings((prev) => prev.map((b) => (b.id === booking.id ? updated : b)));
+      setAlertMsg(
+        isPaid
+          ? `Cancellation requested for ${booking.id}. Status updated to "Refund pending".`
+          : `Booking ${booking.id} has been cancelled.`
+      );
+    } catch (err) {
+      setAlertMsg(err.message || 'Failed to cancel booking.');
     }
-    setBookings((prev) => prev.map((b) => (b.id === booking.id ? updated : b)));
-    setAlertMsg(
-      isPaid
-        ? `Cancellation requested for ${booking.id}. Status updated to "Refund pending".`
-        : `Booking ${booking.id} has been cancelled.`
-    );
   };
 
   const handleFeedbackSubmit = (bookingId) => {
