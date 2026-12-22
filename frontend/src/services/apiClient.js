@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 function resolveRawBaseUrl() {
   const configured =
     typeof import.meta !== 'undefined' && typeof import.meta.env?.VITE_API_BASE_URL === 'string'
@@ -26,15 +27,69 @@ const RAW_BASE = resolveRawBaseUrl();
 const BASE_URL = RAW_BASE.replace(/\/+$/, '').endsWith('/api')
   ? RAW_BASE.replace(/\/+$/, '')
   : `${RAW_BASE.replace(/\/+$/, '')}/api`;
+=======
+const RAW_BASE = typeof import.meta !== 'undefined'
+  ? String(import.meta.env?.VITE_API_BASE_URL || '').trim().replace(/^["']|["']$/g, '')
+  : '';
+const NORMALIZED_BASE = RAW_BASE.replace(/\/+$/, '');
+const BASE_URL = !NORMALIZED_BASE
+  ? null
+  : NORMALIZED_BASE.endsWith('/api')
+    ? NORMALIZED_BASE
+    : `${NORMALIZED_BASE}/api`;
+
+export function getApiBaseUrl() {
+  return BASE_URL;
+}
+
+export class ApiConnectionError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'ApiConnectionError';
+    this.isOffline = true;
+  }
+}
+
+function notifyConnectionError(error, skipOfflineEvent) {
+  if (skipOfflineEvent || typeof window === 'undefined') return;
+  window.dispatchEvent(
+    new CustomEvent('spaceflow:connection-error', {
+      detail: { message: error?.message || 'Backend server unreachable.' },
+    })
+  );
+}
+>>>>>>> 350f968860aefdb721adfb60e74ae956ada44ba9
 
 export { BASE_URL };
 
 export async function checkHealth() {
-  return apiRequest('/health', { timeoutMs: 8000 });
+  const data = await apiRequest('/health', {
+    timeoutMs: 5000,
+    cache: 'no-store',
+    skipOfflineEvent: true,
+  });
+  if (!data || typeof data !== 'object' || String(data.status || '').toLowerCase() !== 'ok') {
+    throw new ApiConnectionError(
+      `Backend server at ${BASE_URL} did not return a valid health status.`
+    );
+  }
+  return data;
 }
 
 export async function apiRequest(path, options = {}) {
-  const { timeoutMs = 8000, headers: customHeaders, signal: externalSignal, ...fetchOptions } = options;
+  const {
+    timeoutMs = 8000,
+    headers: customHeaders,
+    signal: externalSignal,
+    skipOfflineEvent = false,
+    ...fetchOptions
+  } = options;
+
+  if (!BASE_URL) {
+    const err = new ApiConnectionError("Backend unreachable: set VITE_API_BASE_URL to the backend team's shared API base URL.");
+    notifyConnectionError(err, skipOfflineEvent);
+    throw err;
+  }
   const token = typeof window !== 'undefined' ? localStorage.getItem('spaceflow_token') : null;
   const headers = {
     'Content-Type': 'application/json',
@@ -63,7 +118,16 @@ export async function apiRequest(path, options = {}) {
     });
   } catch (err) {
     if (err.name === 'AbortError') {
-      throw new Error('Request timed out (backend unreachable)');
+      const connectionErr = new ApiConnectionError(`Request timed out (backend unreachable at ${BASE_URL})`);
+      if (!externalSignal?.aborted) {
+        notifyConnectionError(connectionErr, skipOfflineEvent);
+      }
+      throw connectionErr;
+    }
+    if (err instanceof TypeError) {
+      const connectionErr = new ApiConnectionError(`Backend unreachable at ${BASE_URL}. Check VITE_API_BASE_URL and the backend team's API availability.`);
+      notifyConnectionError(connectionErr, skipOfflineEvent);
+      throw connectionErr;
     }
     throw err;
   } finally {
