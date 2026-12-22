@@ -44,11 +44,21 @@ export default function CustomerPortalPage() {
 
   useEffect(() => {
     if (authLoading) return;
+<<<<<<< HEAD
+=======
+    if (!user || user.isDemoFallback) {
+      setBookings([]);
+      setPayments([]);
+      setLoading(false);
+      return;
+    }
+
+>>>>>>> 8c11468c2099c3cf0b493f1704080e8e6735cd00
     let active = true;
-    const email = String(user?.email || '').trim().toLowerCase();
-    const cacheId = user?.id || email;
+    const email = String(user.email || '').trim().toLowerCase();
+    const cacheId = user.id || email;
     const cacheKey = cacheId ? `spaceflow_my_bookings_${encodeURIComponent(cacheId)}` : null;
-    const isCustomer = user?.role === ROLES.CUSTOMER;
+    const isCustomer = user.role === ROLES.CUSTOMER;
 
     const readCache = () => {
       if (!cacheKey) return { bookings: [], payments: [] };
@@ -70,15 +80,6 @@ export default function CustomerPortalPage() {
       if (active && cached.bookings.length) {
         setBookings(cached.bookings);
         setPayments(cached.payments);
-      }
-
-      if (!user) {
-        if (active) {
-          setBookings([]);
-          setPayments([]);
-          setLoading(false);
-        }
-        return;
       }
 
       try {

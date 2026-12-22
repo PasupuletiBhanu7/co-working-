@@ -84,13 +84,42 @@ export default function BookingsPage() {
   });
 
   useEffect(() => {
-    let active = true;
-    const loadBookingFlow = async () => {
-      setLoading(true);
-      setLoadError('');
-      try {
-        const [spaceData, bookingData] = await Promise.all([
-          spaceService.getSpaces(),
+    let cancelled = false;
+    setLoading(true);
+    setLoadError('');
+    spaceService.getSpaces()
+      .then((spcData) => {
+        if (cancelled) return;
+        setSpaces(spcData);
+        setSelectedSpaceId((prev) => prev || (spcData.length > 0 ? spcData[0].id : ''));
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setBookingFeedbackIsError(true);
+        setBookingFeedback(err.message || 'Failed to load spaces from the backend API.');
+        setLoadError(err.message || 'Unable to load booking data. Check the API connection and retry.');
+        setLoading(false);
+      });
+    return () => { cancelled = true; };
+          bookingService.getBookings(),
+        ]);
+        if (!Array.isArray(spaceData) || !Array.isArray(bookingData)) {
+          throw new Error('The server returned an invalid response while loading the booking flow.');
+        }
+        if (!active) return;
+        setSpaces(spaceData);
+        setBookings(bookingData);
+        setSelectedSpaceId((current) => current || spaceData[0]?.id || '');
+      } catch (error) {
+        if (!active) return;
+        setLoadError(error?.message || 'Unable to load booking data. Check the API connection and retry.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    loadBookingFlow();
+    return () => { active = false; };
           bookingService.getBookings(),
         ]);
         if (!Array.isArray(spaceData) || !Array.isArray(bookingData)) {
