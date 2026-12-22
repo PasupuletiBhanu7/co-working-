@@ -492,13 +492,7 @@ export default function SpaceDetailPage() {
         )}
 
         {/* Main 2-column layout */}
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '1.25rem',
-          }}
-        >
+        <div className="space-detail-main-grid">
           {/* Overview cards */}
           <div className={`space-detail-overview-grid${space.category === 'Function Hall' ? ' space-detail-overview-grid-banquet' : ''}`}>
             <section

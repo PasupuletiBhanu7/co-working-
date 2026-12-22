@@ -649,3 +649,23 @@ img, svg {
   }
 }
 
+
+/* SpaceDetailPage Responsive 2-Column Layout */
+.space-detail-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .space-detail-main-grid {
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 1.5rem;
+  }
+
+  .space-detail-sidebar {
+    position: sticky;
+    top: 5rem;
+  }
+}
