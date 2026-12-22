@@ -2885,15 +2885,15 @@ export default function SpaceDetailPage() {
           </form>
         </div>
       )}
-      {/* Sticky Mobile / Detail Booking Bar */}
+      {/* Sticky Mobile Booking Bar (mobile only) */}
       <div
-        className="glass-surface"
+        className="glass-surface space-detail-mobile-bar"
         style={{
           position: 'fixed',
           bottom: 0,
           left: 0,
           right: 0,
-          zIndex: 90,
+          zIndex: 40,
           borderTop: `1px solid ${theme.cardBorder}`,
           padding: '0.75rem 1rem',
         }}

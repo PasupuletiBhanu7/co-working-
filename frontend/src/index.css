@@ -669,3 +669,9 @@ img, svg {
     top: 5rem;
   }
 }
+
+@media (min-width: 1024px) {
+  .space-detail-mobile-bar {
+    display: none !important;
+  }
+}
