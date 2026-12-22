@@ -1,12 +1,11 @@
 import { apiRequest } from './apiClient';
 
 export const supportService = {
-  async getMyThread(customerId, email) {
-    const params = new URLSearchParams();
+  async getMyThread(customerId) {
     const guestThread = !customerId ? sessionStorage.getItem('spaceflow_guest_thread') : null;
-    if (customerId) params.set('customerId', customerId);
-    if (email) params.set('email', email);
-    return apiRequest(`/support/my-thread?${params.toString()}`, { headers: guestThread ? { 'X-Guest-Thread': guestThread } : {} });
+    return apiRequest('/support/my-thread', {
+      headers: guestThread ? { 'X-Guest-Thread': guestThread } : {},
+    });
   },
 
   async sendMessage(payload) {

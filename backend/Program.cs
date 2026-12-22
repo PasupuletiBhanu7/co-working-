@@ -93,6 +93,9 @@ app.UseSwaggerUI(o =>
 });
 app.UseMiddleware<ApiExceptionMiddleware>();
 
+app.MapMethods("/", new[] { "GET", "HEAD" }, () =>
+    Results.Json(new { status = "ok", service = "SpaceFlow Backend API (.NET)", health = "/api/health", swagger = "/swagger", timestamp = DateTime.UtcNow }));
+
 app.MapGet("/api/health", () =>
     Results.Json(new { status = "ok", service = "SpaceFlow Backend API (.NET)", timestamp = DateTime.UtcNow }));
 
