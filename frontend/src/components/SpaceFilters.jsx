@@ -8,13 +8,16 @@ import CityAutocomplete from './CityAutocomplete';
 
 const FACILITY_OPTIONS = ['Wi-Fi', 'Projector', 'Parking', 'Catering', 'AV', 'Whiteboard', 'Coffee & Tea'];
 
-export default function SpaceFilters({ filters, onChange, onReset, theme, spaces = [] }) {
+export default function SpaceFilters({ filters, onChange, onReset, theme, spaces = [], cities = [], filterMetadata = null }) {
   const subTypeOptions =
     filters.category === SPACE_CATEGORIES.COWORKING
-      ? COWORKING_SUBTYPES
+      ? filterMetadata?.subTypes?.coworking || COWORKING_SUBTYPES
       : filters.category === SPACE_CATEGORIES.FUNCTION_HALL
-      ? FUNCTION_HALL_SUBTYPES.filter((subType) => ['Wedding Hall', 'Reception Hall', 'Birthday/Party Venue'].includes(subType))
-      : [...COWORKING_SUBTYPES, ...FUNCTION_HALL_SUBTYPES];
+      ? filterMetadata?.subTypes?.functionHall || FUNCTION_HALL_SUBTYPES.filter((subType) => ['Wedding Hall', 'Reception Hall', 'Birthday/Party Venue'].includes(subType))
+      : [...(filterMetadata?.subTypes?.coworking || COWORKING_SUBTYPES), ...(filterMetadata?.subTypes?.functionHall || FUNCTION_HALL_SUBTYPES)];
+  const facilityOptions = filterMetadata?.facilities?.length ? filterMetadata.facilities : FACILITY_OPTIONS;
+  const timeSlotOptions = filterMetadata?.timeSlots?.length ? filterMetadata.timeSlots : ['Morning (08:00 - 12:00)', 'Afternoon (12:00 - 17:00)', 'Evening (17:00 - 23:00)', 'Full Day'];
+  const categoryOptions = filterMetadata?.categories?.length ? filterMetadata.categories : [SPACE_CATEGORIES.COWORKING, SPACE_CATEGORIES.FUNCTION_HALL];
 
   const toggleFacility = (facility) => {
     const current = filters.facilities || [];
@@ -84,6 +87,7 @@ export default function SpaceFilters({ filters, onChange, onReset, theme, spaces
             value={filters.city}
             onChange={(val) => onChange({ ...filters, city: val })}
             spaces={spaces}
+            cities={cities}
             placeholder="Search city (e.g. Hyderabad, Bengaluru)"
             inputStyle={inputStyle}
           />
@@ -99,8 +103,9 @@ export default function SpaceFilters({ filters, onChange, onReset, theme, spaces
             style={inputStyle}
           >
             <option value="">All Categories</option>
-            <option value={SPACE_CATEGORIES.COWORKING}>Co-Working</option>
-            <option value={SPACE_CATEGORIES.FUNCTION_HALL}>Banquet Hall</option>
+            {categoryOptions.map((category) => (
+              <option key={category} value={category}>{category === SPACE_CATEGORIES.FUNCTION_HALL ? 'Banquet Hall' : category}</option>
+            ))}
           </select>
         </div>
 
@@ -146,10 +151,7 @@ export default function SpaceFilters({ filters, onChange, onReset, theme, spaces
             style={inputStyle}
           >
             <option value="">Any Time / Duration</option>
-            <option value="Morning (08:00 - 12:00)">Morning (08:00 - 12:00)</option>
-            <option value="Afternoon (12:00 - 17:00)">Afternoon (12:00 - 17:00)</option>
-            <option value="Evening (17:00 - 23:00)">Evening (17:00 - 23:00)</option>
-            <option value="Full Day">Full Day</option>
+            {timeSlotOptions.map((timeSlot) => <option key={timeSlot} value={timeSlot}>{timeSlot}</option>)}
           </select>
         </div>
 
@@ -174,7 +176,7 @@ export default function SpaceFilters({ filters, onChange, onReset, theme, spaces
           Facilities &amp; Amenities
         </span>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-          {FACILITY_OPTIONS.map((fac) => {
+          {facilityOptions.map((fac) => {
             const active = (filters.facilities || []).includes(fac);
             return (
               <button

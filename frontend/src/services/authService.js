@@ -52,11 +52,17 @@ export const authService = {
     });
   },
 
-  async getUsers() {
-    return apiRequest('/users');
+  async getUsers(filters = {}) {
+    const query = new URLSearchParams(Object.entries(filters).filter(([, value]) => value !== undefined && value !== null && value !== '')).toString();
+    return apiRequest(`/users${query ? `?${query}` : ''}`);
   },
 
-  async getAdminUsers() {
-    return apiRequest('/admin/users');
+  async getAdminUsers(filters = {}) {
+    const query = new URLSearchParams(Object.entries(filters).filter(([, value]) => value !== undefined && value !== null && value !== '')).toString();
+    return apiRequest(`/admin/users${query ? `?${query}` : ''}`);
+  },
+
+  async getAllUsers(filters = {}) {
+    return this.getAdminUsers(filters);
   },
 };

@@ -14,6 +14,41 @@ export const bookingService = {
     return apiRequest(`/bookings/${id}`);
   },
 
+  async calculateQuote(payload) {
+    return apiRequest('/bookings/quote', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async getTeamMembers(bookingId) {
+    return apiRequest(`/bookings/${encodeURIComponent(bookingId)}/team-members`);
+  },
+
+  async addTeamMember(bookingId, member) {
+    return apiRequest(`/bookings/${encodeURIComponent(bookingId)}/team-members`, {
+      method: 'POST',
+      body: JSON.stringify(typeof member === 'string' ? { member } : member),
+    });
+  },
+
+  async removeTeamMember(bookingId, memberId) {
+    return apiRequest(`/bookings/${encodeURIComponent(bookingId)}/team-members/${encodeURIComponent(memberId)}`, {
+      method: 'DELETE',
+    });
+  },
+
+  async getVisitorPasses(bookingId) {
+    return apiRequest(`/bookings/${encodeURIComponent(bookingId)}/visitor-passes`);
+  },
+
+  async issueVisitorPass(bookingId, visitor) {
+    return apiRequest(`/bookings/${encodeURIComponent(bookingId)}/visitor-passes`, {
+      method: 'POST',
+      body: JSON.stringify(visitor),
+    });
+  },
+
   async holdSlot(payload) {
     return apiRequest('/bookings/hold', {
       method: 'POST',

@@ -4,6 +4,7 @@ export default function CityAutocomplete({
   value,
   onChange,
   spaces = [],
+  cities = [],
   placeholder = 'Search city (e.g. Hyderabad, Bengaluru)',
   inputStyle = {},
 }) {
@@ -18,8 +19,17 @@ export default function CityAutocomplete({
         counts[s.city] = (counts[s.city] || 0) + 1;
       }
     });
-    return Object.entries(counts).map(([city, count]) => ({ city, count }));
-  }, [spaces]);
+    const derived = Object.entries(counts).map(([city, count]) => ({ city, count }));
+    const merged = new Map(derived.map((item) => [item.city.toLowerCase(), item]));
+    cities.forEach((item) => {
+      const city = typeof item === 'string' ? item : item?.city || item?.name;
+      if (!city) return;
+      const key = city.toLowerCase();
+      const previous = merged.get(key);
+      merged.set(key, { city, count: Number(item?.count ?? item?.spaceCount ?? previous?.count ?? 0) });
+    });
+    return [...merged.values()];
+  }, [spaces, cities]);
 
   const filtered = useMemo(() => {
     const q = (value || '').trim().toLowerCase();

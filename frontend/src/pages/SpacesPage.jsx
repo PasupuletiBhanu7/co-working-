@@ -13,7 +13,10 @@ export default function SpacesPage() {
   const [searchParams] = useSearchParams();
   const [spaces, setSpaces] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [cityOptions, setCityOptions] = useState([]);
+  const [filterMetadata, setFilterMetadata] = useState(null);
   const [compareList, setCompareList] = useState([]);
+  const [comparisonSpaces, setComparisonSpaces] = useState([]);
   const [compareOpen, setCompareOpen] = useState(false);
   const [viewMode, setViewMode] = useState('list');
 
@@ -35,7 +38,28 @@ export default function SpacesPage() {
     });
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    Promise.all([spaceService.getCities(), spaceService.getFilterMetadata()])
+      .then(([cities, metadata]) => {
+        if (!active) return;
+        setCityOptions(Array.isArray(cities) ? cities : []);
+        setFilterMetadata(metadata || null);
+      })
+      .catch(() => { /* Existing filter controls remain available from local space data. */ });
+    return () => { active = false; };
+  }, []);
+
   const theme = getThemeForCategory(filters.category);
+
+  const handleOpenComparison = async () => {
+    setComparisonSpaces(compareList);
+    setCompareOpen(true);
+    try {
+      const result = await spaceService.compareSpaces(compareList.map((space) => space.id));
+      if (Array.isArray(result) && result.length > 0) setComparisonSpaces(result);
+    } catch { /* The already selected cards remain the offline comparison source. */ }
+  };
 
   const filteredSpaces = useMemo(() => {
     return spaces.filter((s) => {
@@ -166,7 +190,7 @@ export default function SpacesPage() {
           )}
         </div>
 
-        <SpaceFilters filters={filters} onChange={setFilters} onReset={handleReset} theme={theme} spaces={spaces} />
+        <SpaceFilters filters={filters} onChange={setFilters} onReset={handleReset} theme={theme} spaces={spaces} cities={cityOptions} filterMetadata={filterMetadata} />
 
         {/* Active Removable Filter Chips */}
         {(filters.city || filters.category || filters.subType || filters.minCapacity) && (
@@ -344,7 +368,7 @@ export default function SpacesPage() {
           </div>
           <button
             type="button"
-            onClick={() => setCompareOpen(true)}
+            onClick={handleOpenComparison}
             style={{ padding: '0.45rem 0.95rem', borderRadius: '8px', border: 'none', backgroundColor: '#2563eb', color: '#fff', fontWeight: 700, cursor: 'pointer' }}
           >
             Compare Now
@@ -397,8 +421,8 @@ export default function SpacesPage() {
                 ✕
               </button>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: `repeat(${compareList.length}, minmax(220px, 1fr))`, gap: '1rem', overflowX: 'auto' }}>
-              {compareList.map((s) => (
+            <div style={{ display: 'grid', gridTemplateColumns: `repeat(${comparisonSpaces.length || compareList.length}, minmax(220px, 1fr))`, gap: '1rem', overflowX: 'auto' }}>
+              {(comparisonSpaces.length ? comparisonSpaces : compareList).map((s) => (
                 <div key={s.id} style={{ border: '1px solid #e2e8f0', borderRadius: '12px', padding: '1rem' }}>
                   <img
                     src={s.images?.[0] || '/images/default-space.svg'}

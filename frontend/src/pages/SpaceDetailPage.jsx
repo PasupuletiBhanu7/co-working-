@@ -36,6 +36,7 @@ export default function SpaceDetailPage() {
   const [selectedZone, setSelectedZone] = useState('Window Hot Desks');
   const [selectedDate, setSelectedDate] = useState(() => getTodayDateInputValue());
   const [selectedDateInfo, setSelectedDateInfo] = useState(null);
+  const [apiOccupiedZones, setApiOccupiedZones] = useState([]);
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [isFloorLayoutOpen, setIsFloorLayoutOpen] = useState(false);
   const [selectedHallZones, setSelectedHallZones] = useState([
@@ -77,6 +78,20 @@ export default function SpaceDetailPage() {
         setLoading(false);
       });
   }, [id]);
+
+  useEffect(() => {
+    if (!space?.id || !selectedDate) {
+      setApiOccupiedZones([]);
+      return undefined;
+    }
+    let active = true;
+    spaceService.getSpaceZones(space.id, selectedDate)
+      .then((result) => {
+        if (active) setApiOccupiedZones(Array.isArray(result?.occupiedZones) ? result.occupiedZones : []);
+      })
+      .catch(() => { if (active) setApiOccupiedZones([]); });
+    return () => { active = false; };
+  }, [space?.id, selectedDate]);
 
   useEffect(() => {
     if (!space || isGalleryPaused) return undefined;
@@ -1466,7 +1481,7 @@ export default function SpaceDetailPage() {
                 prev.includes(zoneId) ? prev.filter((z) => z !== zoneId) : [...prev, zoneId]
               );
             }}
-            occupiedZones={selectedDateInfo?.occupiedZones || []}
+            occupiedZones={[...new Set([...(selectedDateInfo?.occupiedZones || []), ...apiOccupiedZones])]}
             accentColor={theme.primary}
           />
         </div>

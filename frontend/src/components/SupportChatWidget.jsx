@@ -35,8 +35,19 @@ export default function SupportChatWidget() {
   ]);
   const [thread, setThread] = useState(null);
   const [adminMessages, setAdminMessages] = useState([]);
+  const [faqs, setFaqs] = useState(QUICK_FAQS);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    supportService.getFaqs()
+      .then((data) => {
+        if (active && Array.isArray(data) && data.length > 0) setFaqs(data);
+      })
+      .catch(() => { /* Keep the built-in FAQ list available when the API is offline. */ });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => { setThread(null); setAdminMessages([]); }, [user?.id]);
 
@@ -200,7 +211,7 @@ export default function SupportChatWidget() {
                 </div>
               ))}
               <div style={{ marginTop: '0.4rem', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-                {QUICK_FAQS.map((faq) => (
+                {faqs.map((faq) => (
                   <button
                     key={faq.q}
                     type="button"

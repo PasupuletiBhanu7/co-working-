@@ -1,6 +1,10 @@
 import { apiRequest } from './apiClient';
 
 export const adminService = {
+  async getPlatformStats() {
+    return apiRequest('/reports/platform');
+  },
+
   async getAdminStats() {
     return apiRequest('/admin/stats');
   },

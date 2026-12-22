@@ -66,6 +66,54 @@ export const spaceService = {
     }
   },
 
+  async getCities() {
+    try {
+      const cities = await apiRequest('/spaces/cities');
+      if (Array.isArray(cities)) return cities;
+    } catch { /* Keep the city filter usable from the existing demo spaces when offline. */ }
+    const counts = mockSpaces.reduce((result, space) => {
+      if (space.city) result[space.city] = (result[space.city] || 0) + 1;
+      return result;
+    }, {});
+    return Object.entries(counts).map(([city, count]) => ({ city, count }));
+  },
+
+  async getFilterMetadata() {
+    try {
+      const metadata = await apiRequest('/spaces/filters');
+      if (metadata && typeof metadata === 'object') return metadata;
+    } catch { /* Use the matching demo values when the shared API is offline. */ }
+    const cities = await this.getCities();
+    return {
+      categories: [...new Set(mockSpaces.map((space) => space.category))],
+      subTypes: {
+        coworking: [...new Set(mockSpaces.filter((space) => space.category === 'Co-Working').map((space) => space.subType))],
+        functionHall: [...new Set(mockSpaces.filter((space) => space.category === 'Function Hall').map((space) => space.subType))],
+      },
+      timeSlots: ['Morning (08:00 - 12:00)', 'Afternoon (12:00 - 17:00)', 'Evening (17:00 - 23:00)', 'Full Day'],
+      facilities: [...new Set(mockSpaces.flatMap((space) => space.amenities || []))],
+      cities,
+    };
+  },
+
+  async compareSpaces(ids = []) {
+    const cleanIds = (Array.isArray(ids) ? ids : String(ids).split(',')).filter(Boolean).slice(0, 3);
+    if (cleanIds.length === 0) return [];
+    const params = new URLSearchParams({ ids: cleanIds.join(',') });
+    try {
+      const result = await apiRequest(`/spaces/compare?${params.toString()}`);
+      if (Array.isArray(result)) return withCoordinates(result);
+    } catch { /* Compare can still use the already loaded demo cards offline. */ }
+    return withCoordinates(mockSpaces.filter((space) => cleanIds.includes(space.id)));
+  },
+
+  async getSpaceZones(spaceId, date) {
+    const params = new URLSearchParams();
+    if (date) params.set('date', date);
+    const query = params.toString();
+    return apiRequest(`/spaces/${encodeURIComponent(spaceId)}/zones${query ? `?${query}` : ''}`);
+  },
+
   async createSpace(newSpace) {
     return apiRequest('/spaces', {
       method: 'POST',

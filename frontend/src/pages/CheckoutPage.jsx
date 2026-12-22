@@ -4,6 +4,8 @@ import { bookingService } from '../services/bookingService';
 import { paymentService } from '../services/paymentService';
 import { spaceService } from '../services/spaceService';
 import { useAuth } from '../context/AuthContext';
+import { couponService } from '../services/couponService';
+import { ApiConnectionError } from '../services/apiClient';
 import { getThemeForCategory } from '../utils/theme';
 import { PROMO_COUPONS, evaluatePromoCoupon } from '../utils/promoCoupons';
 import { formatCurrency } from '../utils/currency';
@@ -25,6 +27,7 @@ export default function CheckoutPage() {
   const [promoInput, setPromoInput] = useState('');
   const [appliedPromo, setAppliedPromo] = useState(null);
   const [promoError, setPromoError] = useState('');
+  const [promoOptions, setPromoOptions] = useState(PROMO_COUPONS);
 
   useEffect(() => {
     if (authLoading) return;
@@ -61,6 +64,16 @@ export default function CheckoutPage() {
     return () => { cancelled = true; };
   }, [bookingId, authLoading, user]);
 
+  useEffect(() => {
+    let active = true;
+    couponService.getCoupons()
+      .then((coupons) => {
+        if (active && Array.isArray(coupons)) setPromoOptions(coupons);
+      })
+      .catch(() => { /* Keep the built-in coupon options usable offline. */ });
+    return () => { active = false; };
+  }, []);
+
   if (loading) {
     return <div style={{ padding: '2rem', maxWidth: '960px', margin: '0 auto' }}>Loading checkout...</div>;
   }
@@ -81,13 +94,24 @@ export default function CheckoutPage() {
   const promoDiscount = appliedPromo?.discount || 0;
   const totalAmount = Math.max(0, rawTotal - promoDiscount);
 
-  const handleApplyPromo = (codeToApply) => {
+  const handleApplyPromo = async (codeToApply) => {
     const baseAmount = Math.round(rawTotal / 1.18);
-    const result = evaluatePromoCoupon(codeToApply, {
+    const quoteInputs = {
       baseAmount,
       category: booking.spaceCategory || space?.category || '',
       seats: booking.quantity || booking.occupancy || 1,
-    });
+    };
+    let result;
+    try {
+      result = await couponService.validateCoupon({ code: codeToApply, ...quoteInputs });
+    } catch (error) {
+      if (!(error instanceof ApiConnectionError || error?.isOffline)) {
+        setPromoError(error?.message || 'Unable to validate this promo code.');
+        setAppliedPromo(null);
+        return;
+      }
+      result = evaluatePromoCoupon(codeToApply, quoteInputs);
+    }
     if (!result.valid) {
       setPromoError(result.error);
       setAppliedPromo(null);
@@ -483,7 +507,7 @@ export default function CheckoutPage() {
           )}
         </div>
         <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', marginTop: '0.6rem' }}>
-          {PROMO_COUPONS.map((c) => (
+          {promoOptions.map((c) => (
             <button
               key={c.code}
               type="button"

@@ -1,5 +1,6 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatCurrency } from '../utils/currency';
+import { cateringService } from '../services/cateringService';
 
 export const CATERING_COURSES = [
   {
@@ -52,7 +53,7 @@ export const CATERING_COURSES = [
   },
 ];
 
-export function calculateCateringSummary(catering) {
+export function calculateCateringSummary(catering, courses = CATERING_COURSES) {
   if (!catering?.enabled) {
     return {
       vegPerPlateCost: 0,
@@ -62,7 +63,7 @@ export function calculateCateringSummary(catering) {
   }
 
   const selected = catering.selectedDishes || [];
-  const allItems = CATERING_COURSES.flatMap((c) => c.items);
+  const allItems = courses.flatMap((course) => course.items || []);
 
   const vegItemsCost = selected.reduce((sum, name) => {
     const item = allItems.find((i) => i.name === name && i.type === 'veg');
@@ -93,6 +94,8 @@ export function calculateCateringSummary(catering) {
 }
 
 export default function CateringMenuBuilder({ value, onChange, theme }) {
+  const [courses, setCourses] = useState(CATERING_COURSES);
+  const estimateRequest = useRef(0);
   const catering = value || {
     enabled: false,
     menuType: 'Pure Veg',
@@ -101,12 +104,32 @@ export default function CateringMenuBuilder({ value, onChange, theme }) {
     selectedDishes: ['Paneer Tikka', 'Dal Makhani', 'Veg Dum Biryani', 'Gulab Jamun with Ice Cream'],
   };
 
-  const summary = useMemo(() => calculateCateringSummary(catering), [catering]);
+  useEffect(() => {
+    let active = true;
+    cateringService.getMenu()
+      .then((data) => {
+        if (!active || !Array.isArray(data?.courses)) return;
+        setCourses(data.courses);
+      })
+      .catch(() => { /* Keep the built-in menu available when the shared API is offline. */ });
+    return () => { active = false; };
+  }, []);
+
+  const summary = useMemo(() => calculateCateringSummary(catering, courses), [catering, courses]);
 
   const update = (patch) => {
     const next = { ...catering, ...patch };
-    const nextSummary = calculateCateringSummary(next);
+    const nextSummary = calculateCateringSummary(next, courses);
     onChange({ ...next, ...nextSummary });
+    const requestId = ++estimateRequest.current;
+    if (next.enabled) {
+      cateringService.estimate(next)
+        .then((estimate) => {
+          if (requestId !== estimateRequest.current || !Number.isFinite(Number(estimate?.totalCateringCost))) return;
+          onChange({ ...next, ...estimate });
+        })
+        .catch(() => { /* Keep the local estimator active when the shared API is offline. */ });
+    }
   };
 
   const toggleDish = (dishName) => {
@@ -199,7 +222,7 @@ export default function CateringMenuBuilder({ value, onChange, theme }) {
 
           {/* Course-grouped Dish Checklist */}
           <div style={{ maxHeight: '240px', overflowY: 'auto', paddingRight: '0.25rem', display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-            {CATERING_COURSES.map((group) => {
+            {courses.map((group) => {
               const visibleItems = group.items.filter(
                 (item) => catering.menuType !== 'Pure Veg' || item.type === 'veg'
               );

@@ -23,18 +23,12 @@ function resolveRawBaseUrl() {
 }
 
 const RAW_BASE = resolveRawBaseUrl();
-<<<<<<< HEAD
 const NORMALIZED_BASE = RAW_BASE.replace(/\/+$/, '');
 const BASE_URL = !NORMALIZED_BASE
   ? null
   : NORMALIZED_BASE.endsWith('/api')
     ? NORMALIZED_BASE
     : `${NORMALIZED_BASE}/api`;
-=======
-const BASE_URL = RAW_BASE.replace(/\/+$/, '').endsWith('/api')
-  ? RAW_BASE.replace(/\/+$/, '')
-  : `${RAW_BASE.replace(/\/+$/, '')}/api`;
->>>>>>> 8c11468c2099c3cf0b493f1704080e8e6735cd00
 
 export function getApiBaseUrl() {
   return BASE_URL;

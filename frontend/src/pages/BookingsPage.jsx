@@ -26,17 +26,37 @@ export default function BookingsPage() {
 
   // Availability & Hold Timer state
   const [holdSeconds, setHoldSeconds] = useState(0);
+  const [holdId, setHoldId] = useState(null);
   const [availabilityStatus, setAvailabilityStatus] = useState(null); // null | 'available' | 'conflict'
   const [approvalMode, setApprovalMode] = useState('instant'); // 'instant' | 'manual'
   const [bookingFeedback, setBookingFeedback] = useState('');
   const [bookingFeedbackIsError, setBookingFeedbackIsError] = useState(false);
   const [visitorModalBooking, setVisitorModalBooking] = useState(null);
   const [teamMembers, setTeamMembers] = useState([]);
+  const [visitorPasses, setVisitorPasses] = useState([]);
   const [memberInput, setMemberInput] = useState('');
   const [visitorForm, setVisitorForm] = useState({ name: '', phone: '', time: '11:00 AM' });
   const [issuedPass, setIssuedPass] = useState(null);
   const [reviewModalBooking, setReviewModalBooking] = useState(null);
   const [reviewForm, setReviewForm] = useState({ rating: 5, title: '', comment: '' });
+
+  useEffect(() => {
+    if (!visitorModalBooking?.id) return;
+    let active = true;
+    Promise.all([
+      bookingService.getTeamMembers(visitorModalBooking.id),
+      bookingService.getVisitorPasses(visitorModalBooking.id),
+    ]).then(([members, passes]) => {
+      if (!active) return;
+      setTeamMembers((Array.isArray(members) ? members : []).map((member) => (
+        typeof member === 'string' ? member : member.member || member.label || member.name || member.email || ''
+      )).filter(Boolean));
+      setVisitorPasses(Array.isArray(passes) ? passes : []);
+    }).catch(() => {
+      // Existing modal actions remain available in Demo Mode when these endpoints are offline.
+    });
+    return () => { active = false; };
+  }, [visitorModalBooking?.id]);
 
   const initialStartDate = searchParams.get('startDate');
   const initialZone = searchParams.get('zone');
@@ -84,81 +104,40 @@ export default function BookingsPage() {
   });
 
   useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    setLoadError('');
-    spaceService.getSpaces()
-      .then((spcData) => {
-        if (cancelled) return;
-        setSpaces(spcData);
-        setSelectedSpaceId((prev) => prev || (spcData.length > 0 ? spcData[0].id : ''));
-        setLoading(false);
-      })
-      .catch((err) => {
-        if (cancelled) return;
-        setBookingFeedbackIsError(true);
-        setBookingFeedback(err.message || 'Failed to load spaces from the backend API.');
-        setLoadError(err.message || 'Unable to load booking data. Check the API connection and retry.');
-        setLoading(false);
-      });
-    return () => { cancelled = true; };
-          bookingService.getBookings(),
+    if (authLoading) return undefined;
+    let active = true;
+    const loadBookingFlow = async () => {
+      setLoading(true);
+      setLoadError('');
+      try {
+        const [spaceResult, bookingResult] = await Promise.allSettled([
+          spaceService.getSpaces(),
+          user ? bookingService.getBookings() : Promise.resolve([]),
         ]);
-        if (!Array.isArray(spaceData) || !Array.isArray(bookingData)) {
-          throw new Error('The server returned an invalid response while loading the booking flow.');
-        }
         if (!active) return;
-        setSpaces(spaceData);
-        setBookings(bookingData);
-        setSelectedSpaceId((current) => current || spaceData[0]?.id || '');
-      } catch (error) {
-        if (!active) return;
-        setLoadError(error?.message || 'Unable to load booking data. Check the API connection and retry.');
-      } finally {
-        if (active) setLoading(false);
-      }
-    };
-    loadBookingFlow();
-    return () => { active = false; };
-          bookingService.getBookings(),
-        ]);
-        if (!Array.isArray(spaceData) || !Array.isArray(bookingData)) {
-          throw new Error('The server returned an invalid response while loading the booking flow.');
-        }
-        if (!active) return;
-        setSpaces(spaceData);
-        setBookings(bookingData);
-        setSelectedSpaceId((current) => current || spaceData[0]?.id || '');
-      } catch (error) {
-        if (!active) return;
-        setLoadError(error?.message || 'Unable to load booking data. Check the API connection and retry.');
-      } finally {
-        if (active) setLoading(false);
-      }
-    };
-    loadBookingFlow();
-    return () => { active = false; };
-  }, [reloadCount]);
-
-  useEffect(() => {
-    if (authLoading) return;
-    if (!user || user.isDemoFallback) {
-      setBookings([]);
-      return;
-    }
-    let cancelled = false;
-    bookingService.getBookings()
-      .then((bkgData) => {
-        if (!cancelled) setBookings(Array.isArray(bkgData) ? bkgData : []);
-      })
-      .catch((err) => {
-        if (!cancelled) {
+        if (spaceResult.status === 'fulfilled' && Array.isArray(spaceResult.value)) {
+          setSpaces(spaceResult.value);
+          setSelectedSpaceId((current) => current || spaceResult.value[0]?.id || '');
+        } else {
+          const error = spaceResult.reason || new Error('The Spaces API returned an invalid response.');
+          setLoadError(error.message || 'Unable to load spaces. Check the API connection and retry.');
           setBookingFeedbackIsError(true);
-          setBookingFeedback(err.message || 'Failed to load bookings from the backend API.');
+          setBookingFeedback(error.message || 'Failed to load spaces from the backend API.');
         }
-      });
-    return () => { cancelled = true; };
-  }, [authLoading, user]);
+        if (bookingResult.status === 'fulfilled' && Array.isArray(bookingResult.value)) {
+          setBookings(bookingResult.value);
+        } else if (bookingResult.status === 'rejected') {
+          setLoadError((current) => current || bookingResult.reason?.message || 'Unable to load bookings. Please retry.');
+          setBookingFeedbackIsError(true);
+          setBookingFeedback(bookingResult.reason?.message || 'Failed to load bookings from the backend API.');
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    loadBookingFlow();
+    return () => { active = false; };
+  }, [authLoading, reloadCount, user]);
 
   // Countdown timer for temporary slot hold
   useEffect(() => {
@@ -167,6 +146,8 @@ export default function BookingsPage() {
       setHoldSeconds((prev) => {
         if (prev <= 1) {
           setAvailabilityStatus(null);
+          if (holdId) bookingService.releaseHold(holdId).catch(() => {});
+          setHoldId(null);
           setBookingFeedback('Slot hold expired. Please recheck availability.');
           return 0;
         }
@@ -174,7 +155,7 @@ export default function BookingsPage() {
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [holdSeconds]);
+  }, [holdSeconds, holdId]);
 
   const selectedSpace = spaces.find((s) => s.id === selectedSpaceId) || spaces[0];
   const isFunctionHall = selectedSpace?.category === SPACE_CATEGORIES.FUNCTION_HALL;
@@ -239,16 +220,25 @@ export default function BookingsPage() {
         setAvailabilityStatus('conflict');
         setHoldSeconds(0);
         setBookingFeedbackIsError(true);
+        setHoldId(null);
         setBookingFeedback('Duplicate/overlapping booking detected for this date & slot. Please choose another date or slot.');
       } else {
+        const hold = await bookingService.holdSlot({
+          spaceId: selectedSpace.id,
+          startDate: targetDate,
+          endDate: targetDate,
+          timeSlot: targetSlot,
+        });
+        setHoldId(hold?.id || null);
         setAvailabilityStatus('available');
-        setHoldSeconds(300); // 5-minute temporary slot hold
+        setHoldSeconds(Number(hold?.expiresInSeconds) || 300);
       }
     } catch (err) {
       setAvailabilityStatus(null);
       setHoldSeconds(0);
       setBookingFeedbackIsError(true);
       setBookingFeedback(err.message || 'Unable to verify availability. Please sign in and try again.');
+      setHoldId(null);
     }
   };
 
@@ -266,7 +256,34 @@ export default function BookingsPage() {
     }
 
     const addOnsTotal = selectedAddOns.reduce((s, a) => s + a.price, 0);
-    const totalAmount = Math.round((baseAmount + addOnsTotal) * 1.18);
+    let totalAmount = Math.round((baseAmount + addOnsTotal) * 1.18);
+
+    // Use the shared API's quote when available; retain the existing local
+    // estimator in Demo Mode or when the backend team is offline.
+    try {
+      const quote = await bookingService.calculateQuote({
+        spaceId: selectedSpace.id,
+        ...(isFunctionHall
+          ? { functionHallFields: {
+              package: fhForm.selectedPackage?.name || 'Standard',
+              comboType: fhForm.comboType || '1-Day',
+              guestCount: fhForm.guestCount,
+              addOns: fhForm.selectedAddOns.map((addon) => addon.name),
+              cateringDetails: fhForm.cateringDetails?.enabled ? fhForm.cateringDetails : null,
+            } }
+          : { coworkingFields: {
+              planType: cwForm.planType,
+              deskCount: cwForm.quantity,
+              addOns: [],
+            } }),
+      });
+      if (Number.isFinite(Number(quote?.totalAmount))) totalAmount = Number(quote.totalAmount);
+    } catch (error) {
+      if (!error?.isOffline) {
+        setBookingFeedback(error?.message || 'Unable to calculate the booking quote. Please retry.');
+        return;
+      }
+    }
 
     const nextStatus = approvalMode === 'instant' ? 'Awaiting payment' : 'Pending';
 
@@ -315,6 +332,8 @@ export default function BookingsPage() {
     try {
       const created = await bookingService.createBooking(payload);
       setBookings((prev) => [created, ...prev]);
+      if (holdId) bookingService.releaseHold(holdId).catch(() => {});
+      setHoldId(null);
       setHoldSeconds(0);
       setAvailabilityStatus(null);
       setBookingFeedbackIsError(false);
@@ -631,9 +650,16 @@ export default function BookingsPage() {
                 />
                 <button
                   type="button"
-                  onClick={() => {
+                  onClick={async () => {
                     if (!memberInput.trim()) return;
-                    setTeamMembers((prev) => [...prev, memberInput.trim()]);
+                    const member = memberInput.trim();
+                    try {
+                      const saved = await bookingService.addTeamMember(visitorModalBooking.id, member);
+                      const label = typeof saved === 'string' ? saved : saved?.member || saved?.label || saved?.name || member;
+                      setTeamMembers((prev) => [...prev, label]);
+                    } catch {
+                      setTeamMembers((prev) => [...prev, member]);
+                    }
                     setMemberInput('');
                   }}
                   style={{ padding: '0.45rem 0.85rem', borderRadius: '6px', border: 'none', backgroundColor: '#0f172a', color: '#fff', fontWeight: 600, cursor: 'pointer' }}
@@ -662,20 +688,39 @@ export default function BookingsPage() {
               </div>
               <button
                 type="button"
-                onClick={() => {
+                onClick={async () => {
                   if (!visitorForm.name.trim()) return;
-                  setIssuedPass({
+                  const pass = {
                     ...visitorForm,
                     bookingId: visitorModalBooking.id,
                     spaceName: visitorModalBooking.spaceName,
                     date: visitorModalBooking.startDate,
                     host: visitorModalBooking.customerName,
-                  });
+                  };
+                  try {
+                    const saved = await bookingService.issueVisitorPass(visitorModalBooking.id, {
+                      name: visitorForm.name,
+                      phone: visitorForm.phone,
+                      time: visitorForm.time,
+                      date: visitorModalBooking.startDate,
+                      host: visitorModalBooking.customerName,
+                    });
+                    setIssuedPass({ ...pass, ...saved });
+                    setVisitorPasses((prev) => [saved, ...prev]);
+                  } catch {
+                    setIssuedPass(pass);
+                  }
                 }}
                 style={{ padding: '0.5rem 1rem', borderRadius: '8px', border: 'none', backgroundColor: '#2563eb', color: '#fff', fontWeight: 700, cursor: 'pointer' }}
               >
                 Generate Visitor QR Pass
               </button>
+
+              {visitorPasses.length > 0 && (
+                <div style={{ marginTop: '0.65rem', color: '#475569', fontSize: '0.78rem' }}>
+                  {visitorPasses.length} existing visitor pass{visitorPasses.length === 1 ? '' : 'es'} for this booking.
+                </div>
+              )}
 
               {issuedPass && (
                 <div style={{ marginTop: '0.85rem', padding: '0.85rem', borderRadius: '10px', border: '1px dashed #94a3b8', backgroundColor: '#f8fafc', fontSize: '0.82rem' }}>
@@ -708,16 +753,18 @@ export default function BookingsPage() {
           <form
             className="modal-animate"
             onClick={(e) => e.stopPropagation()}
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
-              saveVerifiedReview({
+              const review = {
                 spaceId: reviewModalBooking.spaceId,
                 bookingId: reviewModalBooking.id,
                 customerName: reviewModalBooking.customerName || user?.name || 'Verified Guest',
                 rating: Number(reviewForm.rating),
                 title: reviewForm.title.trim() || 'Great experience',
                 comment: reviewForm.comment.trim(),
-              });
+              };
+              saveVerifiedReview(review);
+              try { await spaceService.addSpaceReview(review.spaceId, review); } catch { /* Local verified reviews remain available in Demo Mode. */ }
               setBookingFeedback(`Thank you! Your verified review for ${reviewModalBooking.spaceName || reviewModalBooking.spaceId} has been published.`);
               setReviewModalBooking(null);
             }}
