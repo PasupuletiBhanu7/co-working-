@@ -44,8 +44,6 @@ export default function CustomerPortalPage() {
 
   useEffect(() => {
     if (authLoading) return;
-<<<<<<< HEAD
-=======
     if (!user || user.isDemoFallback) {
       setBookings([]);
       setPayments([]);
@@ -53,7 +51,6 @@ export default function CustomerPortalPage() {
       return;
     }
 
->>>>>>> 8c11468c2099c3cf0b493f1704080e8e6735cd00
     let active = true;
     const email = String(user.email || '').trim().toLowerCase();
     const cacheId = user.id || email;
