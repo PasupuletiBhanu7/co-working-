@@ -34,6 +34,13 @@ export function getApiBaseUrl() {
   return BASE_URL;
 }
 
+export function getPublicAssetUrl(path) {
+  if (/^(?:https?:)?\/\//i.test(path)) return path;
+  const pageOrigin = typeof window === 'undefined' ? 'http://localhost' : window.location.origin;
+  const apiOrigin = new URL(BASE_URL || pageOrigin, pageOrigin).origin;
+  return new URL(path, apiOrigin).toString();
+}
+
 export class ApiConnectionError extends Error {
   constructor(message) {
     super(message);
@@ -83,7 +90,9 @@ export async function apiRequest(path, options = {}) {
   }
   const token = typeof window !== 'undefined' ? localStorage.getItem('spaceflow_token') : null;
   const headers = {
-    'Content-Type': 'application/json',
+    ...(typeof FormData !== 'undefined' && fetchOptions.body instanceof FormData
+      ? {}
+      : { 'Content-Type': 'application/json' }),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(customHeaders || {}),
   };

@@ -434,7 +434,7 @@ export default function HomePage() {
           <div style={{ position: 'relative', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.25rem' }}>
             {[
               { step: '1', title: 'Discover', desc: 'Filter by city, category, capacity, and amenities.' },
-              { step: '2', title: 'Compare', desc: 'View transparent base rates, included items, and add-ons.' },
+              { step: '2', title: 'Review', desc: 'View transparent base rates, included items, and add-ons.' },
               { step: '3', title: 'Hold & Book', desc: 'Recheck live availability with a 5-minute checkout hold.' },
               { step: '4', title: 'Check-In', desc: 'Get instant confirmation or approval updates & QR pass.' },
             ].map((item, idx) => (

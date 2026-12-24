@@ -1,3 +1,4 @@
+using Microsoft.Extensions.FileProviders;
 using Microsoft.OpenApi.Models;
 using SpaceFlow.Api.Controllers;
 using SpaceFlow.Api.Data;
@@ -78,8 +79,14 @@ builder.Services.AddScoped<IOtherService, OtherService>();
 
 var app = builder.Build();
 DbInitializer.EnsureInitialized(connectionString, app.Logger);
+var webRootPath = app.Environment.WebRootPath ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot");
+Directory.CreateDirectory(webRootPath);
 
 app.UseCors();
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(webRootPath)
+});
 app.Use(async (ctx, next) =>
 {
     await next();

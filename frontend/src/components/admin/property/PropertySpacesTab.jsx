@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { SPACE_CATEGORIES, COWORKING_SUBTYPES, FUNCTION_HALL_SUBTYPES, getSpaceCategoryLabel } from '../../../utils/constants';
 import { formatCurrency } from '../../../utils/currency';
+import VirtualTourManager from '../VirtualTourManager';
 
 export default function PropertySpacesTab({
   spaces,
@@ -9,6 +11,7 @@ export default function PropertySpacesTab({
   editingSpace,
   setEditingSpace,
   onSaveEdit,
+  onVirtualTourUpdated,
   selectedSpaceForBlock,
   setSelectedSpaceForBlock,
   newBlockDate,
@@ -16,6 +19,7 @@ export default function PropertySpacesTab({
   blockedDates,
   onBlockDate,
 }) {
+  const [managingTourSpace, setManagingTourSpace] = useState(null);
   const subTypeOptions =
     newSpace.category === SPACE_CATEGORIES.COWORKING ? COWORKING_SUBTYPES : FUNCTION_HALL_SUBTYPES;
 
@@ -201,26 +205,43 @@ export default function PropertySpacesTab({
                   {s.city} · Capacity: {s.capacity} · {formatCurrency(s.pricing?.daily || 0)}/day
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() =>
-                  setEditingSpace({
-                    ...s,
-                    includedItemsText: (s.includedItems || []).join('\n'),
-                    rulesText: (s.rules || []).join('\n'),
-                  })
-                }
-                style={{
-                  padding: '0.4rem 0.85rem',
-                  borderRadius: '8px',
-                  border: '1px solid #CBD5E1',
-                  backgroundColor: '#FFFFFF',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
-              >
-                Edit
-              </button>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setEditingSpace({
+                      ...s,
+                      includedItemsText: (s.includedItems || []).join('\n'),
+                      rulesText: (s.rules || []).join('\n'),
+                    })
+                  }
+                  style={{
+                    padding: '0.4rem 0.85rem',
+                    borderRadius: '8px',
+                    border: '1px solid #CBD5E1',
+                    backgroundColor: '#FFFFFF',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setManagingTourSpace(s)}
+                  style={{
+                    padding: '0.4rem 0.85rem',
+                    borderRadius: '8px',
+                    border: '1px solid #BFDBFE',
+                    backgroundColor: '#EFF6FF',
+                    color: '#1D4ED8',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  360° Tour
+                </button>
+              </div>
             </div>
           ))}
         </div>
@@ -306,6 +327,16 @@ export default function PropertySpacesTab({
             </div>
           </form>
         </div>
+      )}
+      {managingTourSpace && (
+        <VirtualTourManager
+          space={managingTourSpace}
+          onClose={() => setManagingTourSpace(null)}
+          onUpdated={(updated, message) => {
+            onVirtualTourUpdated(updated, message);
+            setManagingTourSpace(updated);
+          }}
+        />
       )}
     </div>
   );

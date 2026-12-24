@@ -68,21 +68,87 @@ public sealed class SpaceService(
         cities = spaces.GetCityCounts()
     };
 
-    public List<Row> CompareSpaces(string? idsCsv)
-    {
-        if (string.IsNullOrWhiteSpace(idsCsv)) return [];
-        var ids = idsCsv.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(3);
-        var list = new List<Row>();
-        foreach (var id in ids)
-        {
-            var r = spaces.FindById(id);
-            if (r != null) list.Add(mappers.SpaceDto(r));
-        }
-        return list;
-    }
-
     public Row GetSpaceById(string id) =>
         mappers.SpaceDto(Found(spaces.FindById(id), "Space"));
+
+    public string? SaveVirtualTourArea(Row currentUser, string spaceId, string areaName, string panoramaPath)
+    {
+        var space = Found(spaces.FindById(spaceId), "Space");
+        AuthorizeVirtualTourManagement(currentUser, space);
+        var allowedAreas = VirtualTourAreasFor(space.S("category"));
+        Need(allowedAreas.Contains(areaName, StringComparer.Ordinal), 400, "Invalid virtual tour area for this venue category.");
+
+        var column = space.S("category") == "Co-Working" ? "coworking_details_json" : "function_hall_details_json";
+        var details = Parse(space.V(column)) as JsonObject ?? new JsonObject();
+        if (details["virtualTourAreas"] is not JsonArray areas)
+        {
+            areas = new JsonArray();
+            details["virtualTourAreas"] = areas;
+        }
+
+        var existingArea = areas.OfType<JsonObject>()
+            .FirstOrDefault(area => string.Equals(S(area, "name"), areaName, StringComparison.Ordinal));
+        var previousPath = existingArea is null ? null : S(existingArea, "panorama");
+        if (existingArea is null)
+        {
+            existingArea = new JsonObject { ["name"] = areaName };
+            areas.Add(existingArea);
+        }
+
+        existingArea["panorama"] = panoramaPath;
+        existingArea["projection"] = "equirectangular";
+        spaces.Update(spaceId, new Row
+        {
+            [column] = details.ToJsonString(),
+            ["updated_at"] = Now(),
+        });
+        return previousPath;
+    }
+
+    public string RemoveVirtualTourArea(Row currentUser, string spaceId, string areaName)
+    {
+        var space = Found(spaces.FindById(spaceId), "Space");
+        AuthorizeVirtualTourManagement(currentUser, space);
+        Need(VirtualTourAreasFor(space.S("category")).Contains(areaName, StringComparer.Ordinal), 400, "Invalid virtual tour area for this venue category.");
+
+        var column = space.S("category") == "Co-Working" ? "coworking_details_json" : "function_hall_details_json";
+        var details = Parse(space.V(column)) as JsonObject ?? new JsonObject();
+        Need(details["virtualTourAreas"] is JsonArray, 404, "Virtual tour area not found.");
+        var areas = (JsonArray)details["virtualTourAreas"]!;
+        var areaIndex = -1;
+        for (var index = 0; index < areas.Count; index++)
+        {
+            if (areas[index] is JsonObject area
+                && string.Equals(S(area, "name"), areaName, StringComparison.Ordinal))
+            {
+                areaIndex = index;
+                break;
+            }
+        }
+        Need(areaIndex >= 0, 404, "Virtual tour area not found.");
+
+        var panoramaPath = S(areas[areaIndex], "panorama");
+        areas.RemoveAt(areaIndex);
+        spaces.Update(spaceId, new Row
+        {
+            [column] = details.ToJsonString(),
+            ["updated_at"] = Now(),
+        });
+        return panoramaPath;
+    }
+
+    static void AuthorizeVirtualTourManagement(Row currentUser, Row space)
+    {
+        RequireRole(currentUser, Roles.PropertyAdmin, Roles.PlatformAdmin);
+        Need(PropertyAccess(currentUser, space.S("property_id")), 403, "Forbidden for another property.");
+    }
+
+    static string[] VirtualTourAreasFor(string category) =>
+        category == "Co-Working"
+            ? ["Reception", "Open Workspace", "Private Cabins", "Meeting Rooms", "Lounge"]
+            : category == "Function Hall"
+                ? ["Main Hall", "Wedding Stage", "Dining Area", "Entrance", "Outdoor Lawn"]
+                : [];
 
     public object GetSpaceZones(string spaceId, string? date)
     {

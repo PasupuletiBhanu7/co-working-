@@ -66,6 +66,43 @@ export const spaceService = {
     }
   },
 
+  async getCities() {
+    try {
+      const cities = await apiRequest('/spaces/cities');
+      if (Array.isArray(cities)) return cities;
+    } catch { /* Keep the city filter usable from the existing demo spaces when offline. */ }
+    const counts = mockSpaces.reduce((result, space) => {
+      if (space.city) result[space.city] = (result[space.city] || 0) + 1;
+      return result;
+    }, {});
+    return Object.entries(counts).map(([city, count]) => ({ city, count }));
+  },
+
+  async getFilterMetadata() {
+    try {
+      const metadata = await apiRequest('/spaces/filters');
+      if (metadata && typeof metadata === 'object') return metadata;
+    } catch { /* Use the matching demo values when the shared API is offline. */ }
+    const cities = await this.getCities();
+    return {
+      categories: [...new Set(mockSpaces.map((space) => space.category))],
+      subTypes: {
+        coworking: [...new Set(mockSpaces.filter((space) => space.category === 'Co-Working').map((space) => space.subType))],
+        functionHall: [...new Set(mockSpaces.filter((space) => space.category === 'Function Hall').map((space) => space.subType))],
+      },
+      timeSlots: ['Morning (08:00 - 12:00)', 'Afternoon (12:00 - 17:00)', 'Evening (17:00 - 23:00)', 'Full Day'],
+      facilities: [...new Set(mockSpaces.flatMap((space) => space.amenities || []))],
+      cities,
+    };
+  },
+
+  async getSpaceZones(spaceId, date) {
+    const params = new URLSearchParams();
+    if (date) params.set('date', date);
+    const query = params.toString();
+    return apiRequest(`/spaces/${encodeURIComponent(spaceId)}/zones${query ? `?${query}` : ''}`);
+  },
+
   async createSpace(newSpace) {
     return apiRequest('/spaces', {
       method: 'POST',
@@ -77,6 +114,23 @@ export const spaceService = {
     return apiRequest(`/spaces/${id}`, {
       method: 'PUT',
       body: JSON.stringify(updates),
+    });
+  },
+
+  async uploadVirtualTourArea(spaceId, areaName, image) {
+    const formData = new FormData();
+    formData.append('areaName', areaName);
+    formData.append('image', image);
+    return apiRequest(`/spaces/${encodeURIComponent(spaceId)}/virtual-tour`, {
+      method: 'POST',
+      body: formData,
+      timeoutMs: 120000,
+    });
+  },
+
+  async deleteVirtualTourArea(spaceId, areaName) {
+    return apiRequest(`/spaces/${encodeURIComponent(spaceId)}/virtual-tour/${encodeURIComponent(areaName)}`, {
+      method: 'DELETE',
     });
   },
 

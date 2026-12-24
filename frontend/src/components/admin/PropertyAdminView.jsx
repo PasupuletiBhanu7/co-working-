@@ -126,6 +126,11 @@ export default function PropertyAdminView({ propertyId }) {
     setEditingSpace(null);
   };
 
+  const handleVirtualTourUpdated = (updated, message) => {
+    setSpaces((prev) => prev.map((space) => (space.id === updated.id ? updated : space)));
+    setFeedback(message);
+  };
+
   const handleExportCsv = () => {
     const headers = ['Booking Ref', 'Date', 'Customer', 'Amount', 'Status'];
     const rows = bookings.map((b) => [
@@ -214,6 +219,7 @@ export default function PropertyAdminView({ propertyId }) {
           editingSpace={editingSpace}
           setEditingSpace={setEditingSpace}
           onSaveEdit={handleSaveEdit}
+          onVirtualTourUpdated={handleVirtualTourUpdated}
           selectedSpaceForBlock={selectedSpaceForBlock}
           setSelectedSpaceForBlock={setSelectedSpaceForBlock}
           newBlockDate={newBlockDate}

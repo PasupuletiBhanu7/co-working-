@@ -11,6 +11,7 @@ import { getStoredReviews } from '../utils/reviewsStorage';
 import { formatCurrency } from '../utils/currency';
 import { getTodayDateInputValue, isDateTodayOrLater, PAST_DATE_ERROR } from '../utils/bookingDates';
 import VenueDirectionsButton from '../components/VenueDirectionsButton';
+import VirtualTour from '../components/VirtualTour';
 
 export default function SpaceDetailPage() {
   const { id } = useParams();
@@ -475,6 +476,8 @@ export default function SpaceDetailPage() {
       )}
     </div>
         )}
+
+        <VirtualTour space={space} theme={theme} />
 
         {/* Main 2-column layout */}
         <div

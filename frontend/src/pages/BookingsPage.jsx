@@ -309,10 +309,6 @@ export default function BookingsPage() {
         <h1 style={{ margin: '0 0 0.35rem', color: theme.headingColor, fontSize: '1.65rem' }}>
           Book a Space or Venue
         </h1>
-        <p style={{ margin: '0 0 1.25rem', color: theme.mutedColor, fontSize: '0.92rem' }}>
-          Select your space, verify live availability, and lock your slot with a 5-minute checkout hold.
-        </p>
-
         {loadError && (
           <div role="alert" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', padding: '0.8rem 1rem', marginBottom: '1rem', border: '1px solid #fecaca', borderRadius: '9px', backgroundColor: '#fef2f2', color: '#991b1b', fontSize: '0.88rem' }}>
             <span>Booking data could not be loaded: {loadError}</span>

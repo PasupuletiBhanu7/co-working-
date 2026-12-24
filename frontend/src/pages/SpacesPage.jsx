@@ -15,6 +15,8 @@ export default function SpacesPage() {
   const [loading, setLoading] = useState(true);
   const [compareList, setCompareList] = useState([]);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [cityOptions, setCityOptions] = useState([]);
+  const [filterMetadata, setFilterMetadata] = useState(null);
   const [viewMode, setViewMode] = useState('list');
 
   const [filters, setFilters] = useState({
@@ -33,6 +35,18 @@ export default function SpacesPage() {
       setSpaces(data);
       setLoading(false);
     });
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([spaceService.getCities(), spaceService.getFilterMetadata()])
+      .then(([cities, metadata]) => {
+        if (!active) return;
+        setCityOptions(Array.isArray(cities) ? cities : []);
+        setFilterMetadata(metadata || null);
+      })
+      .catch(() => { /* Existing filter controls remain available from local space data. */ });
+    return () => { active = false; };
   }, []);
 
   const theme = getThemeForCategory(filters.category);
@@ -66,12 +80,12 @@ export default function SpacesPage() {
   };
 
   const toggleCompare = (space) => {
-    setCompareList((prev) => {
-      if (prev.some((s) => s.id === space.id)) {
-        return prev.filter((s) => s.id !== space.id);
+    setCompareList((previous) => {
+      if (previous.some((item) => item.id === space.id)) {
+        return previous.filter((item) => item.id !== space.id);
       }
-      if (prev.length >= 3) return prev;
-      return [...prev, space];
+      if (previous.length >= 3) return previous;
+      return [...previous, space];
     });
   };
 
@@ -87,7 +101,7 @@ export default function SpacesPage() {
       className={canvasClass}
       style={{
         minHeight: 'calc(100vh - 60px)',
-        padding: `1.5rem 1rem ${compareList.length > 0 ? '6.5rem' : '3rem'}`,
+        padding: '1.5rem 1rem 3rem',
       }}
     >
       <div style={{ maxWidth: '1140px', margin: '0 auto' }}>
@@ -166,7 +180,7 @@ export default function SpacesPage() {
           )}
         </div>
 
-        <SpaceFilters filters={filters} onChange={setFilters} onReset={handleReset} theme={theme} spaces={spaces} />
+        <SpaceFilters filters={filters} onChange={setFilters} onReset={handleReset} theme={theme} spaces={spaces} cities={cityOptions} filterMetadata={filterMetadata} />
 
         {/* Active Removable Filter Chips */}
         {(filters.city || filters.category || filters.subType || filters.minCapacity) && (
@@ -300,7 +314,7 @@ export default function SpacesPage() {
               <SpaceCard
                 key={space.id}
                 space={space}
-                isCompared={compareList.some((c) => c.id === space.id)}
+                isCompared={compareList.some((item) => item.id === space.id)}
                 onToggleCompare={toggleCompare}
               />
             ))}

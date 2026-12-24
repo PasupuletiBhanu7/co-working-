@@ -130,7 +130,9 @@ export default function SpaceCard({ space, isCompared = false, onToggleCompare }
               {onToggleCompare && (
                 <label
                   style={{
-                    flexShrink: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.3rem',
                     padding: '0.25rem 0.6rem',
                     borderRadius: '999px',
                     backgroundColor: isCompared ? '#0f172a' : 'rgba(255,255,255,0.94)',
@@ -138,9 +140,6 @@ export default function SpaceCard({ space, isCompared = false, onToggleCompare }
                     fontSize: '0.74rem',
                     fontWeight: 700,
                     cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.3rem',
                   }}
                 >
                   <input
