@@ -102,42 +102,6 @@ export default function BookingsPage() {
         setLoading(false);
       });
     return () => { cancelled = true; };
-          bookingService.getBookings(),
-        ]);
-        if (!Array.isArray(spaceData) || !Array.isArray(bookingData)) {
-          throw new Error('The server returned an invalid response while loading the booking flow.');
-        }
-        if (!active) return;
-        setSpaces(spaceData);
-        setBookings(bookingData);
-        setSelectedSpaceId((current) => current || spaceData[0]?.id || '');
-      } catch (error) {
-        if (!active) return;
-        setLoadError(error?.message || 'Unable to load booking data. Check the API connection and retry.');
-      } finally {
-        if (active) setLoading(false);
-      }
-    };
-    loadBookingFlow();
-    return () => { active = false; };
-          bookingService.getBookings(),
-        ]);
-        if (!Array.isArray(spaceData) || !Array.isArray(bookingData)) {
-          throw new Error('The server returned an invalid response while loading the booking flow.');
-        }
-        if (!active) return;
-        setSpaces(spaceData);
-        setBookings(bookingData);
-        setSelectedSpaceId((current) => current || spaceData[0]?.id || '');
-      } catch (error) {
-        if (!active) return;
-        setLoadError(error?.message || 'Unable to load booking data. Check the API connection and retry.');
-      } finally {
-        if (active) setLoading(false);
-      }
-    };
-    loadBookingFlow();
-    return () => { active = false; };
   }, [reloadCount]);
 
   useEffect(() => {
