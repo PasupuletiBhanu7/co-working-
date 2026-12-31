@@ -72,36 +72,45 @@
   inset: 0;
   display: grid;
   place-items: center;
-  padding: 1rem;
+  padding: 0;
   background: rgba(15, 23, 42, 0.76);
   backdrop-filter: blur(6px);
 }
 
 .virtual-tour-dialog {
-  width: min(1120px, 100%);
-  max-height: min(92vh, 900px);
-  max-height: min(92dvh, 900px);
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   color: #0f172a;
   background: #fff;
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  border-radius: 18px;
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.35);
 }
 
 .virtual-tour-header {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 1rem;
-  padding: 1.15rem 1.35rem;
-  border-bottom: 1px solid #e2e8f0;
+  padding: 1.15rem 1.35rem 3.5rem;
+  color: #f8fafc;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.94), rgba(15, 23, 42, 0.5) 65%, transparent);
+  pointer-events: none;
+}
+
+.virtual-tour-header > div {
+  pointer-events: none;
 }
 
 .virtual-tour-eyebrow {
-  color: #2563eb;
+  color: #93c5fd;
   font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -109,26 +118,18 @@
 
 .virtual-tour-header h2 {
   margin: 0.2rem 0;
+  color: #f8fafc;
   font-size: clamp(1.05rem, 2.5vw, 1.45rem);
 }
 
 .virtual-tour-header p {
   margin: 0;
-  color: #64748b;
+  color: #cbd5e1;
   font-size: 0.82rem;
 }
 
-.virtual-tour-demo-note {
-  margin: 0;
-  padding: 0.55rem 1rem;
-  color: #854d0e;
-  background: #fefce8;
-  border-bottom: 1px solid #fde68a;
-  font-size: 0.75rem;
-  text-align: center;
-}
-
 .virtual-tour-close {
+  pointer-events: auto;
   flex: 0 0 auto;
   width: 2.35rem;
   height: 2.35rem;
@@ -149,27 +150,33 @@
 }
 
 .virtual-tour-areas {
+  position: absolute;
+  z-index: 3;
+  top: 6rem;
+  left: 0;
+  right: 0;
   display: flex;
   gap: 0.5rem;
-  padding: 0.8rem 1rem;
+  padding: 0.4rem 1rem;
   overflow-x: auto;
-  border-bottom: 1px solid #e2e8f0;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.38), transparent);
   scrollbar-width: thin;
 }
 
 .virtual-tour-areas button {
   flex: 0 0 auto;
-  width: 136px;
-  min-height: 100px;
+  width: 128px;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 0.35rem;
-  padding: 0.4rem;
-  border: 1px solid #cbd5e1;
-  border-radius: 999px;
-  color: #334155;
-  background: #fff;
+  gap: 0.2rem;
+  padding: 0.3rem;
+  border: 1px solid rgba(226, 232, 240, 0.4);
+  border-radius: 10px;
+  color: #f8fafc;
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(8px);
   font: inherit;
   font-size: 0.8rem;
   font-weight: 700;
@@ -178,7 +185,7 @@
 
 .virtual-tour-areas button img {
   width: 100%;
-  height: 62px;
+  height: 42px;
   object-fit: cover;
   border-radius: 7px;
 }
@@ -190,35 +197,62 @@
 }
 
 .virtual-tour-viewer-wrap {
-  min-height: 260px;
-  padding: 0.8rem;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   background: #0f172a;
 }
 
 .virtual-tour-viewer {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: min(62vh, 620px);
-  height: min(62dvh, 620px);
-  min-height: 260px;
+  height: 100%;
   overflow: hidden;
-  border-radius: 10px;
   background: #0b1220;
 }
 
 .virtual-tour-viewer .pnlm-container {
-  border-radius: 10px;
+  border-radius: 0;
+}
+
+.virtual-tour-viewer .pnlm-controls-container {
+  top: 11rem;
+  left: 1rem;
 }
 
 .virtual-tour-hint {
-  margin: 0.5rem 0 0;
+  position: absolute;
+  z-index: 2;
+  right: 1rem;
+  bottom: 0.8rem;
+  left: 1rem;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  margin: 0 auto;
+  padding: 0.35rem 0.65rem;
+  border-radius: 7px;
   color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.72);
   text-align: center;
   font-size: 0.74rem;
+  pointer-events: none;
 }
 
 .virtual-tour-source {
-  margin: 0.4rem 0 0;
+  position: absolute;
+  z-index: 2;
+  right: 1rem;
+  bottom: 3rem;
+  left: 1rem;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  margin: 0 auto;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
   color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.72);
   text-align: center;
   font-size: 0.68rem;
   line-height: 1.4;
@@ -229,6 +263,8 @@
 }
 
 .virtual-tour-message {
+  position: absolute;
+  inset: 0;
   min-height: 280px;
   display: grid;
   place-items: center;
@@ -417,31 +453,41 @@
   }
 
   .virtual-tour-overlay {
-    padding: 0.45rem;
+    padding: 0;
   }
 
   .virtual-tour-dialog {
-    max-height: 96vh;
-    max-height: 96dvh;
-    border-radius: 13px;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
   }
 
   .virtual-tour-header {
-    padding: 0.9rem;
+    padding: 0.9rem 0.9rem 3rem;
   }
 
   .virtual-tour-areas {
-    padding: 0.65rem;
+    top: 5.5rem;
+    padding: 0.4rem 0.65rem;
   }
 
-  .virtual-tour-viewer-wrap {
-    padding: 0.45rem;
+  .virtual-tour-areas button {
+    width: 112px;
   }
 
-  .virtual-tour-viewer {
-    height: 60vh;
-    height: 60dvh;
-    min-height: 230px;
+  .virtual-tour-areas button img {
+    height: 36px;
+  }
+
+  .virtual-tour-viewer .pnlm-controls-container {
+    top: 11.5rem;
+    left: 0.7rem;
+  }
+
+  .virtual-tour-source {
+    bottom: 3.5rem;
+    font-size: 0.62rem;
   }
 
   .virtual-tour-admin-overlay {

@@ -53,7 +53,6 @@ export default function VirtualTour({ space, theme }) {
       const scenes = Object.fromEntries(areas.map((area) => [
         area.id,
         {
-          title: area.name,
           type: 'equirectangular',
           panorama: getPanoramaUrl(area),
         },
@@ -63,10 +62,15 @@ export default function VirtualTour({ space, theme }) {
           firstScene: areas[activeArea].id,
           autoLoad: true,
           showControls: true,
+          showZoomCtrl: true,
           showFullscreenCtrl: true,
+          mouseZoom: true,
           sceneFadeDuration: 300,
         },
         scenes,
+      });
+      viewer.current.on('error', (error) => {
+        setViewerError(typeof error === 'string' ? error : 'The panorama could not be loaded.');
       });
 
       return () => {
@@ -83,17 +87,20 @@ export default function VirtualTour({ space, theme }) {
   useEffect(() => {
     if (!isOpen) return undefined;
 
-    const previousOverflow = document.body.style.overflow;
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousRootOverflow = document.documentElement.style.overflow;
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') setIsOpen(false);
     };
 
     document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
     window.addEventListener('keydown', handleKeyDown);
     closeButton.current?.focus();
 
     return () => {
-      document.body.style.overflow = previousOverflow;
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousRootOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen]);
@@ -119,7 +126,7 @@ export default function VirtualTour({ space, theme }) {
           <div>
             <h2 style={{ color: theme.headingColor }}>360° Virtual Tour</h2>
             <p>{areas[0]?.isDemo
-              ? 'Explore a sample 360° tour. Venue-uploaded panoramas take priority when available.'
+              ? 'Representative scenes for this space type; uploaded listing panoramas take priority.'
               : 'Explore this venue’s spaces with an immersive panorama.'}</p>
           </div>
         </div>
@@ -133,7 +140,7 @@ export default function VirtualTour({ space, theme }) {
           }}
           style={{ background: theme.buttonBg, color: theme.buttonText }}
         >
-          Open 360° Tour
+          360° View
         </button>
       </section>
 
@@ -153,11 +160,6 @@ export default function VirtualTour({ space, theme }) {
               </button>
             </header>
 
-            {areas.some((area) => area.isDemo) && (
-              <p className="virtual-tour-demo-note">
-                Sample panoramas for demonstration only; these images are not of this venue.
-              </p>
-            )}
             <nav className="virtual-tour-areas" aria-label="Tour areas">
               {areas.map((area, index) => (
                 <button
@@ -185,7 +187,7 @@ export default function VirtualTour({ space, theme }) {
               <p className="virtual-tour-hint">Drag to look around · Scroll or pinch to zoom</p>
               {areas[activeArea].attribution && (
                 <p className="virtual-tour-source">
-                  Demo panorama: <a href={areas[activeArea].attribution.source} target="_blank" rel="noreferrer">
+                  Panorama credit: <a href={areas[activeArea].attribution.source} target="_blank" rel="noreferrer">
                     {areas[activeArea].attribution.title}
                   </a>
                   {' '}by {areas[activeArea].attribution.creator} ·{' '}
