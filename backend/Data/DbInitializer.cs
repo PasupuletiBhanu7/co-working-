@@ -156,6 +156,7 @@ public static class DbInitializer
               coworking_fields_json LONGTEXT NULL,
               function_hall_fields_json LONGTEXT NULL,
               hold_id VARCHAR(64) NULL,
+              booking_request_key VARCHAR(64) NULL,
               rejection_reason TEXT NULL,
               security_deposit DECIMAL(12,2) NOT NULL DEFAULT 0,
               deposit_status VARCHAR(64) NOT NULL DEFAULT 'Not Applicable',
@@ -311,6 +312,20 @@ public static class DbInitializer
         var hasTitle = db.One("SELECT COUNT(*) AS cnt FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='reviews' AND COLUMN_NAME='title'")?.N("cnt") ?? 0;
         if (hasTitle == 0)
             db.Run("ALTER TABLE reviews ADD COLUMN title VARCHAR(255) NULL AFTER staff_support");
+
+        var hasRequestKey = db.One("SELECT COUNT(*) AS cnt FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='bookings' AND COLUMN_NAME='booking_request_key'")?.N("cnt") ?? 0;
+        if (hasRequestKey == 0)
+            db.Run("ALTER TABLE bookings ADD COLUMN booking_request_key VARCHAR(64) NULL AFTER hold_id");
+        var hasRequestKeyIndex = db.One("SELECT COUNT(*) AS cnt FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='bookings' AND INDEX_NAME='uq_booking_request_key'")?.N("cnt") ?? 0;
+        if (hasRequestKeyIndex == 0)
+            db.Run("CREATE UNIQUE INDEX uq_booking_request_key ON bookings(booking_request_key)");
+
+        var paymentStatusConstraint = db.One("SELECT COUNT(*) AS cnt FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='payments' AND CONSTRAINT_NAME='payments_chk_2'")?.N("cnt") ?? 0;
+        if (paymentStatusConstraint > 0)
+        {
+            db.Run("ALTER TABLE payments DROP CONSTRAINT payments_chk_2");
+            db.Run("ALTER TABLE payments ADD CONSTRAINT payments_chk_2 CHECK(status IN ('Unpaid','Awaiting payment','Paid','Refund pending','Refunded','Payment Pending','Payment Successful','Payment Failed','Payment Cancelled'))");
+        }
     }
 
     static void SeedIfEmpty(ApplicationDbContext db)

@@ -16,7 +16,7 @@ public class Payment
     public string Currency { get; set; } = "INR";
     public string Method { get; set; } = "UPI";
     public string PaymentType { get; set; } = "Full";
-    public string Status { get; set; } = "Unpaid";
+    public string Status { get; set; } = "Payment Pending";
     public string? PaidAt { get; set; }
     public string? RefundRequestedAt { get; set; }
     public string? RefundedAt { get; set; }

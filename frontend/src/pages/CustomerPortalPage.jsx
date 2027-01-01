@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { bookingService } from '../services/bookingService';
 import { paymentService } from '../services/paymentService';
@@ -9,6 +9,7 @@ import { getSpaceCategoryLabel, ROLES } from '../utils/constants';
 const TABS = ['All', 'Upcoming', 'Pending', 'Completed', 'Cancelled'];
 
 export default function CustomerPortalPage() {
+  const [searchParams] = useSearchParams();
   const { user, loading: authLoading } = useAuth();
   const [bookings, setBookings] = useState([]);
   const [payments, setPayments] = useState([]);
@@ -53,31 +54,11 @@ export default function CustomerPortalPage() {
 
     let active = true;
     const email = String(user.email || '').trim().toLowerCase();
-    const cacheId = user.id || email;
-    const cacheKey = cacheId ? `spaceflow_my_bookings_${encodeURIComponent(cacheId)}` : null;
     const isCustomer = user.role === ROLES.CUSTOMER;
-
-    const readCache = () => {
-      if (!cacheKey) return { bookings: [], payments: [] };
-      try {
-        const cached = JSON.parse(localStorage.getItem(cacheKey) || '{}');
-        return {
-          bookings: Array.isArray(cached.bookings) ? cached.bookings : [],
-          payments: Array.isArray(cached.payments) ? cached.payments : [],
-        };
-      } catch {
-        return { bookings: [], payments: [] };
-      }
-    };
 
     const loadBookings = async () => {
       setLoading(true);
       setFetchError('');
-      const cached = readCache();
-      if (active && cached.bookings.length) {
-        setBookings(cached.bookings);
-        setPayments(cached.payments);
-      }
 
       try {
         const bookingResponse = await bookingService.getBookings(
@@ -102,14 +83,9 @@ export default function CustomerPortalPage() {
         }
 
         if (!active) return;
-        const validPayments = Array.isArray(paymentResponse) ? paymentResponse : cached.payments;
+        const validPayments = Array.isArray(paymentResponse) ? paymentResponse : [];
         setBookings(ownedBookings);
         setPayments(validPayments);
-        if (cacheKey) {
-          try {
-            localStorage.setItem(cacheKey, JSON.stringify({ bookings: ownedBookings, payments: validPayments }));
-          } catch { /* The live API response remains available if browser storage is full. */ }
-        }
         if (paymentResult[0].status === 'rejected') {
           setFetchError('Bookings loaded, but payment details are temporarily unavailable.');
         }
@@ -117,7 +93,6 @@ export default function CustomerPortalPage() {
         if (!active) return;
         if (!cached.bookings.length) {
           setBookings([]);
-          setPayments(cached.payments);
         }
         setFetchError(error?.message || 'Unable to load bookings. Please try again.');
       } finally {
@@ -128,6 +103,12 @@ export default function CustomerPortalPage() {
     loadBookings();
     return () => { active = false; };
   }, [authLoading, user, retryCount]);
+
+  useEffect(() => {
+    const view = searchParams.get('view');
+    if (view === 'profile') document.getElementById('profile-details')?.scrollIntoView({ behavior: 'smooth' });
+    if (view === 'bookings') document.getElementById('my-bookings-list')?.scrollIntoView({ behavior: 'smooth' });
+  }, [searchParams]);
 
   const getPaymentForBooking = (bookingId) => payments.find((p) => p.bookingId === bookingId);
 
@@ -194,6 +175,7 @@ export default function CustomerPortalPage() {
 
       {/* Profile Card */}
       <section
+        id="profile-details"
         style={{
           backgroundColor: '#ffffff',
           border: '1px solid #e2e8f0',
@@ -259,7 +241,7 @@ export default function CustomerPortalPage() {
       </section>
 
       {/* Tabs */}
-      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
+      <div id="my-bookings-list" style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
         {TABS.map((tab) => (
           <button
             key={tab}
@@ -321,6 +303,7 @@ export default function CustomerPortalPage() {
           {filteredBookings.map((b) => {
             const pay = getPaymentForBooking(b.id);
             const payStatus = pay?.status || 'Unpaid';
+            const isPaid = payStatus === 'Paid' || payStatus === 'Payment Successful';
             const canCancel = ['Pending', 'Awaiting payment', 'Confirmed'].includes(b.status);
 
             return (
@@ -363,8 +346,8 @@ export default function CustomerPortalPage() {
                         borderRadius: '999px',
                         fontSize: '0.78rem',
                         fontWeight: 700,
-                        backgroundColor: payStatus === 'Paid' ? '#dcfce7' : '#fef3c7',
-                        color: payStatus === 'Paid' ? '#166534' : '#92400e',
+                        backgroundColor: isPaid ? '#dcfce7' : '#fef3c7',
+                        color: isPaid ? '#166534' : '#92400e',
                       }}
                     >
                       Payment: {payStatus}
@@ -390,8 +373,8 @@ export default function CustomerPortalPage() {
                     {[
                       { label: '1. Requested', done: true },
                       { label: '2. Approved', done: b.status !== 'Pending' },
-                      { label: '3. Paid', done: payStatus === 'Paid' },
-                      { label: '4. Ready for Check-in', done: ['Confirmed', 'Completed'].includes(b.status) && payStatus === 'Paid' },
+                      { label: '3. Paid', done: isPaid },
+                      { label: '4. Ready for Check-in', done: ['Confirmed', 'Completed'].includes(b.status) && isPaid },
                     ].map((step) => (
                       <div
                         key={step.label}
@@ -422,7 +405,7 @@ export default function CustomerPortalPage() {
                   }}
                 >
                   <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
-                    {payStatus !== 'Paid' && ['Awaiting payment', 'Pending'].includes(b.status) && (
+                    {!isPaid && ['Awaiting payment', 'Pending'].includes(b.status) && (
                       <Link
                         to={`/checkout/${b.id}`}
                         style={{
@@ -439,7 +422,7 @@ export default function CustomerPortalPage() {
                       </Link>
                     )}
 
-                    {payStatus === 'Paid' && (
+                    {isPaid && (
                       <Link
                         to={`/checkout/${b.id}`}
                         style={{

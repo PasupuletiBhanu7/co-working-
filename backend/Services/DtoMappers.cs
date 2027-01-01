@@ -51,6 +51,7 @@ public sealed class DtoMappers(ISpaceRepository spaces)
     {
         var d = Pick(r, "id", "bookingId:booking_id", "amount", "currency", "method", "paymentType:payment_type", "status", "paidAt:paid_at", "refundRequestedAt:refund_requested_at", "refundedAt:refunded_at");
         d["breakdown"] = Pick(r, "baseAmount:base_amount", "gstRate:gst_rate", "gstAmount:gst_amount", "totalBookingAmount:total_booking_amount", "advancePercent:advance_percent", "advanceAmount:advance_amount", "remainingAmount:remaining_amount");
+        d["isDemo"] = r.S("method") == "Demo";
         return d;
     }
 

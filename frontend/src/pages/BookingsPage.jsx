@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { bookingService } from '../services/bookingService';
 import { spaceService } from '../services/spaceService';
 import { useAuth } from '../context/AuthContext';
@@ -14,6 +14,7 @@ import { getTodayDateInputValue, isDateTodayOrLater, PAST_DATE_ERROR } from '../
 
 export default function BookingsPage() {
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const today = getTodayDateInputValue();
 
@@ -26,6 +27,7 @@ export default function BookingsPage() {
 
   // Availability & Hold Timer state
   const [holdSeconds, setHoldSeconds] = useState(0);
+  const [holdId, setHoldId] = useState('');
   const [availabilityStatus, setAvailabilityStatus] = useState(null); // null | 'available' | 'conflict'
   const [approvalMode, setApprovalMode] = useState('instant'); // 'instant' | 'manual'
   const [bookingFeedback, setBookingFeedback] = useState('');
@@ -188,26 +190,16 @@ export default function BookingsPage() {
       return;
     }
     try {
-      const currentBookings = await bookingService.getBookings();
       const targetSlot = isFunctionHall ? fhForm.timeSlot : `${cwForm.startTime} (${cwForm.planType})`;
-
-      const hasConflict = currentBookings.some(
-        (b) =>
-          b.spaceId === selectedSpace?.id &&
-          b.startDate === targetDate &&
-          ['Pending', 'Awaiting payment', 'Confirmed'].includes(b.status) &&
-          (isFunctionHall ? b.timeSlot === targetSlot : true)
-      );
-
-      if (hasConflict) {
-        setAvailabilityStatus('conflict');
-        setHoldSeconds(0);
-        setBookingFeedbackIsError(true);
-        setBookingFeedback('Duplicate/overlapping booking detected for this date & slot. Please choose another date or slot.');
-      } else {
-        setAvailabilityStatus('available');
-        setHoldSeconds(300); // 5-minute temporary slot hold
-      }
+      const held = await bookingService.holdSlot({
+        spaceId: selectedSpace?.id,
+        startDate: targetDate,
+        endDate: targetDate,
+        timeSlot: targetSlot,
+      });
+      setHoldId(held.id);
+      setAvailabilityStatus('available');
+      setHoldSeconds(held.holdSeconds || 300);
     } catch (err) {
       setAvailabilityStatus(null);
       setHoldSeconds(0);
@@ -228,18 +220,57 @@ export default function BookingsPage() {
       setBookingFeedback('Please recheck availability and hold the slot first.');
       return;
     }
+    const activeForm = isFunctionHall ? fhForm : cwForm;
+    const customerName = activeForm.customerName || user?.name || '';
+    const customerEmail = activeForm.customerEmail || user?.email || '';
+    const customerPhone = activeForm.customerPhone || user?.phone || '';
+    if (!selectedSpace?.id || !customerName.trim() || !customerEmail.trim() || !customerPhone.trim()) {
+      setBookingFeedbackIsError(true);
+      setBookingFeedback('Customer name, email and phone number are required.');
+      return;
+    }
+    if (isFunctionHall ? fhForm.guestCount <= 0 : cwForm.quantity <= 0) {
+      setBookingFeedbackIsError(true);
+      setBookingFeedback('Guest/desk count must be greater than zero.');
+      return;
+    }
 
     const addOnsTotal = selectedAddOns.reduce((s, a) => s + a.price, 0);
     const totalAmount = Math.round((baseAmount + addOnsTotal) * 1.18);
 
     const nextStatus = approvalMode === 'instant' ? 'Awaiting payment' : 'Pending';
 
-    const activeForm = isFunctionHall ? fhForm : cwForm;
+    const targetSlot = isFunctionHall ? fhForm.timeSlot : `${cwForm.startTime} (${cwForm.planType})`;
+    let currentHoldId = holdId;
+    try {
+      const held = await bookingService.holdSlot({
+        spaceId: selectedSpace.id,
+        startDate: targetDate,
+        endDate: targetDate,
+        timeSlot: targetSlot,
+      });
+      currentHoldId = held.id;
+    } catch (err) {
+      setBookingFeedbackIsError(true);
+      setBookingFeedback(err.message || 'Availability could not be rechecked. Please try again.');
+      return;
+    }
+    const fingerprint = JSON.stringify({
+      spaceId: selectedSpace.id, targetDate, targetSlot, customerEmail,
+      customerPhone, totalAmount, approvalMode,
+      fields: isFunctionHall ? fhForm : cwForm,
+    });
+    const requestKeyStorage = `spaceflow_booking_request_${encodeURIComponent(fingerprint)}`;
+    let requestKey = sessionStorage.getItem(requestKeyStorage);
+    if (!requestKey) {
+      requestKey = window.crypto?.randomUUID?.() || `bkr_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+      sessionStorage.setItem(requestKeyStorage, requestKey);
+    }
     const payload = {
       customerId: user?.id || 'usr_cust_01',
-      customerName: activeForm.customerName || user?.name || 'Aarav Sharma',
-      customerEmail: activeForm.customerEmail || user?.email || '',
-      customerPhone: activeForm.customerPhone || user?.phone || '',
+      customerName,
+      customerEmail,
+      customerPhone,
       organizationOrEventName: isFunctionHall
         ? fhForm.eventTitle || fhForm.eventType
         : cwForm.companyName,
@@ -254,6 +285,8 @@ export default function BookingsPage() {
       endDate: isFunctionHall ? fhForm.startDate : cwForm.startDate,
       timeSlot: isFunctionHall ? fhForm.timeSlot : `${cwForm.startTime} (${cwForm.planType})`,
       totalAmount,
+      holdId: currentHoldId,
+      requestKey,
       currency: 'INR',
       ...(isFunctionHall
         ? {
@@ -282,11 +315,7 @@ export default function BookingsPage() {
       setHoldSeconds(0);
       setAvailabilityStatus(null);
       setBookingFeedbackIsError(false);
-      setBookingFeedback(
-        nextStatus === 'Awaiting payment'
-          ? `Booking ${created.id} created! Status: Awaiting payment (Instant Confirmation).`
-          : `Booking ${created.id} submitted! Status: Pending Property Approval.`
-      );
+      navigate(`/checkout/${created.id}`, { state: { bookingId: created.id, booking: created } });
     } catch (err) {
       setBookingFeedbackIsError(true);
       setBookingFeedback(err.message || 'Failed to create booking. Please check your details and try again.');

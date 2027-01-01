@@ -67,6 +67,53 @@ public sealed class PaymentService(
         return DtoMappers.PaymentDto(payments.FindById(pid)!);
     }
 
+    public Row CreateDemoPayment(Row currentUser, string bookingId)
+    {
+        var id = (bookingId ?? "").Trim();
+        Need(id != "", 400, "bookingId is required.");
+        var b = Found(bookings.FindById(id), "Booking");
+        Need(BookingAccess(currentUser, b), 403, "Forbidden for this booking.");
+        var existing = payments.FindLatestByBookingId(id);
+        if (existing != null) return DtoMappers.PaymentDto(existing);
+        var f = CalculateFinancials(b.S("category"), GstRate, b.N("base_amount"), b.N("addons_amount"), b.N("discount_amount"), b.N("total_amount"));
+        var pid = Id("pay");
+        payments.Insert(new Row
+        {
+            ["id"] = pid, ["booking_id"] = id, ["customer_id"] = b.V("customer_id"),
+            ["base_amount"] = b.N("base_amount"), ["gst_rate"] = GstRate, ["gst_amount"] = b.N("gst_amount"),
+            ["total_booking_amount"] = b.N("total_amount", f.total), ["advance_percent"] = f.percent,
+            ["advance_amount"] = f.advance, ["remaining_amount"] = f.total - f.advance,
+            ["amount"] = f.advance, ["currency"] = b.S("currency", "INR"), ["method"] = "Demo",
+            ["payment_type"] = f.percent < 100 ? "Advance" : "Full", ["status"] = "Payment Pending",
+            ["created_at"] = Now()
+        });
+        return DtoMappers.PaymentDto(payments.FindById(pid)!);
+    }
+
+    public Row ProcessDemoResult(Row currentUser, DemoPaymentResultRequest request)
+    {
+        var id = (request.BookingId ?? "").Trim();
+        var result = (request.Result ?? "").Trim().ToLowerInvariant();
+        Need(id != "" && new[] { "success", "failed", "cancelled" }.Contains(result), 400, "bookingId and a valid demo result are required.");
+        var b = Found(bookings.FindById(id), "Booking");
+        Need(BookingAccess(currentUser, b), 403, "Forbidden for this booking.");
+        var p = Found(payments.FindLatestByBookingId(id), "Payment");
+        var status = result == "success" ? "Payment Successful" : result == "failed" ? "Payment Failed" : "Payment Cancelled";
+        var now = Now();
+        payments.Update(p.S("id"), new Row
+        {
+            ["status"] = status,
+            ["method"] = string.IsNullOrWhiteSpace(request.Method) ? "Demo" : request.Method!,
+            ["paid_at"] = result == "success" ? now : p.V("paid_at")
+        });
+        if (result == "success")
+        {
+            var nextStatus = b.S("status") == "Awaiting payment" ? "Confirmed" : b.S("status");
+            bookings.Update(id, new Row { ["status"] = nextStatus, ["updated_at"] = now });
+        }
+        return DtoMappers.PaymentDto(payments.FindById(p.S("id"))!);
+    }
+
     public Row ProcessRefund(Row currentUser, RefundRequest request, bool complete)
     {
         if (complete) RequireRole(currentUser, Roles.PropertyAdmin, Roles.PlatformAdmin);
@@ -75,7 +122,7 @@ public sealed class PaymentService(
         var b = Found(bookings.FindById(id), "Booking");
         Need(BookingAccess(currentUser, b), 403, "Forbidden for this booking.");
         var p = Found(payments.FindLatestByBookingId(id), "Payment");
-        Need(complete ? new[] { "Paid", "Refund pending" }.Contains(p.S("status")) : p.S("status") == "Paid", 409, "Cannot refund payment in current status.");
+        Need(complete ? new[] { "Paid", "Payment Successful", "Refund pending" }.Contains(p.S("status")) : new[] { "Paid", "Payment Successful" }.Contains(p.S("status")), 409, "Cannot refund payment in current status.");
 
         var status = complete ? "Refunded" : "Refund pending";
         if (complete) payments.MarkRefunded(id, Now());

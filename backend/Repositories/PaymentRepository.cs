@@ -30,7 +30,7 @@ public sealed class PaymentRepository(ApplicationDbContext db) : IPaymentReposit
         db.One("SELECT * FROM payments WHERE booking_id=? ORDER BY created_at DESC LIMIT 1", bookingId);
 
     public Row? FindAwaitingPlaceholder(string bookingId) =>
-        db.One("SELECT id FROM payments WHERE booking_id=? AND status='Awaiting payment' LIMIT 1", bookingId);
+        db.One("SELECT id FROM payments WHERE booking_id=? AND status IN ('Awaiting payment','Payment Pending') LIMIT 1", bookingId);
 
     public decimal GetPaidAmount(string bookingId) =>
         db.One("SELECT COALESCE(SUM(amount),0) AS paid FROM payments WHERE booking_id=? AND status='Paid'", bookingId)!.N("paid");
@@ -40,8 +40,8 @@ public sealed class PaymentRepository(ApplicationDbContext db) : IPaymentReposit
     public void Update(string id, Row row) => db.Update("payments", id, row);
 
     public void MarkRefundRequested(string bookingId, string timestamp) =>
-        db.Run("UPDATE payments SET status='Refund pending',refund_requested_at=? WHERE booking_id=? AND status='Paid'", timestamp, bookingId);
+        db.Run("UPDATE payments SET status='Refund pending',refund_requested_at=? WHERE booking_id=? AND status IN ('Paid','Payment Successful')", timestamp, bookingId);
 
     public void MarkRefunded(string bookingId, string timestamp) =>
-        db.Run("UPDATE payments SET status='Refunded',refunded_at=? WHERE booking_id=? AND status IN ('Paid','Refund pending')", timestamp, bookingId);
+        db.Run("UPDATE payments SET status='Refunded',refunded_at=? WHERE booking_id=? AND status IN ('Paid','Payment Successful','Refund pending')", timestamp, bookingId);
 }

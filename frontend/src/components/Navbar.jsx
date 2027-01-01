@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth, demoMode } from '../context/AuthContext';
 import { useShortlist } from '../context/ShortlistContext';
@@ -13,6 +13,8 @@ export default function Navbar() {
   const [authOpen, setAuthOpen] = useState(false);
   const [partnerOpen, setPartnerOpen] = useState(false);
   const [apiLive, setApiLive] = useState(null);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef(null);
   const location = useLocation();
 
   useEffect(() => {
@@ -27,6 +29,14 @@ export default function Navbar() {
     return () => {
       cancelled = true;
     };
+  }, []);
+
+  useEffect(() => {
+    const close = (event) => {
+      if (profileRef.current && !profileRef.current.contains(event.target)) setProfileOpen(false);
+    };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
   }, []);
 
   const navLinkStyle = (path) => {
@@ -127,9 +137,6 @@ export default function Navbar() {
           <Link to="/bookings" style={navLinkStyle('/bookings')}>
             Book Now
           </Link>
-          <Link to="/my-bookings" style={navLinkStyle('/my-bookings')}>
-            My Bookings
-          </Link>
           {role !== ROLES.CUSTOMER && (
             <Link to="/admin" style={navLinkStyle('/admin')}>
               {role} Console
@@ -175,7 +182,9 @@ export default function Navbar() {
           ♥ Saved ({savedSpaces.length})
         </button>
         <div
+          ref={profileRef}
           style={{
+            position: 'relative',
             display: 'flex',
             alignItems: 'center',
             gap: '0.45rem',
@@ -187,6 +196,21 @@ export default function Navbar() {
             color: '#334155',
           }}
         >
+          <button
+            type="button"
+            onClick={() => user ? setProfileOpen((open) => !open) : setAuthOpen(true)}
+            style={{
+              border: 'none',
+              background: 'transparent',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.45rem',
+              padding: 0,
+              color: '#334155',
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
           <span
             style={{
               width: '22px',
@@ -203,6 +227,14 @@ export default function Navbar() {
             {user?.avatar || 'U'}
           </span>
           <span>{user ? user.name : 'Guest'}</span>
+          </button>
+          {profileOpen && user && (
+            <div style={{ position: 'absolute', top: 'calc(100% + 0.55rem)', right: 0, width: '170px', padding: '0.35rem', borderRadius: '10px', border: '1px solid #e2e8f0', backgroundColor: '#fff', boxShadow: '0 10px 24px rgba(15,23,42,.12)', zIndex: 80 }}>
+              <Link to="/my-bookings?view=profile" onClick={() => setProfileOpen(false)} style={{ display: 'block', padding: '0.55rem 0.65rem', borderRadius: '7px', color: '#334155', textDecoration: 'none', fontSize: '0.84rem', fontWeight: 600 }}>My Profile</Link>
+              <Link to="/my-bookings?view=bookings" onClick={() => setProfileOpen(false)} style={{ display: 'block', padding: '0.55rem 0.65rem', borderRadius: '7px', color: '#334155', textDecoration: 'none', fontSize: '0.84rem', fontWeight: 600 }}>My Bookings</Link>
+              <button type="button" onClick={() => { setProfileOpen(false); logoutUser(); }} style={{ width: '100%', border: 'none', background: 'transparent', textAlign: 'left', padding: '0.55rem 0.65rem', borderRadius: '7px', color: '#b91c1c', fontSize: '0.84rem', fontWeight: 600, cursor: 'pointer' }}>Logout</button>
+            </div>
+          )}
         </div>
 
         {demoMode && <>
@@ -232,24 +264,7 @@ export default function Navbar() {
           (Demo Mode)
         </span>
         </>}
-        {user ? (
-          <button
-            type="button"
-            onClick={logoutUser}
-            style={{
-              padding: '0.35rem 0.7rem',
-              borderRadius: '999px',
-              border: '1px solid #cbd5e1',
-              backgroundColor: '#fff',
-              color: '#334155',
-              fontSize: '0.78rem',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            Logout
-          </button>
-        ) : (
+        {!user && (
           <button
             type="button"
             onClick={() => setAuthOpen(true)}

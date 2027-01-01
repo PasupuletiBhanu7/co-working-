@@ -5,6 +5,7 @@ namespace SpaceFlow.Api.Interfaces;
 public interface IBookingRepository
 {
     Row? FindById(string id);
+    Row? FindByRequestKey(string requestKey);
     List<Row> FindFiltered(string? customerId, string? propertyId, string? status, string? category);
     void Insert(Row row);
     void Update(string id, Row row);

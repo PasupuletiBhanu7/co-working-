@@ -17,6 +17,20 @@ export const paymentService = {
     });
   },
 
+  async createDemoPayment(bookingId) {
+    return apiRequest('/payments/demo', {
+      method: 'POST',
+      body: JSON.stringify({ bookingId }),
+    });
+  },
+
+  async processDemoResult(bookingId, result, method = 'Demo') {
+    return apiRequest('/payments/demo/result', {
+      method: 'POST',
+      body: JSON.stringify({ bookingId, result, method }),
+    });
+  },
+
   async requestRefund(bookingId) {
     return apiRequest('/payments/refund-request', {
       method: 'POST',

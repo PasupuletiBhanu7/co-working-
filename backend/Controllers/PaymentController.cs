@@ -16,6 +16,14 @@ public sealed class PaymentController(IPaymentService payments) : ApiControllerB
     public IActionResult Process([FromBody] ProcessPaymentRequest request) =>
         StatusCode(201, payments.ProcessPayment(RequireUser(), request, settleBalance: false));
 
+    [HttpPost("demo")]
+    public IActionResult CreateDemo([FromBody] DemoPaymentResultRequest request) =>
+        StatusCode(201, payments.CreateDemoPayment(RequireUser(), request.BookingId ?? ""));
+
+    [HttpPost("demo/result")]
+    public IActionResult DemoResult([FromBody] DemoPaymentResultRequest request) =>
+        Ok(payments.ProcessDemoResult(RequireUser(), request));
+
     [HttpPost("settle-balance")]
     public IActionResult SettleBalance([FromBody] ProcessPaymentRequest request) =>
         StatusCode(201, payments.ProcessPayment(RequireUser(), request, settleBalance: true));

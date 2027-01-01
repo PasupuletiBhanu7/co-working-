@@ -12,6 +12,9 @@ public sealed class BookingRepository(ApplicationDbContext db) : IBookingReposit
     public Row? FindById(string id) =>
         db.One(BookingJoin + " WHERE b.id=?", id);
 
+    public Row? FindByRequestKey(string requestKey) =>
+        db.One(BookingJoin + " WHERE b.booking_request_key=?", requestKey);
+
     public List<Row> FindFiltered(string? customerId, string? propertyId, string? status, string? category)
     {
         var where = new List<string>();

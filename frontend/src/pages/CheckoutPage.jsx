@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useLocation } from 'react-router-dom';
 import { bookingService } from '../services/bookingService';
 import { paymentService } from '../services/paymentService';
 import { spaceService } from '../services/spaceService';
@@ -13,8 +13,9 @@ const PAYMENT_METHODS = ['UPI', 'Card', 'Net Banking', 'Bank Transfer / Advance'
 
 export default function CheckoutPage() {
   const { bookingId } = useParams();
+  const location = useLocation();
   const { user, loading: authLoading } = useAuth();
-  const [booking, setBooking] = useState(null);
+  const [booking, setBooking] = useState(location.state?.booking || null);
   const [space, setSpace] = useState(null);
   const [payment, setPayment] = useState(null);
   const [method, setMethod] = useState('UPI');
@@ -79,7 +80,7 @@ export default function CheckoutPage() {
   const advancePercent = isFunctionHall ? 50 : 100;
   const rawTotal = booking.totalAmount || 0;
   const promoDiscount = appliedPromo?.discount || 0;
-  const totalAmount = Math.max(0, rawTotal - promoDiscount);
+  const totalAmount = rawTotal;
 
   const handleApplyPromo = (codeToApply) => {
     const baseAmount = Math.round(rawTotal / 1.18);
@@ -105,19 +106,12 @@ export default function CheckoutPage() {
     setProcessing(true);
     setPaymentError('');
     try {
-      const paid = await paymentService.processPayment(booking.id, advanceDue, method);
+      await paymentService.createDemoPayment(booking.id);
+      const paid = await paymentService.processDemoResult(booking.id, 'success', method);
       setPayment(paid);
-
-      // Clearly distinguish Payment Status (Paid) vs Booking Confirmation Status
-      if (booking.status === 'Awaiting payment') {
-        const updated = await bookingService.updateBookingStatus(booking.id, 'Confirmed');
-        setBooking(updated);
-        setNotification(`Payment of ${formatCurrency(advanceDue)} succeeded! Booking ${booking.id} is now Confirmed.`);
-      } else {
-        setNotification(
-          `Payment of ${formatCurrency(advanceDue)} succeeded! Booking ${booking.id} remains "${booking.status}" pending property approval.`
-        );
-      }
+      const updated = await bookingService.getBookingById(booking.id);
+      setBooking(updated);
+      setNotification(`Demo payment of ${formatCurrency(advanceDue)} succeeded. No real money was transferred. Booking ${booking.id} is now "${updated.status}".`);
     } catch (err) {
       setPaymentError(err.message || 'Payment failed');
     } finally {
@@ -125,9 +119,35 @@ export default function CheckoutPage() {
     }
   };
 
-  const handleSimulateFailure = () => {
-    setPaymentError('Simulated Payment Gateway Error: Transaction declined by bank. You can retry with another method.');
-    setNotification('');
+  const handleSimulateFailure = async () => {
+    setProcessing(true);
+    setPaymentError('');
+    try {
+      await paymentService.createDemoPayment(booking.id);
+      const failed = await paymentService.processDemoResult(booking.id, 'failed', method);
+      setPayment(failed);
+      setPaymentError('Demo payment failed. The booking is not confirmed. You can retry.');
+      setNotification('');
+    } catch (err) {
+      setPaymentError(err.message || 'Demo payment failure could not be recorded.');
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  const handleSimulateCancel = async () => {
+    setProcessing(true);
+    setPaymentError('');
+    try {
+      await paymentService.createDemoPayment(booking.id);
+      const cancelled = await paymentService.processDemoResult(booking.id, 'cancelled', method);
+      setPayment(cancelled);
+      setNotification('Demo payment cancelled. No real money was transferred. You can retry.');
+    } catch (err) {
+      setPaymentError(err.message || 'Demo payment cancellation could not be recorded.');
+    } finally {
+      setProcessing(false);
+    }
   };
 
   return (
@@ -215,13 +235,13 @@ export default function CheckoutPage() {
                 <div style={{ fontSize: '0.74rem', color: theme.mutedColor }}>Booking Confirmation Status</div>
                 <strong style={{ color: theme.headingColor }}>{booking.status}</strong>
               </div>
-              <div style={{ padding: '0.6rem 0.9rem', borderRadius: '8px', backgroundColor: paymentStatus === 'Paid' ? '#dcfce7' : '#fef3c7' }}>
+              <div style={{ padding: '0.6rem 0.9rem', borderRadius: '8px', backgroundColor: paymentStatus === 'Paid' || paymentStatus === 'Payment Successful' ? '#dcfce7' : '#fef3c7' }}>
                 <div style={{ fontSize: '0.74rem', color: '#475569' }}>Payment Status</div>
-                <strong style={{ color: paymentStatus === 'Paid' ? '#166534' : '#92400e' }}>{paymentStatus}</strong>
+                <strong style={{ color: paymentStatus === 'Paid' || paymentStatus === 'Payment Successful' ? '#166534' : '#92400e' }}>{paymentStatus}</strong>
               </div>
             </div>
 
-            {paymentStatus !== 'Paid' ? (
+            {paymentStatus !== 'Paid' && paymentStatus !== 'Payment Successful' ? (
               <>
                 <h3 style={{ fontSize: '1rem', color: theme.headingColor, marginBottom: '0.5rem' }}>
                   Select Payment Method
@@ -265,6 +285,23 @@ export default function CheckoutPage() {
                     }}
                   >
                     {processing ? 'Processing...' : `Simulate Payment Success (${formatCurrency(advanceDue)})`}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={processing}
+                    onClick={handleSimulateCancel}
+                    style={{
+                      flex: '1 1 140px',
+                      padding: '0.75rem 1rem',
+                      borderRadius: '8px',
+                      border: '1px solid #94a3b8',
+                      backgroundColor: '#fff',
+                      color: '#475569',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Cancel Demo Payment
                   </button>
 
                   <button
@@ -543,7 +580,7 @@ export default function CheckoutPage() {
               </div>
               <div style={{ textAlign: 'right' }}>
                 <span style={{ display: 'inline-block', padding: '0.2rem 0.65rem', borderRadius: '999px', backgroundColor: '#dcfce7', color: '#166534', fontWeight: 800, fontSize: '0.8rem', marginBottom: '0.35rem' }}>
-                  {paymentStatus === 'Paid' ? 'PAID' : paymentStatus.toUpperCase()}
+                  {paymentStatus === 'Paid' || paymentStatus === 'Payment Successful' ? 'PAID' : paymentStatus.toUpperCase()}
                 </span>
                 <div style={{ fontSize: '0.82rem' }}><strong>Receipt ID:</strong> {payment?.id || 'PENDING'}</div>
                 <div style={{ fontSize: '0.82rem' }}><strong>Date:</strong> {payment?.paidAt ? new Date(payment.paidAt).toLocaleString() : new Date().toLocaleString()}</div>

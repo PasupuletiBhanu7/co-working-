@@ -11,6 +11,7 @@ namespace SpaceFlow.Api.Services;
 public sealed class BookingService(
     ApplicationDbContext db,
     IBookingRepository bookings,
+    IPaymentRepository payments,
     ISpaceRepository spaces,
     IUserRepository users,
     IAvailabilityService availability,
@@ -180,6 +181,16 @@ public sealed class BookingService(
         Need(Is(currentUser, Roles.Customer) || PropertyAccess(currentUser, s.S("property_id")), 403, "Forbidden for another property.");
 
         var cid = Is(currentUser, Roles.Customer) ? currentUser.S("id") : S(body, "customerId", currentUser.S("id"));
+        var requestKey = S(body, "requestKey").Trim();
+        if (requestKey != "")
+        {
+            var existing = bookings.FindByRequestKey(requestKey);
+            if (existing != null)
+            {
+                Need(existing.S("customer_id") == cid, 403, "Booking request key belongs to another customer.");
+                return DtoMappers.BookingDto(existing);
+            }
+        }
         var cust = Found(users.FindById(cid), "Customer");
         var cw = body["coworkingFields"];
         var fh = body["functionHallFields"];
@@ -226,12 +237,25 @@ public sealed class BookingService(
             ["base_amount"] = f.baseAmount, ["addons_amount"] = f.addons, ["discount_amount"] = f.discount,
             ["gst_amount"] = f.gst, ["total_amount"] = f.total, ["currency"] = s.S("currency", "INR"),
             ["coworking_fields_json"] = J(cw), ["function_hall_fields_json"] = J(fh),
-            ["hold_id"] = h?.V("id"), ["rejection_reason"] = S(body, "rejectionReason"),
+            ["hold_id"] = h?.V("id"), ["booking_request_key"] = requestKey == "" ? null : requestKey,
+            ["rejection_reason"] = S(body, "rejectionReason"),
             ["security_deposit"] = s.S("category") == "Function Hall" ? 25000 : 0,
             ["deposit_status"] = s.S("category") == "Function Hall" ? "Held" : "Not Applicable",
             ["created_at"] = now, ["updated_at"] = now
         });
         if (h != null) db.Update("slot_holds", h.S("id"), new Row { ["status"] = "Converted" });
+        var paymentId = Id("pay");
+        var nowForPayment = Now();
+        payments.Insert(new Row
+        {
+            ["id"] = paymentId, ["booking_id"] = bid, ["customer_id"] = cid,
+            ["base_amount"] = f.baseAmount, ["gst_rate"] = GstRate, ["gst_amount"] = f.gst,
+            ["total_booking_amount"] = f.total, ["advance_percent"] = f.percent,
+            ["advance_amount"] = f.advance, ["remaining_amount"] = f.total - f.advance,
+            ["amount"] = f.advance, ["currency"] = s.S("currency", "INR"),
+            ["method"] = "Demo", ["payment_type"] = f.percent < 100 ? "Advance" : "Full",
+            ["status"] = "Payment Pending", ["created_at"] = nowForPayment
+        });
         return DtoMappers.BookingDto(bookings.FindById(bid)!);
     }
 

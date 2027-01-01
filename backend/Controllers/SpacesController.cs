@@ -46,7 +46,7 @@ public sealed class SpacesController(
     public async Task<IActionResult> UploadVirtualTour(
         string id,
         [FromForm] string? areaName,
-        [FromForm] IFormFile? image,
+        IFormFile? image,
         CancellationToken cancellationToken)
     {
         var currentUser = RequireUser();
